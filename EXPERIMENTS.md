@@ -1,0 +1,365 @@
+# Experiments
+
+What to run, where, and what each run answers. Every command is run from the repository
+folder. Commands marked **root** need `sudo`.
+
+| Where | What it is for |
+|---|---|
+| Your laptop (Arch, kernel 7.3) | anything that records kernel events, the overhead benchmark, deployment |
+| Google Colab | public datasets, all detectors at full size, GRU and Transformer, the models for deployment |
+
+The recordings shipped in `data/` were made on kernel 7.0 in an emulated VM. Recordings
+from your laptop are a second kernel and a second machine; keep them apart (use your own
+seeds and file names).
+
+## 0. Check the laptop
+
+```bash
+sudo pacman -S --needed base-devel clang libbpf bpf python-scikit-learn python-scipy \
+    python-matplotlib python-pytest python-joblib fio qemu-img postgresql
+make && make sensor
+python -m deadringer check
+make test
+sudo python -m deadringer demo
+```
+
+`demo` must end with a table. If `make sensor` or `demo` fails, send the full output.
+
+## E1. Paired recordings on your kernel
+
+The same seeded script on four I/O paths. Use seeds that are not in `data/`
+(those use 1-400, 5001-5400, 10001-12000 and 30001-31000; real programs 1-3 and 101-104).
+
+```bash
+sudo python -m deadringer collect -n 1000 --first-seed 50001 -o data/laptop_train.jsonl.gz   # root
+sudo python -m deadringer collect -n 500  --first-seed 60001 -o data/laptop_test.jsonl.gz    # root
+python -m deadringer evaluate data/laptop_train.jsonl.gz --test data/laptop_test.jsonl.gz -o results/laptop
+python -m deadringer explore data/laptop_test.jsonl.gz -o results/laptop_explore     # PCA, factor analysis
+```
+
+About 15 minutes of recording. Cross-machine check: train on the VM data, test on yours.
+
+```bash
+python -m deadringer evaluate data/train_big.jsonl.gz --test data/laptop_test.jsonl.gz -o results/vm_to_laptop
+```
+
+Answers: how much accuracy a syscall detector loses on each io_uring path, whether the
+unified and object views fix it, and whether this holds on a second kernel. `explore`
+shows the same thing without any detector: PCA of each view, and how far a script moves
+when only its I/O path changes (lookalike shift).
+
+## E2. Real programs
+
+fio, qemu-img and PostgreSQL 18 switch between system calls and io_uring through a
+setting. PostgreSQL must be built with liburing: `pg_config --configure | grep liburing`.
+
+```bash
+sudo python experiments/real_programs.py record --seeds 6 --pg /usr -o data/laptop_real.jsonl.gz          # root
+sudo python experiments/real_programs.py record --seeds 10 --pg /usr --with-workload \
+     --first-seed 101 -o data/laptop_real_mixed.jsonl.gz                                                 # root
+python experiments/real_programs.py analyse data/laptop_real.jsonl.gz -o results/laptop_real.json
+python experiments/real_programs.py evaluate data/laptop_real_mixed.jsonl.gz --train data/laptop_train.jsonl.gz \
+     -o results/laptop_real_mixed.json
+```
+
+`analyse` shows how much of each program's I/O a syscall monitor misses and how foreign
+it looks after the switch. `evaluate` trains on the syscall path (synthetic scripts plus
+the first half of the mixed seeds) and tests the second half on every path: the program
+is background noise, a benign or attack script beside it decides the label.
+
+### E2b. Two more real programs
+
+TigerBeetle (a financial database built on io_uring for disk and network, driven by a
+Node.js application through its official client) and Node.js itself (files on libuv's
+thread pool, sockets on epoll; libuv still sets up io_uring rings when it starts).
+TigerBeetle has no system-call backend and Node.js no io_uring one, so each is recorded on
+its own path only: they test detectors on programs never seen in training.
+
+```bash
+mkdir -p ~/tools/tb && cd ~/tools/tb
+curl -Lo tigerbeetle.zip https://linux.tigerbeetle.com && unzip -o tigerbeetle.zip
+npm install tigerbeetle-node@$(./tigerbeetle version | grep -oP '\d+\.\d+\.\d+' | head -1)
+cd ~/deadringer
+sudo .venv/bin/python experiments/real_programs.py probe --programs tigerbeetle node --tigerbeetle ~/tools/tb/tigerbeetle
+sudo .venv/bin/python experiments/real_programs.py record --programs tigerbeetle node --tigerbeetle ~/tools/tb/tigerbeetle \
+     --seeds 6 -o data/laptop_real2.jsonl.gz
+sudo .venv/bin/python experiments/real_programs.py record --programs tigerbeetle node --tigerbeetle ~/tools/tb/tigerbeetle \
+     --seeds 10 --first-seed 101 --with-workload -o data/laptop_real2_mixed.jsonl.gz
+python experiments/real_programs.py analyse data/laptop_real2.jsonl.gz --out results/real2_programs.json
+python experiments/real_programs.py evaluate data/laptop_real2_mixed.jsonl.gz --train data/laptop_train.jsonl.gz \
+     --out results/real2_mixed_eval.json
+python experiments/rules.py --train data/laptop_train.jsonl.gz --test data/laptop_test.jsonl.gz \
+     --programs data/laptop_real2.jsonl.gz -o results/rules_real2.json
+```
+
+## E3. Sensor overhead (laptop only)
+
+Timing from the VM means nothing. On the laptop, plugged in, other programs closed:
+
+```bash
+sudo cpupower frequency-set -g performance      # optional, makes runs comparable
+sudo python -m deadringer bench --repeats 15 -o results/overhead.json                     # root
+```
+
+Reports nanoseconds per cached 4 KiB read with the sensor off, loaded but idle, and
+recording the process, for each I/O path, with bootstrap intervals.
+
+## E4. Public datasets (Colab)
+
+Open `notebooks/deadringer_colab.ipynb`, set `BIG_PUBLIC = True`, run sections 1-9.
+On a laptop instead:
+
+```bash
+python experiments/public_data.py fetch --big      # 4.4 GB for the 2026 dataset
+python experiments/public_data.py audit
+python experiments/public_data.py validate
+python experiments/public_data.py evaluate
+```
+
+| Dataset | Year | Recorded with | Traces |
+|---|---|---|---|
+| Linux HIDS dataset (arXiv:2610.01250) | 2026 | Sysdig | 1,618 captures, 122 M calls |
+| WordPress containers (ISCC 2024) | 2024 | Sysdig | 200 |
+| FHIDS | 2023 | eBPF | 14,154 |
+| DongTing | 2022 | strace | 14,903 |
+| PLAID (copy in DongTing) | 2021 | strace | 39,323 |
+| ADFA-LD (copy in DongTing) | 2013 | auditd | 5,951 |
+| Linux IoT malware, x86-64 part (exposure only) | 2021-2025 | strace | from 47,248 records |
+
+The audit reports duplicates, attack traces that also occur as benign, overlap between
+datasets, and how well trace length alone predicts the label. `evaluate` moves each
+trace's I/O to io_uring with a rewrite that `validate` checks against real recordings.
+
+## E5. More models (Colab, GPU)
+
+Notebook section 12, or `python experiments/deep_models.py --seeds 5`:
+
+| Model | Kind | Learns from |
+|---|---|---|
+| CNN | 1-D convolutions of widths 3, 5, 7 | benign and attack |
+| GRU, LSTM | bidirectional recurrent networks | benign and attack |
+| Transformer | two encoder layers | benign and attack |
+| BERT | four encoder layers, pretrained as a masked language model on the training traces, then fine-tuned | traces, then labels |
+| DeepLog | LSTM model of the next operation; alarms on surprise | benign only |
+| SVM, XGBoost | on the same TF-IDF n-grams as LR and RF | benign and attack |
+
+All on the paired recordings of the laptop (every view, trained on the syscall path) and on
+every public dataset (every rewrite), 5 seeds each, with accuracy, F1, FPR, AUC and
+training time. Results are saved after every model, so a disconnected session continues.
+Notebook section 13 trains every detector for the laptop, and section 14 scores the E6b
+windows with all of them.
+
+## E6. Deployment
+
+Train on everything recorded on this laptop, including the real programs alone, so that
+normal fio or PostgreSQL work is not foreign to the model:
+
+```bash
+D=(data/laptop_train.jsonl.gz data/laptop_real.jsonl.gz data/laptop_real_mixed.jsonl.gz)   # bash and zsh
+python -m deadringer train "${D[@]}" --detector LR --view object  --paths all     -o models/lr-object.joblib
+python -m deadringer train "${D[@]}" --detector LR --view syscall --paths syscall -o models/lr-syscall.joblib
+python -m deadringer train "${D[@]}" --detector RF --view object  --paths all     -o models/rf-object.joblib
+python -m deadringer train "${D[@]}" --detector RF --view syscall --paths syscall -o models/rf-syscall.joblib
+```
+
+Train and score with the same Python (the venv): a model saved by one scikit-learn
+version and loaded by another gives `InconsistentVersionWarning` and may score wrongly.
+
+A live demonstration in one terminal. A background shell runs normal work on both paths,
+then a benign and an attack script on `uringq`, while `watch` scores 5-second windows:
+
+```bash
+sudo -v
+for m in lr-object lr-syscall; do
+  echo "===== $m ====="
+  bash -c 'echo $$ > /tmp/demo.pid; sleep 8
+   fio --name=t --directory=/tmp --rw=randread --size=8m --ioengine=psync --output=/dev/null; sleep 6
+   fio --name=t --directory=/tmp --rw=randread --size=8m --ioengine=io_uring --iodepth=8 --output=/dev/null; sleep 6
+   echo x | build/workload uringq 777 benign > /dev/null; sleep 6
+   echo x | build/workload uringq 778 attack exfil > /dev/null; sleep 6' &
+  sleep 1
+  sudo .venv/bin/python -m deadringer watch -m models/$m.joblib --pid $(cat /tmp/demo.pid) --interval 5
+  rm -rf /tmp/deadringer.*
+done
+```
+
+On the laptop (26 Dec 2026) the object model scored the four windows 0.07, 0.05, 0.54 and
+0.97; the syscall model 0.04, 0.04, 0.94 and 0.98. The syscall model does not go quiet on
+the io_uring attack: it alarms on every io_uring script, benign or not, so its score no
+longer says anything about the attack. One window per class proves nothing, which is what
+E6b is for.
+
+### Calibrate the threshold on this host
+
+`watch` alarms at the detector's own threshold (0.5 for LR and RF) unless the model holds
+a calibrated one. Calibrate from normal work only, live or from benign recordings:
+
+```bash
+sudo .venv/bin/python -m deadringer calibrate -m models/lr-object.joblib --pid $(pgrep -o postgres) \
+     --windows 120 --interval 5 --fpr 0.01 -o models/lr-object-host.joblib          # root, 10 minutes
+python -m deadringer calibrate -m models/lr-object.joblib --data data/laptop_test.jsonl.gz --fpr 0.01 \
+     -o models/lr-object-cal.joblib
+```
+
+The threshold is the lowest score at which at most `--fpr` of the benign windows would
+alarm; with fewer than `1/fpr` windows it is just above the highest benign score, and the
+command says so. `watch`, `detect` and `score` then use it unless `--threshold` is given.
+
+### E6b. The live detector, window by window
+
+`experiments/watch_eval.py` repeats the demonstration many times with a known answer for
+each window. A trial is a fresh shell that the sensor follows from its start. It runs a
+background program (nothing, fio with system calls, or fio with io_uring, rate-limited) for
+two windows; in one of them, at a random moment, it runs one benign or one attack script
+on one I/O path. Calibration trials use benign scripts with their own seeds. Every window
+is saved unscored, so all models are judged on the same windows.
+
+```bash
+sudo .venv/bin/python experiments/watch_eval.py record -o data/laptop_watch.jsonl.gz       # root, ~20 min
+python experiments/watch_eval.py score data/laptop_watch.jsonl.gz \
+     -m models/lr-object.joblib models/lr-syscall.joblib models/rf-object.joblib models/rf-syscall.joblib \
+     --fpr 0.05 -o results/watch_eval
+```
+
+Defaults: 6 test scripts per class, path and background, 4 calibration scripts per path
+and background, 2-second windows: 192 trials, 384 windows (the pilot). The main run uses
+new seeds and three times as many: `-n 18 --n-cal 12 --first-seed 810001 --cal-seed 710001`,
+576 trials, about 50 minutes. Fix the models and `--fpr` before the main run, and do not
+retrain between the two.
+`score` reports, per model and path: window AUC with a bootstrap interval, the attack
+detection rate and the false-alarm rate on benign scripts at the calibrated threshold,
+false alarms per hour on background-only windows with an exact Poisson interval, scoring
+time per window, and exact McNemar tests between every pair of models. It writes
+`summary.json`, `window_scores.csv` and `window_scores.png`.
+
+Answers: does the object view keep separating attacks from benign work inside short
+windows full of unrelated I/O, at a threshold set without seeing an attack, while the
+syscall view loses the separation on io_uring paths.
+
+## E7. Rule baselines (laptop, seconds)
+
+What a rule engine catches when the same attack moves to io_uring. Three baselines, set on
+the syscall path like the learned detectors:
+
+| Baseline | Sees | Stands for |
+|---|---|---|
+| `rules-syscall` | system calls | Falco and other syscall monitors: rate rules on writes, renames, deletions, connections, sends |
+| `rules-lsm` | LSM hooks | Tetragon with LSM or `security_*` hooks: the same rules, also for io_uring requests |
+| `ring-rule` | `io_uring_setup` | the rule published against io_uring evasion: alarm on every ring |
+
+Thresholds are the 99th percentile of benign training episodes; no attack label is used.
+These emulate the rule logic on the recorded events, not the products themselves.
+
+```bash
+python experiments/rules.py --train data/laptop_train.jsonl.gz --test data/laptop_test.jsonl.gz \
+     --programs data/laptop_real.jsonl.gz data/laptop_real_mixed.jsonl.gz -o results/rules.json
+```
+
+To judge them on the E6b windows too:
+
+```bash
+for v in syscall lsm; do python -m deadringer train data/laptop_train.jsonl.gz --detector Rules --view $v --paths syscall -o models/rules-$v.joblib; done
+python -m deadringer train data/laptop_train.jsonl.gz --detector RingRule --view syscall --paths syscall -o models/ringrule-syscall.joblib
+python experiments/watch_eval.py score data/laptop_watch_main.jsonl.gz -m models/rf-object.joblib models/rf-syscall.joblib \
+     models/rules-syscall.joblib models/rules-lsm.joblib models/ringrule-syscall.joblib -o results/watch_eval_rules
+```
+
+## E7b. Falco and Tetragon themselves (laptop, root, ~15 minutes each)
+
+E7 emulates rule logic on deadringer's recordings; this runs the products on the same
+scripts. Install both once (official tarballs; versions from their release pages):
+
+```bash
+mkdir -p ~/tools && cd ~/tools
+FV=$(curl -s https://api.github.com/repos/falcosecurity/falco/releases/latest | grep -m1 '"tag_name"' | cut -d'"' -f4)
+curl -LO https://download.falco.org/packages/bin/x86_64/falco-$FV-x86_64.tar.gz
+tar -xf falco-$FV-x86_64.tar.gz && sudo cp -R falco-$FV-x86_64/* /
+TV=$(curl -s https://api.github.com/repos/cilium/tetragon/releases/latest | grep -m1 '"tag_name"' | cut -d'"' -f4)
+curl -LO https://github.com/cilium/tetragon/releases/download/$TV/tetragon-$TV-amd64.tar.gz
+tar -xf tetragon-$TV-amd64.tar.gz && (cd tetragon-$TV-amd64 && sudo ./install.sh)
+```
+
+Then, from `~/deadringer`, one product at a time (Tetragon runs as a service):
+
+```bash
+sudo systemctl stop tetragon
+sudo .venv/bin/python experiments/products.py record falco -o data/laptop_falco.jsonl.gz
+sudo systemctl start tetragon
+sudo .venv/bin/python experiments/products.py record tetragon -o data/laptop_tetragon.jsonl.gz
+sudo systemctl disable --now tetragon
+python experiments/products.py score data/laptop_falco.jsonl.gz data/laptop_tetragon.jsonl.gz -o results/products.json
+```
+
+Falco runs with its modern eBPF driver and default rules, plus a tap rule that copies
+every system call of the workload to its output. Tetragon gets a TracingPolicy of kprobes
+on the LSM functions of file and socket access, restricted to the workload binary; the
+policy file is removed afterwards. 150 seeds, one benign and one attack script each, on
+every path: 1,200 scripts per product. The first 60% of seeds train the detectors on the
+syscall path, the rest test them on every path.
+
+## E8. An adaptive attacker (laptop, root, ~15 minutes)
+
+An attacker who knows how the object view works keeps each goal but changes its shape:
+
+| Level | What changes |
+|---|---|
+| `slow` | a third as many files per attack segment |
+| `mimic` | each object gets a benign life cycle: rewrite as an atomic save, exfiltration as a sync, sweep as an index of existing files, wipe as a clean-up, beacon as a fetch |
+| `both` | slow and mimic |
+
+The same seeds give one benign script and the attack at every level, on every path. The
+models are the ones already trained and have never seen an adaptive attack; `--retrain`
+fits each again with adaptive attacks of other seeds added.
+
+```bash
+sudo .venv/bin/python experiments/adaptive.py record -o data/laptop_adaptive.jsonl.gz
+python experiments/adaptive.py score data/laptop_adaptive.jsonl.gz \
+     -m models/rf-object.joblib models/rf-syscall.joblib models/lr-object.joblib \
+     --retrain --train-data data/laptop_train.jsonl.gz data/laptop_real.jsonl.gz data/laptop_real_mixed.jsonl.gz \
+     -o results/adaptive
+```
+
+Defaults: 100 test seeds and 100 training seeds, 3,200 recordings. The answer is a curve:
+how much of the separation is left as the attacker imitates more, and whether training
+on adaptive attacks wins it back. At `both`, a rewrite is an atomic save of a few files:
+the same operations, on the same kinds of objects, as a benign save. What remains then is
+the target (user documents rather than temporary files), not the shape, and the paper
+should say how far behaviour alone can go.
+
+## E8b. A defence: where the files are (laptop, root, ~30 minutes)
+
+Most mimicking attacks keep a benign shape but not a benign target: the wipe empties the
+user's documents instead of temporary files, the sweep reads configuration instead of
+documents. From 0.8 the sensor also records, for every file event, the inode number of the
+directory the file is in (or is moved to); the collector names these directories (`user`,
+`config`, `scratch`, `work`). The `objdir` view adds that class to each object's life cycle.
+It needs new recordings, so rebuild the sensor and record a training set and a new E8 set:
+
+```bash
+make sensor
+sudo .venv/bin/python -m deadringer collect -n 1000 --first-seed 70001 -o data/laptop_train_dir.jsonl.gz
+sudo .venv/bin/python experiments/adaptive.py record --first-seed 920001 --train-seed 970001 -o data/laptop_adaptive_dir.jsonl.gz
+for v in object objdir; do python -m deadringer train data/laptop_train_dir.jsonl.gz --detector RF --view $v --paths all -o models/rf-$v-dir.joblib; done
+python experiments/adaptive.py score data/laptop_adaptive_dir.jsonl.gz -m models/rf-object-dir.joblib models/rf-objdir-dir.joblib \
+     --retrain --train-data data/laptop_train_dir.jsonl.gz -o results/adaptive_dir
+```
+
+Both models learn from the same recordings, so the difference is the directory class
+alone. Expect it to help where the attack's target differs from the benign behaviour it
+copies, and not where target and shape are both shared: a rewrite done as an atomic save
+of user files, an exfiltration done as a sync. Those cannot be told apart from behaviour.
+
+On a real host the classes come from a path map (home directory, configuration and key
+files, temporary and cache directories); the sandbox's six directories stand for them here.
+
+## What to send back
+
+1. The output of `check`, `demo` and `make test`.
+2. `results/` from E1-E3 and E6b (`results/watch_eval/`), and `data/laptop_watch.jsonl.gz`.
+3. From Colab: `deadringer-results.zip` (section 15).
+
+## Safety
+
+The attack scripts simulate I/O patterns: they overwrite filler files in their own
+temporary folder and send data only to a listener on 127.0.0.1. Nothing here is malware.
+The malware dataset holds traces, not binaries. The LSM programs only observe.

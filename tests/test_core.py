@@ -1,0 +1,275 @@
+import json
+import subprocess
+
+import numpy as np
+from pathlib import Path
+
+import pytest
+
+from deadringer.evaluate import metrics
+from deadringer.ops import SEMANTIC, view_object, view_syscall, view_unified
+from deadringer.sensors import TracefsSensor, number_objects
+
+ROOT = Path(__file__).parent.parent
+
+TRACE = """\
+        workload-77      [001] .....  1.0: sys_enter: NR 257 (ffffff9c, 7ffe, 0, 0, 0, 0)
+        workload-77      [001] .....  1.1: sys_enter: NR 426 (3, 1, 1, 1, 0, 0)
+        workload-77      [001] .....  1.2: io_uring_submit_req: ring 0, req 0, user_data 0x0, opcode READ, flags 0x0, sq_thread 0
+      iou-sqp-77-79      [000] .....  1.3: io_uring_submit_req: ring 0, req 0, user_data 0x0, opcode CLOSE, flags 0x0, sq_thread 1
+        postgres-99      [000] .....  1.4: io_uring_submit_req: ring 0, req 0, user_data 0x0, opcode WRITE, flags 0x0, sq_thread 0
+"""
+
+
+def test_tracefs_keeps_the_process_and_its_sqpoll_thread_only():
+    assert TracefsSensor.parse(TRACE, 77) == ["s:openat", "s:io_uring_enter", "u:READ", "u:CLOSE"]
+
+
+def test_unified_view_is_the_same_on_both_paths():
+    a = {"events": ["s:openat", "s:pread64", "s:sendto", "s:close"]}
+    b = {"events": ["s:io_uring_setup", "u:OPENAT", "s:io_uring_enter", "u:READ", "u:SEND", "u:CLOSE"]}
+    assert view_unified(a) == view_unified(b) == ["open", "read", "send", "close"]
+    assert view_syscall(b) == ["io_uring_setup", "io_uring_enter"]
+
+
+def test_object_view_ignores_interleaving():
+    one = {"events": ["l:file_open", "l:file_read", "l:file_open", "l:file_read"], "objects": [1, 1, 2, 2]}
+    two = {"events": ["l:file_open", "l:file_open", "l:file_read", "l:file_read"], "objects": [1, 2, 1, 2]}
+    assert view_object(one) == view_object(two)
+
+
+def test_object_ids_split_reused_kernel_memory():
+    ev = ["l:file_open", "l:inode_unlink", "l:file_open", "s:close", "l:socket_connect", "l:socket_connect"]
+    assert number_objects(ev, ["a", "a", "a", "0", "b", "b"]) == [1, 1, 2, 0, 3, 3]
+
+
+def test_vocabulary_covers_every_operation_the_workload_uses():
+    for op in ("OPENAT READ WRITE CLOSE FSYNC STATX RENAMEAT UNLINKAT SOCKET CONNECT SEND RECV TIMEOUT").split():
+        assert "u:" + op in SEMANTIC
+
+
+def test_metrics():
+    m = metrics([1, 1, 0, 0], [1, 0, 1, 0])
+    assert (m["tp"], m["fn"], m["fp"], m["tn"], m["f1"], m["fpr"]) == (1, 1, 1, 1, 0.5, 0.5)
+
+
+@pytest.mark.parametrize("path", ["syscall", "uring", "uringq", "sqpoll"])
+def test_workload_stays_in_its_own_directory(path, tmp_path):
+    exe = ROOT / "build" / "workload"
+    if not exe.exists():
+        pytest.skip("run make first")
+    canary = tmp_path / "docs"
+    canary.mkdir()
+    (canary / "0").write_text("keep")
+    for seed in range(5):
+        r = subprocess.run([exe, path, str(seed), "attack", "wipe"], input=b"x", cwd=tmp_path,
+                           env={"TMPDIR": str(tmp_path)}, capture_output=True, timeout=30)
+        assert r.returncode == 0, r.stderr
+    assert (canary / "0").read_text() == "keep"
+    assert all(p.name == "docs" or p.name.startswith("deadringer.") for p in tmp_path.iterdir())
+
+
+def test_rewrite_moves_io_but_not_directory_listing():
+    from experiments.public_data import rewrite
+    t = ["execve", "openat", "fstat", "getdents64", "close", "openat", "read", "close", "futex"]
+    head = ["execve", "openat", "fstat", "getdents64", "close", "io_uring_setup", "mmap", "mmap"]
+    assert rewrite(t, "all") == head + ["io_uring_enter"] * 3 + ["futex"]
+    assert rewrite(t, "all-sqpoll") == head + ["futex"]
+    assert rewrite(["futex", "brk"], "all") == ["futex", "brk"]
+
+
+def test_clean_drops_duplicates_and_conflicting_labels():
+    from experiments.public_data import clean
+    a, b, c = ["read"] * 4 + list("abcd"), list("efghijkl"), list("mnopqrst")
+    rows = [(a, 0, ""), (["read"] + a, 1, ""), (b, 0, ""), (b, 0, ""), (c, 1, ""), (["x"], 0, "")]
+    assert clean(rows) == [(b, 0, ""), (c, 1, "")]
+
+
+def test_processes_are_read_one_after_the_other():
+    ep = {"events": ["s:openat", "s:read", "s:close", "s:write"], "procs": [0, 1, 0, 1]}
+    assert view_syscall(ep) == ["openat", "close", "read", "write"]
+
+
+def test_holm():
+    from deadringer.evaluate import holm
+    assert holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
+
+
+def test_program_names_keep_cve_ids():
+    from experiments.public_data import program
+    assert program("emacs_20251205_110256") == "emacs"
+    assert program("CVE-2025-32433-07") == "CVE-2025-32433"
+    assert program("CVE-2023-2640_004_1113") == "CVE-2023-2640"
+    assert program("edge_kuaishou_1732609933.742826") == "edge_kuaishou"
+
+
+def test_sysdig_lines_are_parsed():
+    from experiments.linuxhids26 import Capture
+    rows = []
+
+    class Out:
+        def write(self, s):
+            rows.append(__import__("json").loads(s))
+
+        def flush(self):
+            pass
+    c = Capture("All_Samples_Data/28_run_io_uring/00original_data/x-1.json", Out(), 10, __import__("threading").Lock())
+    lines = [
+        '{"evt.cpu":0,"evt.dir":">","evt.info":"fd=3","evt.num":1,"evt.outputtime":1,"evt.type":"read","proc.name":"a","thread.tid":7}',
+        '{"evt.cpu":0,"evt.dir":"<","evt.info":"res=0","evt.num":2,"evt.outputtime":2,"evt.type":"read","proc.name":"a","thread.tid":7}',
+        '{"evt.cpu":0,"evt.dir":">","evt.info":"","evt.num":3,"evt.outputtime":3,"evt.type":"switch","proc.name":"a","thread.tid":7}',
+        '{"evt.cpu":0,"evt.dir":">","evt.info":"","evt.num":4,"evt.outputtime":4,"evt.type":"nanosleep","proc.name":"sysdig","thread.tid":9}',
+        '{"evt.cpu":0,"evt.dir":">","evt.info":"x","evt.num":5,"evt.outputtime":5,"evt.type":"pread","proc.name":"b \\"q\\"","thread.tid":8}',
+    ]
+    data = ("\n".join(lines) + "\n").encode()
+    c.write(data[:50])
+    c.write(data[50:])
+    c.close()
+    assert rows[0]["tokens"] == ["read", "pread64"] and rows[0]["tids"] == [7, 8]
+    assert rows[0]["label"] == 0 and rows[0]["events"] == 5
+
+
+def test_saved_model_round_trip(tmp_path):
+    from deadringer.model import load, save, score, train
+    eps = [{"pair": str(i), "path": "syscall", "label": i % 2, "segments": [],
+            "events": ["s:openat", "s:read"] * 3 + (["s:unlinkat"] * 4 if i % 2 else ["s:close"] * 4)}
+           for i in range(40)]
+    m = train(eps, "syscall", "LR")
+    save(m, tmp_path / "m.joblib")
+    s, alarm = score(load(tmp_path / "m.joblib"), eps[:2])
+    assert list(alarm) == [0, 1] and s[1] > s[0]
+
+
+def test_calibrated_threshold_allows_at_most_the_target_share_of_benign_alarms():
+    from deadringer.model import threshold_for
+    s = np.linspace(0.1, 1.0, 10)
+    assert (s >= threshold_for(s, 0.1)).sum() == 1
+    assert (s >= threshold_for(s, 0.25)).sum() == 2
+    assert (s >= threshold_for(s, 0.01)).sum() == 0
+    assert (np.array([0.5, 0.5, 0.5]) >= threshold_for([0.5, 0.5, 0.5], 0.4)).sum() == 0  # ties never split
+
+
+def test_score_uses_the_calibrated_threshold_unless_one_is_given():
+    from deadringer.model import calibrate, score
+
+    class Fixed:
+        def score(self, X):
+            return np.array([0.2, 0.4])
+
+        def predict(self, X):
+            return np.array([0, 0])
+
+    m = {"detector": Fixed(), "view": "syscall"}
+    eps = [{"events": ["s:read"]}, {"events": ["s:write"]}]
+    assert score(m, eps)[1].tolist() == [0, 0]
+    m = calibrate(m, [0.1, 0.3], 0.0, "test")
+    assert m["calibration"]["windows"] == 2 and score(m, eps)[1].tolist() == [0, 1]
+    assert score(m, eps, threshold=0.1)[1].tolist() == [1, 1]
+
+
+def test_window_summary_counts_background_alarms_per_hour():
+    from experiments.watch_eval import summarise
+    rows = [{"model": "m", "kind": "script", "script_path": "uringq", "background": "fio-uring", "label": y,
+             "score": s, "interval": 2.0} for y, s in ((0, 0.1), (0, 0.2), (1, 0.8), (1, 0.9))]
+    rows += [{"model": "m", "kind": "noise", "script_path": "uringq", "background": "fio-uring", "label": 0,
+              "score": s, "interval": 1800.0} for s in (0.1, 0.7)]
+    r = summarise(rows, {"m": 0.5})[0]
+    assert r["path"] == "all" and r["auc"] == 1.0
+    assert r["calibrated"]["tpr"] == 1.0 and r["calibrated"]["fpr_benign_script"] == 0.0
+    assert r["calibrated"]["noise_alarms"] == 1 and r["calibrated"]["noise_alarms_per_hour"] == 1.0
+
+
+@pytest.mark.parametrize("name", ["CNN", "GRU", "LSTM", "Transformer", "BERT", "DeepLog"])
+def test_sequence_models_learn_a_trivial_signal_and_survive_pickling(name):
+    pytest.importorskip("torch")
+    import pickle
+    from deadringer.deep import DEEP
+    rng = np.random.default_rng(0)
+    X = [list(rng.choice(["open", "read", "close"], 30)) + (["connect", "send"] * 3 if i % 2 else [])
+         for i in range(64)]
+    y = np.arange(64) % 2
+    d = DEEP[name](0, epochs=2, pretrain=1) if name == "BERT" else DEEP[name](0, epochs=2)
+    d.fit(X, y)
+    s = d.score(X)
+    assert s.shape == (64,) and np.isfinite(s).all()
+    assert np.allclose(pickle.loads(pickle.dumps(d)).score(X), s, atol=1e-5)
+
+
+def test_rule_baselines_see_only_their_stream():
+    from deadringer.detectors import RingRule, Rules
+    from deadringer.ops import view_lsm, view_syscall
+    syscall_attack = {"events": ["s:connect", "l:socket_connect"] * 30, "objects": [1] * 60}
+    uring_attack = {"events": ["s:io_uring_setup"] + ["u:CONNECT", "l:socket_connect"] * 30, "objects": [1] * 61}
+    benign = [{"events": ["s:connect", "l:socket_connect"] * k, "objects": [1] * 2 * k} for k in range(1, 6)]
+    y = [0] * len(benign)
+    on_calls = Rules().fit([view_syscall(e) for e in benign], y)
+    on_lsm = Rules().fit([view_lsm(e) for e in benign], y)
+    assert on_calls.predict([view_syscall(syscall_attack), view_syscall(uring_attack)]).tolist() == [1, 0]
+    assert on_lsm.predict([view_lsm(syscall_attack), view_lsm(uring_attack)]).tolist() == [1, 1]
+    assert RingRule().predict([view_syscall(syscall_attack), view_syscall(uring_attack)]).tolist() == [0, 1]
+
+
+def test_fast_auc_matches_scikit_learn_with_ties():
+    from sklearn.metrics import roc_auc_score
+    from experiments.watch_eval import auc
+    rng = np.random.default_rng(1)
+    y, s = rng.integers(0, 2, 300), rng.integers(0, 10, 300) / 10
+    assert abs(auc(y, s) - roc_auc_score(y, s)) < 1e-12
+
+
+@pytest.mark.parametrize("adapt", ["slow", "mimic", "both"])
+def test_adaptive_attacks_run_on_every_path_and_stay_in_their_directory(adapt, tmp_path):
+    exe = ROOT / "build" / "workload"
+    if not exe.exists():
+        pytest.skip("run make first")
+    canary = tmp_path / "docs"
+    canary.mkdir()
+    (canary / "0").write_text("keep")
+    for path in ("syscall", "uring", "uringq", "sqpoll"):
+        for fam in ("rewrite", "exfil", "sweep", "wipe", "beacon"):
+            r = subprocess.run([exe, path, "7", "attack", fam], input=b"x", cwd=tmp_path, capture_output=True,
+                               env={"TMPDIR": str(tmp_path), "DEADRINGER_ADAPT": adapt}, timeout=30)
+            assert r.returncode == 0, (path, fam, r.stderr)
+    assert (canary / "0").read_text() == "keep"
+    r = subprocess.run([exe, "syscall", "7", "attack"], input=b"x", capture_output=True,
+                       env={"TMPDIR": str(tmp_path), "DEADRINGER_ADAPT": "nonsense"}, timeout=30)
+    assert r.returncode != 0
+
+
+def test_product_logs_are_parsed_into_tokens():
+    from experiments.products import TAP_RULE, file_net, parse_falco, parse_tetragon, tetragon_policy
+    falco = [json.dumps({"rule": TAP_RULE, "output_fields": {"evt.type": "pwrite", "proc.pid": 7, "proc.ppid": 1}}),
+             json.dumps({"rule": "Read sensitive file untrusted", "output_fields": {"proc.pid": 7}}),
+             "not json"]
+    assert parse_falco(falco) == [(7, 1, "pwrite64", TAP_RULE), (7, None, None, "Read sensitive file untrusted")]
+    tet = [json.dumps({"process_kprobe": {"process": {"pid": 9}, "parent": {"pid": 2},
+                                          "function_name": "security_file_permission",
+                                          "args": [{"file_arg": {"path": "/x"}}, {"int_arg": 2}]}}),
+           json.dumps({"process_kprobe": {"process": {"pid": 9}, "function_name": "security_socket_connect"}}),
+           json.dumps({"process_exec": {"process": {"pid": 9}}})]
+    assert parse_tetragon(tet) == [(9, 2, "file_write"), (9, None, "socket_connect")]
+    assert file_net("openat") and file_net("pwrite64") and file_net("file_open") and not file_net("mmap")
+    pol = tetragon_policy("/w/build/workload")
+    assert pol.count("- call:") == 8 and '"/w/build/workload"' in pol
+
+
+def test_directory_classes_qualify_each_object():
+    from deadringer.collect import classify, dir_classes
+    from deadringer.ops import view_objdir, view_object
+    ep = {"events": ["l:file_open", "l:file_write", "l:inode_rename", "l:file_open", "l:inode_unlink"],
+          "objects": [1, 1, 1, 2, 2], "parents": [11, 11, 22, 33, 33]}
+    classify(ep, {11: "scratch", 22: "user", 33: "user"})
+    assert ep["dirs"] == ["scratch", "scratch", "user", "user", "user"] and "parents" not in ep
+    v = view_objdir(ep)
+    assert "in:user" in v and "in:scratch" not in v  # the rename moved object 1 into user files
+    assert v.count("touch:user") == 2 and any(t.startswith("life@user:") for t in v)
+    assert not any(t.startswith("in:") for t in view_object(ep))
+
+
+def test_sandbox_directories_are_classified(tmp_path):
+    from deadringer.collect import SANDBOX_CLASSES, dir_classes
+    for d in SANDBOX_CLASSES:
+        (tmp_path / d).mkdir()
+    c = dir_classes(tmp_path)
+    assert c[(tmp_path / "docs").stat().st_ino] == "user" and c[(tmp_path / "tmp").stat().st_ino] == "scratch"
+    assert c[tmp_path.stat().st_ino] == "work"

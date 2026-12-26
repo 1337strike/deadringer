@@ -1,0 +1,896 @@
+{
+ "meta": {
+  "kernel": "7.0.0-56-generic",
+  "seeds": 3,
+  "first_seed": 1,
+  "with_workload": false
+ },
+ "hidden": [
+  {
+   "program": "fio",
+   "path": "syscall",
+   "n": 21,
+   "median": 0.0
+  },
+  {
+   "program": "fio",
+   "path": "uring",
+   "n": 21,
+   "median": 0.13851498046026922
+  },
+  {
+   "program": "fio",
+   "path": "uringq",
+   "n": 21,
+   "median": 0.20306822769479208
+  },
+  {
+   "program": "fio",
+   "path": "sqpoll",
+   "n": 21,
+   "median": 0.20488195278111246
+  },
+  {
+   "program": "qemu",
+   "path": "syscall",
+   "n": 12,
+   "median": 0.0
+  },
+  {
+   "program": "qemu",
+   "path": "uring",
+   "n": 12,
+   "median": 0.4463360134200921
+  },
+  {
+   "program": "qemu",
+   "path": "uringq",
+   "n": 12,
+   "median": 0.5275355242566511
+  },
+  {
+   "program": "postgres",
+   "path": "syscall",
+   "n": 12,
+   "median": 0.0
+  },
+  {
+   "program": "postgres",
+   "path": "uringq",
+   "n": 12,
+   "median": 0.2546577803361584
+  }
+ ],
+ "novel": [
+  {
+   "view": "syscall",
+   "program": "fio",
+   "path": "syscall",
+   "n": 21,
+   "mean": 0.007639772500518387
+  },
+  {
+   "view": "syscall",
+   "program": "fio",
+   "path": "uring",
+   "n": 21,
+   "mean": 0.22672441353477427
+  },
+  {
+   "view": "syscall",
+   "program": "fio",
+   "path": "uringq",
+   "n": 21,
+   "mean": 0.15657456352216226
+  },
+  {
+   "view": "syscall",
+   "program": "fio",
+   "path": "sqpoll",
+   "n": 21,
+   "mean": 0.019569140575423652
+  },
+  {
+   "view": "syscall",
+   "program": "postgres",
+   "path": "syscall",
+   "n": 12,
+   "mean": 0.004776638332521974
+  },
+  {
+   "view": "syscall",
+   "program": "postgres",
+   "path": "uringq",
+   "n": 12,
+   "mean": 0.23971854856628486
+  },
+  {
+   "view": "syscall",
+   "program": "qemu",
+   "path": "syscall",
+   "n": 12,
+   "mean": 0.05824695163527414
+  },
+  {
+   "view": "syscall",
+   "program": "qemu",
+   "path": "uring",
+   "n": 12,
+   "mean": 0.5250881159099275
+  },
+  {
+   "view": "syscall",
+   "program": "qemu",
+   "path": "uringq",
+   "n": 12,
+   "mean": 0.5693286833556399
+  },
+  {
+   "view": "concat",
+   "program": "fio",
+   "path": "syscall",
+   "n": 21,
+   "mean": 0.007639772500518387
+  },
+  {
+   "view": "concat",
+   "program": "fio",
+   "path": "uring",
+   "n": 21,
+   "mean": 0.2999675159672903
+  },
+  {
+   "view": "concat",
+   "program": "fio",
+   "path": "uringq",
+   "n": 21,
+   "mean": 0.24998325174458838
+  },
+  {
+   "view": "concat",
+   "program": "fio",
+   "path": "sqpoll",
+   "n": 21,
+   "mean": 0.1458731046317808
+  },
+  {
+   "view": "concat",
+   "program": "postgres",
+   "path": "syscall",
+   "n": 12,
+   "mean": 0.004776638332521974
+  },
+  {
+   "view": "concat",
+   "program": "postgres",
+   "path": "uringq",
+   "n": 12,
+   "mean": 0.31564538915188267
+  },
+  {
+   "view": "concat",
+   "program": "qemu",
+   "path": "syscall",
+   "n": 12,
+   "mean": 0.05824695163527414
+  },
+  {
+   "view": "concat",
+   "program": "qemu",
+   "path": "uring",
+   "n": 12,
+   "mean": 0.5893836810499987
+  },
+  {
+   "view": "concat",
+   "program": "qemu",
+   "path": "uringq",
+   "n": 12,
+   "mean": 0.6778434165839213
+  },
+  {
+   "view": "unified",
+   "program": "fio",
+   "path": "syscall",
+   "n": 21,
+   "mean": 0.007639772500518387
+  },
+  {
+   "view": "unified",
+   "program": "fio",
+   "path": "uring",
+   "n": 21,
+   "mean": 0.01163430058776874
+  },
+  {
+   "view": "unified",
+   "program": "fio",
+   "path": "uringq",
+   "n": 21,
+   "mean": 0.03323104995834941
+  },
+  {
+   "view": "unified",
+   "program": "fio",
+   "path": "sqpoll",
+   "n": 21,
+   "mean": 0.03823191785846706
+  },
+  {
+   "view": "unified",
+   "program": "postgres",
+   "path": "syscall",
+   "n": 12,
+   "mean": 0.004764276170627102
+  },
+  {
+   "view": "unified",
+   "program": "postgres",
+   "path": "uringq",
+   "n": 12,
+   "mean": 0.010391724432716931
+  },
+  {
+   "view": "unified",
+   "program": "qemu",
+   "path": "syscall",
+   "n": 12,
+   "mean": 0.054279752530064174
+  },
+  {
+   "view": "unified",
+   "program": "qemu",
+   "path": "uring",
+   "n": 12,
+   "mean": 0.5157723324055606
+  },
+  {
+   "view": "unified",
+   "program": "qemu",
+   "path": "uringq",
+   "n": 12,
+   "mean": 0.6303986860271487
+  },
+  {
+   "view": "object",
+   "program": "fio",
+   "path": "syscall",
+   "n": 21,
+   "mean": 0.00028536923721903765
+  },
+  {
+   "view": "object",
+   "program": "fio",
+   "path": "uring",
+   "n": 21,
+   "mean": 0.0010557457225428644
+  },
+  {
+   "view": "object",
+   "program": "fio",
+   "path": "uringq",
+   "n": 21,
+   "mean": 0.0007599649714261368
+  },
+  {
+   "view": "object",
+   "program": "fio",
+   "path": "sqpoll",
+   "n": 21,
+   "mean": 0.0009533761541577075
+  },
+  {
+   "view": "object",
+   "program": "postgres",
+   "path": "syscall",
+   "n": 12,
+   "mean": 0.003255073307632746
+  },
+  {
+   "view": "object",
+   "program": "postgres",
+   "path": "uringq",
+   "n": 12,
+   "mean": 0.0031903382243077994
+  },
+  {
+   "view": "object",
+   "program": "qemu",
+   "path": "syscall",
+   "n": 12,
+   "mean": 0.0019414919922855897
+  },
+  {
+   "view": "object",
+   "program": "qemu",
+   "path": "uring",
+   "n": 12,
+   "mean": 0.010403161795529463
+  },
+  {
+   "view": "object",
+   "program": "qemu",
+   "path": "uringq",
+   "n": 12,
+   "mean": 0.06459307167614954
+  }
+ ],
+ "alarms": [
+  {
+   "view": "syscall",
+   "detector": "LR",
+   "program": "fio",
+   "path": "syscall",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "syscall",
+   "detector": "LR",
+   "program": "fio",
+   "path": "uring",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "syscall",
+   "detector": "LR",
+   "program": "fio",
+   "path": "uringq",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "syscall",
+   "detector": "LR",
+   "program": "fio",
+   "path": "sqpoll",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "syscall",
+   "detector": "LR",
+   "program": "postgres",
+   "path": "syscall",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "syscall",
+   "detector": "LR",
+   "program": "postgres",
+   "path": "uringq",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "syscall",
+   "detector": "LR",
+   "program": "qemu",
+   "path": "syscall",
+   "n": 12,
+   "false_alarm": 0.0
+  },
+  {
+   "view": "syscall",
+   "detector": "LR",
+   "program": "qemu",
+   "path": "uring",
+   "n": 12,
+   "false_alarm": 0.0
+  },
+  {
+   "view": "syscall",
+   "detector": "LR",
+   "program": "qemu",
+   "path": "uringq",
+   "n": 12,
+   "false_alarm": 0.0
+  },
+  {
+   "view": "syscall",
+   "detector": "RF",
+   "program": "fio",
+   "path": "syscall",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "syscall",
+   "detector": "RF",
+   "program": "fio",
+   "path": "uring",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "syscall",
+   "detector": "RF",
+   "program": "fio",
+   "path": "uringq",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "syscall",
+   "detector": "RF",
+   "program": "fio",
+   "path": "sqpoll",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "syscall",
+   "detector": "RF",
+   "program": "postgres",
+   "path": "syscall",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "syscall",
+   "detector": "RF",
+   "program": "postgres",
+   "path": "uringq",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "syscall",
+   "detector": "RF",
+   "program": "qemu",
+   "path": "syscall",
+   "n": 12,
+   "false_alarm": 0.0
+  },
+  {
+   "view": "syscall",
+   "detector": "RF",
+   "program": "qemu",
+   "path": "uring",
+   "n": 12,
+   "false_alarm": 0.0
+  },
+  {
+   "view": "syscall",
+   "detector": "RF",
+   "program": "qemu",
+   "path": "uringq",
+   "n": 12,
+   "false_alarm": 0.0
+  },
+  {
+   "view": "concat",
+   "detector": "LR",
+   "program": "fio",
+   "path": "syscall",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "concat",
+   "detector": "LR",
+   "program": "fio",
+   "path": "uring",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "concat",
+   "detector": "LR",
+   "program": "fio",
+   "path": "uringq",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "concat",
+   "detector": "LR",
+   "program": "fio",
+   "path": "sqpoll",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "concat",
+   "detector": "LR",
+   "program": "postgres",
+   "path": "syscall",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "concat",
+   "detector": "LR",
+   "program": "postgres",
+   "path": "uringq",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "concat",
+   "detector": "LR",
+   "program": "qemu",
+   "path": "syscall",
+   "n": 12,
+   "false_alarm": 0.0
+  },
+  {
+   "view": "concat",
+   "detector": "LR",
+   "program": "qemu",
+   "path": "uring",
+   "n": 12,
+   "false_alarm": 0.0
+  },
+  {
+   "view": "concat",
+   "detector": "LR",
+   "program": "qemu",
+   "path": "uringq",
+   "n": 12,
+   "false_alarm": 0.0
+  },
+  {
+   "view": "concat",
+   "detector": "RF",
+   "program": "fio",
+   "path": "syscall",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "concat",
+   "detector": "RF",
+   "program": "fio",
+   "path": "uring",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "concat",
+   "detector": "RF",
+   "program": "fio",
+   "path": "uringq",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "concat",
+   "detector": "RF",
+   "program": "fio",
+   "path": "sqpoll",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "concat",
+   "detector": "RF",
+   "program": "postgres",
+   "path": "syscall",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "concat",
+   "detector": "RF",
+   "program": "postgres",
+   "path": "uringq",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "concat",
+   "detector": "RF",
+   "program": "qemu",
+   "path": "syscall",
+   "n": 12,
+   "false_alarm": 0.0
+  },
+  {
+   "view": "concat",
+   "detector": "RF",
+   "program": "qemu",
+   "path": "uring",
+   "n": 12,
+   "false_alarm": 0.0
+  },
+  {
+   "view": "concat",
+   "detector": "RF",
+   "program": "qemu",
+   "path": "uringq",
+   "n": 12,
+   "false_alarm": 0.0
+  },
+  {
+   "view": "unified",
+   "detector": "LR",
+   "program": "fio",
+   "path": "syscall",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "unified",
+   "detector": "LR",
+   "program": "fio",
+   "path": "uring",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "unified",
+   "detector": "LR",
+   "program": "fio",
+   "path": "uringq",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "unified",
+   "detector": "LR",
+   "program": "fio",
+   "path": "sqpoll",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "unified",
+   "detector": "LR",
+   "program": "postgres",
+   "path": "syscall",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "unified",
+   "detector": "LR",
+   "program": "postgres",
+   "path": "uringq",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "unified",
+   "detector": "LR",
+   "program": "qemu",
+   "path": "syscall",
+   "n": 12,
+   "false_alarm": 0.0
+  },
+  {
+   "view": "unified",
+   "detector": "LR",
+   "program": "qemu",
+   "path": "uring",
+   "n": 12,
+   "false_alarm": 0.0
+  },
+  {
+   "view": "unified",
+   "detector": "LR",
+   "program": "qemu",
+   "path": "uringq",
+   "n": 12,
+   "false_alarm": 0.0
+  },
+  {
+   "view": "unified",
+   "detector": "RF",
+   "program": "fio",
+   "path": "syscall",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "unified",
+   "detector": "RF",
+   "program": "fio",
+   "path": "uring",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "unified",
+   "detector": "RF",
+   "program": "fio",
+   "path": "uringq",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "unified",
+   "detector": "RF",
+   "program": "fio",
+   "path": "sqpoll",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "unified",
+   "detector": "RF",
+   "program": "postgres",
+   "path": "syscall",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "unified",
+   "detector": "RF",
+   "program": "postgres",
+   "path": "uringq",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "unified",
+   "detector": "RF",
+   "program": "qemu",
+   "path": "syscall",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "unified",
+   "detector": "RF",
+   "program": "qemu",
+   "path": "uring",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "unified",
+   "detector": "RF",
+   "program": "qemu",
+   "path": "uringq",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "LR",
+   "program": "fio",
+   "path": "syscall",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "LR",
+   "program": "fio",
+   "path": "uring",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "LR",
+   "program": "fio",
+   "path": "uringq",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "LR",
+   "program": "fio",
+   "path": "sqpoll",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "LR",
+   "program": "postgres",
+   "path": "syscall",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "LR",
+   "program": "postgres",
+   "path": "uringq",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "LR",
+   "program": "qemu",
+   "path": "syscall",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "LR",
+   "program": "qemu",
+   "path": "uring",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "LR",
+   "program": "qemu",
+   "path": "uringq",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "RF",
+   "program": "fio",
+   "path": "syscall",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "RF",
+   "program": "fio",
+   "path": "uring",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "RF",
+   "program": "fio",
+   "path": "uringq",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "RF",
+   "program": "fio",
+   "path": "sqpoll",
+   "n": 21,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "RF",
+   "program": "postgres",
+   "path": "syscall",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "RF",
+   "program": "postgres",
+   "path": "uringq",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "RF",
+   "program": "qemu",
+   "path": "syscall",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "RF",
+   "program": "qemu",
+   "path": "uring",
+   "n": 12,
+   "false_alarm": 1.0
+  },
+  {
+   "view": "object",
+   "detector": "RF",
+   "program": "qemu",
+   "path": "uringq",
+   "n": 12,
+   "false_alarm": 1.0
+  }
+ ]
+}

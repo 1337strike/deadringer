@@ -1,0 +1,482 @@
+[
+ {
+  "detector": "LR",
+  "scenario": "01edit_captures",
+  "label": 0,
+  "n": 108,
+  "original": 0.0,
+  "all": 0.018518518518518517
+ },
+ {
+  "detector": "LR",
+  "scenario": "02office_captures",
+  "label": 0,
+  "n": 117,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "03systool_captures",
+  "label": 0,
+  "n": 167,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "04sysconfig_captures",
+  "label": 0,
+  "n": 62,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "05fileconfig_captures",
+  "label": 0,
+  "n": 35,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "06video_captures",
+  "label": 0,
+  "n": 45,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "07zip_captures",
+  "label": 0,
+  "n": 97,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "08net_captures",
+  "label": 0,
+  "n": 116,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "09fileop_captures",
+  "label": 0,
+  "n": 148,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "10dev_captures",
+  "label": 0,
+  "n": 127,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "11graph_captures",
+  "label": 0,
+  "n": 96,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "12game_captures",
+  "label": 0,
+  "n": 48,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "13webbrowser_captures",
+  "label": 0,
+  "n": 28,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "14_sudoedit_data",
+  "label": 0,
+  "n": 10,
+  "original": 1.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "15_Privilege_Escalation",
+  "label": 1,
+  "n": 50,
+  "original": 0.74,
+  "all": 0.06
+ },
+ {
+  "detector": "LR",
+  "scenario": "16_Poisoning_Brute-Force",
+  "label": 1,
+  "n": 30,
+  "original": 0.6666666666666666,
+  "all": 0.6666666666666666
+ },
+ {
+  "detector": "LR",
+  "scenario": "17_Data_Leakage",
+  "label": 1,
+  "n": 30,
+  "original": 1.0,
+  "all": 0.6666666666666666
+ },
+ {
+  "detector": "LR",
+  "scenario": "18_Remote_Code_Execution",
+  "label": 1,
+  "n": 30,
+  "original": 1.0,
+  "all": 0.03333333333333333
+ },
+ {
+  "detector": "LR",
+  "scenario": "19_Authentication_Bypass",
+  "label": 1,
+  "n": 30,
+  "original": 0.6666666666666666,
+  "all": 0.3
+ },
+ {
+  "detector": "LR",
+  "scenario": "20_webshell",
+  "label": 1,
+  "n": 30,
+  "original": 1.0,
+  "all": 0.8666666666666667
+ },
+ {
+  "detector": "LR",
+  "scenario": "21_SQL_inject",
+  "label": 1,
+  "n": 29,
+  "original": 1.0,
+  "all": 0.3793103448275862
+ },
+ {
+  "detector": "LR",
+  "scenario": "22_apt_install_purge",
+  "label": 0,
+  "n": 40,
+  "original": 0.025,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "23_SQL_use",
+  "label": 0,
+  "n": 10,
+  "original": 1.0,
+  "all": 0.1
+ },
+ {
+  "detector": "LR",
+  "scenario": "24_DDos",
+  "label": 1,
+  "n": 20,
+  "original": 1.0,
+  "all": 0.3
+ },
+ {
+  "detector": "LR",
+  "scenario": "25_login_data",
+  "label": 0,
+  "n": 15,
+  "original": 0.6666666666666666,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "26_elf_execve",
+  "label": 0,
+  "n": 10,
+  "original": 0.2,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "27_rename_stress",
+  "label": 0,
+  "n": 10,
+  "original": 1.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "28_run_io_uring",
+  "label": 0,
+  "n": 10,
+  "original": 1.0,
+  "all": 1.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "29_semtimedop_common",
+  "label": 0,
+  "n": 10,
+  "original": 1.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "scenario": "30_linux_malware1",
+  "label": 1,
+  "n": 60,
+  "original": 1.0,
+  "all": 0.18333333333333332
+ },
+ {
+  "detector": "RF",
+  "scenario": "01edit_captures",
+  "label": 0,
+  "n": 108,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "02office_captures",
+  "label": 0,
+  "n": 117,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "03systool_captures",
+  "label": 0,
+  "n": 167,
+  "original": 0.0,
+  "all": 0.011976047904191617
+ },
+ {
+  "detector": "RF",
+  "scenario": "04sysconfig_captures",
+  "label": 0,
+  "n": 62,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "05fileconfig_captures",
+  "label": 0,
+  "n": 35,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "06video_captures",
+  "label": 0,
+  "n": 45,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "07zip_captures",
+  "label": 0,
+  "n": 97,
+  "original": 0.0,
+  "all": 0.010309278350515464
+ },
+ {
+  "detector": "RF",
+  "scenario": "08net_captures",
+  "label": 0,
+  "n": 116,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "09fileop_captures",
+  "label": 0,
+  "n": 148,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "10dev_captures",
+  "label": 0,
+  "n": 127,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "11graph_captures",
+  "label": 0,
+  "n": 96,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "12game_captures",
+  "label": 0,
+  "n": 48,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "13webbrowser_captures",
+  "label": 0,
+  "n": 28,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "14_sudoedit_data",
+  "label": 0,
+  "n": 10,
+  "original": 1.0,
+  "all": 1.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "15_Privilege_Escalation",
+  "label": 1,
+  "n": 50,
+  "original": 0.62,
+  "all": 0.8
+ },
+ {
+  "detector": "RF",
+  "scenario": "16_Poisoning_Brute-Force",
+  "label": 1,
+  "n": 30,
+  "original": 0.9333333333333333,
+  "all": 1.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "17_Data_Leakage",
+  "label": 1,
+  "n": 30,
+  "original": 0.7666666666666667,
+  "all": 0.6666666666666666
+ },
+ {
+  "detector": "RF",
+  "scenario": "18_Remote_Code_Execution",
+  "label": 1,
+  "n": 30,
+  "original": 1.0,
+  "all": 1.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "19_Authentication_Bypass",
+  "label": 1,
+  "n": 30,
+  "original": 0.6666666666666666,
+  "all": 0.9666666666666667
+ },
+ {
+  "detector": "RF",
+  "scenario": "20_webshell",
+  "label": 1,
+  "n": 30,
+  "original": 0.7333333333333333,
+  "all": 0.9666666666666667
+ },
+ {
+  "detector": "RF",
+  "scenario": "21_SQL_inject",
+  "label": 1,
+  "n": 29,
+  "original": 1.0,
+  "all": 1.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "22_apt_install_purge",
+  "label": 0,
+  "n": 40,
+  "original": 0.05,
+  "all": 0.05
+ },
+ {
+  "detector": "RF",
+  "scenario": "23_SQL_use",
+  "label": 0,
+  "n": 10,
+  "original": 1.0,
+  "all": 1.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "24_DDos",
+  "label": 1,
+  "n": 20,
+  "original": 1.0,
+  "all": 1.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "25_login_data",
+  "label": 0,
+  "n": 15,
+  "original": 1.0,
+  "all": 1.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "26_elf_execve",
+  "label": 0,
+  "n": 10,
+  "original": 1.0,
+  "all": 1.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "27_rename_stress",
+  "label": 0,
+  "n": 10,
+  "original": 0.2,
+  "all": 1.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "28_run_io_uring",
+  "label": 0,
+  "n": 10,
+  "original": 1.0,
+  "all": 1.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "29_semtimedop_common",
+  "label": 0,
+  "n": 10,
+  "original": 1.0,
+  "all": 1.0
+ },
+ {
+  "detector": "RF",
+  "scenario": "30_linux_malware1",
+  "label": 1,
+  "n": 60,
+  "original": 1.0,
+  "all": 0.9666666666666667
+ }
+]

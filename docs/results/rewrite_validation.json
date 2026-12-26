@@ -1,0 +1,34 @@
+[
+ {
+  "recordings": "synthetic programs",
+  "rewrite": "all",
+  "path": "uring",
+  "n": 800,
+  "before": 0.012686627291424349,
+  "after": 0.9758605281704992
+ },
+ {
+  "recordings": "synthetic programs",
+  "rewrite": "all-sqpoll",
+  "path": "sqpoll",
+  "n": 800,
+  "before": 0.026687523246899592,
+  "after": 0.6685365966451274
+ },
+ {
+  "recordings": "fio",
+  "rewrite": "data",
+  "path": "uring",
+  "n": 42,
+  "before": 0.5583776149710329,
+  "after": 0.7290350013128573
+ },
+ {
+  "recordings": "fio",
+  "rewrite": "data-sqpoll",
+  "path": "sqpoll",
+  "n": 42,
+  "before": 0.7493182008980196,
+  "after": 0.7936713890207443
+ }
+]

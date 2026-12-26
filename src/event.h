@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: MIT */
+#ifndef DEADRINGER_EVENT_H
+#define DEADRINGER_EVENT_H
+
+enum source { SRC_SYSCALL = 0, SRC_URING = 1, SRC_LSM = 2 };
+
+enum lsm_hook {
+    LSM_FILE_OPEN,
+    LSM_FILE_READ,
+    LSM_FILE_WRITE,
+    LSM_INODE_GETATTR,
+    LSM_INODE_RENAME,
+    LSM_INODE_UNLINK,
+    LSM_SOCKET_CREATE,
+    LSM_SOCKET_CONNECT,
+    LSM_SOCKET_SENDMSG,
+    LSM_SOCKET_RECVMSG,
+};
+
+struct event {
+    unsigned long long ts;
+    unsigned long long obj; /* inode or socket address for LSM events, else 0 */
+    unsigned long long dir; /* inode number of the parent directory for file LSM events, else 0 */
+    unsigned int tgid;
+    unsigned int tid;
+    int id; /* syscall number, io_uring opcode, or enum lsm_hook */
+    unsigned int src;
+};
+#endif

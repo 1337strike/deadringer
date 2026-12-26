@@ -1,0 +1,210 @@
+{
+ "datasets": [
+  {
+   "dataset": "FHIDS",
+   "info": "2023, eBPF, six services",
+   "benign": 12571,
+   "dup_benign": 0.8312783390342853,
+   "attack": 1583,
+   "dup_attack": 0.7732154137713203,
+   "conflict_exact": 0.34238787113076435,
+   "conflict": 0.39355653821857234,
+   "kept_benign": 2080,
+   "kept_attack": 310,
+   "movable": 0.5183323659916048,
+   "length_only": 0.8810251240694789
+  },
+  {
+   "dataset": "WORDPRESS",
+   "info": "2024, sysdig, ten vulnerable plugins",
+   "benign": 100,
+   "dup_benign": 0.0,
+   "attack": 100,
+   "dup_attack": 0.010000000000000009,
+   "conflict_exact": 0.0,
+   "conflict": 0.0,
+   "kept_benign": 100,
+   "kept_attack": 99,
+   "movable": 0.49431139503687005,
+   "length_only": 0.8644949494949494
+  },
+  {
+   "dataset": "DONGTING",
+   "info": "2022, strace, kernel bug triggers",
+   "benign": 7039,
+   "dup_benign": 0.5229435999431737,
+   "attack": 7864,
+   "dup_attack": 0.7053662258392676,
+   "conflict_exact": 0.40793489318413023,
+   "conflict": 0.4418870803662258,
+   "kept_benign": 3102,
+   "kept_attack": 2004,
+   "movable": 0.39920588373131966,
+   "length_only": 0.8675574383148597
+  },
+  {
+   "dataset": "PLAID",
+   "info": "2021, strace, distributed in DongTing",
+   "benign": 38178,
+   "dup_benign": 0.8607313112263607,
+   "attack": 1145,
+   "dup_attack": 0.8148471615720524,
+   "conflict_exact": 0.4925764192139738,
+   "conflict": 0.5117903930131005,
+   "kept_benign": 5292,
+   "kept_attack": 188,
+   "movable": 0.4813102147799155,
+   "length_only": 0.850543172351683
+  },
+  {
+   "dataset": "ADFA",
+   "info": "2013, auditd, the classic benchmark (via DongTing)",
+   "benign": 5205,
+   "dup_benign": 0.40019212295869355,
+   "attack": 746,
+   "dup_attack": 0.018766756032171594,
+   "conflict_exact": 0.00804289544235925,
+   "conflict": 0.013404825737265416,
+   "kept_benign": 3083,
+   "kept_attack": 726,
+   "movable": 0.32790111837717173,
+   "length_only": 0.7259681412955968
+  },
+  {
+   "dataset": "LINUXHIDS26",
+   "info": "2026, sysdig, 15 desktop scenarios, CVE and malware attacks",
+   "benign": 1309,
+   "dup_benign": 0.0,
+   "attack": 309,
+   "dup_attack": 0.0,
+   "conflict_exact": 0.0,
+   "conflict": 0.0,
+   "kept_benign": 1309,
+   "kept_attack": 309,
+   "movable": 0.3867482215075867,
+   "length_only": 0.6937000749108115
+  }
+ ],
+ "shared": {
+  "FHIDS in WORDPRESS": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "FHIDS in DONGTING": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "FHIDS in PLAID": {
+   "benign": 0.8369723435225619,
+   "attack": 0.6175438596491228
+  },
+  "FHIDS in ADFA": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "FHIDS in LINUXHIDS26": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "WORDPRESS in FHIDS": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "WORDPRESS in DONGTING": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "WORDPRESS in PLAID": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "WORDPRESS in ADFA": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "WORDPRESS in LINUXHIDS26": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "DONGTING in FHIDS": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "DONGTING in WORDPRESS": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "DONGTING in PLAID": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "DONGTING in ADFA": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "DONGTING in LINUXHIDS26": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "PLAID in FHIDS": {
+   "benign": 0.3619767075857727,
+   "attack": 1.0
+  },
+  "PLAID in WORDPRESS": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "PLAID in DONGTING": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "PLAID in ADFA": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "PLAID in LINUXHIDS26": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "ADFA in FHIDS": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "ADFA in WORDPRESS": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "ADFA in DONGTING": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "ADFA in PLAID": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "ADFA in LINUXHIDS26": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "LINUXHIDS26 in FHIDS": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "LINUXHIDS26 in WORDPRESS": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "LINUXHIDS26 in DONGTING": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "LINUXHIDS26 in PLAID": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "LINUXHIDS26 in ADFA": {
+   "benign": 0.0,
+   "attack": 0.0
+  }
+ }
+}

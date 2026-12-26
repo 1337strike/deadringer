@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: GPL-2.0
+// Three views of the same process: syscall entry, io_uring submission, LSM hooks.
+//
+// Filtering is by thread group id. An SQPOLL kernel thread belongs to the thread
+// group that created the ring, so its requests are attributed to that process.
+#include "vmlinux.h"
+#include <bpf/bpf_core_read.h>
+#include <bpf/bpf_helpers.h>
+#include <bpf/bpf_tracing.h>
+
+#include "../event.h"
+
+char LICENSE[] SEC("license") = "GPL";
+
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 1024);
+    __type(key, u32);
+    __type(value, u8);
+} targets SEC(".maps");
+
+struct {
+    __uint(type, BPF_MAP_TYPE_RINGBUF);
+    __uint(max_entries, 16 * 1024 * 1024);
+} events SEC(".maps");
+
+__u64 lost = 0;
+
+static __always_inline void emit(u32 src, int id, const void *obj, u64 dir) {
+    u64 p = bpf_get_current_pid_tgid();
+    u32 tgid = p >> 32;
+    if (!bpf_map_lookup_elem(&targets, &tgid)) return;
+    struct event *e = bpf_ringbuf_reserve(&events, sizeof(*e), 0);
+    if (!e) {
+        __sync_fetch_and_add(&lost, 1);
+        return;
+    }
+    e->ts = bpf_ktime_get_ns();
+    e->obj = (u64)obj;
+    e->dir = dir;
+    e->tgid = tgid;
+    e->tid = (u32)p;
+    e->id = id;
+    e->src = src;
+    bpf_ringbuf_submit(e, 0);
+}
+
+SEC("tracepoint/raw_syscalls/sys_enter")
+int on_syscall(struct trace_event_raw_sys_enter *ctx) {
+    emit(SRC_SYSCALL, (int)ctx->id, 0, 0);
+    return 0;
+}
+
+SEC("tracepoint/io_uring/io_uring_submit_req")
+int on_uring(struct trace_event_raw_io_uring_submit_req *ctx) {
+    emit(SRC_URING, ctx->opcode, 0, 0);
+    return 0;
+}
+
+// A process started by a recorded process is recorded too.
+SEC("tp_btf/sched_process_fork")
+int BPF_PROG(on_fork, struct task_struct *parent, struct task_struct *child) {
+    u32 from = parent->tgid, to = child->tgid;
+    u8 one = 1;
+    if (from != to && bpf_map_lookup_elem(&targets, &from)) bpf_map_update_elem(&targets, &to, &one, BPF_ANY);
+    return 0;
+}
+
+// LSM programs only observe: they always return the verdict they were given.
+#define OBSERVE(id_, obj_, dir_)                                                                             \
+    do {                                                                                                     \
+        emit(SRC_LSM, id_, obj_, dir_);                                                                      \
+        return ret;                                                                                          \
+    } while (0)
+
+// Inode number of the directory a dentry sits in: which kind of files a process touches.
+static __always_inline u64 parent_ino(struct dentry *d) {
+    return d ? BPF_CORE_READ(d, d_parent, d_inode, i_ino) : 0;
+}
+
+SEC("lsm/file_open")
+int BPF_PROG(on_file_open, struct file *file, int ret) { OBSERVE(LSM_FILE_OPEN, file->f_inode, parent_ino(file->f_path.dentry)); }
+
+SEC("lsm/file_permission")
+int BPF_PROG(on_file_permission, struct file *file, int mask, int ret) {
+    OBSERVE(mask & 2 /* MAY_WRITE */ ? LSM_FILE_WRITE : LSM_FILE_READ, file->f_inode,
+            parent_ino(file->f_path.dentry));
+}
+
+SEC("lsm/inode_getattr")
+int BPF_PROG(on_inode_getattr, const struct path *path, int ret) {
+    OBSERVE(LSM_INODE_GETATTR, path->dentry->d_inode, parent_ino(path->dentry));
+}
+
+SEC("lsm/inode_rename")
+int BPF_PROG(on_inode_rename, struct inode *od, struct dentry *o, struct inode *nd, struct dentry *n,
+             int ret) {
+    OBSERVE(LSM_INODE_RENAME, o->d_inode, nd ? nd->i_ino : 0); // where the file goes
+}
+
+SEC("lsm/inode_unlink")
+int BPF_PROG(on_inode_unlink, struct inode *dir, struct dentry *d, int ret) {
+    OBSERVE(LSM_INODE_UNLINK, d->d_inode, dir ? dir->i_ino : 0);
+}
+
+SEC("lsm/socket_create")
+int BPF_PROG(on_socket_create, int family, int type, int protocol, int kern, int ret) {
+    OBSERVE(LSM_SOCKET_CREATE, 0, 0);
+}
+
+SEC("lsm/socket_connect")
+int BPF_PROG(on_socket_connect, struct socket *s, struct sockaddr *a, int len, int ret) {
+    OBSERVE(LSM_SOCKET_CONNECT, s->file ? s->file->f_inode : 0, 0);
+}
+
+SEC("lsm/socket_sendmsg")
+int BPF_PROG(on_socket_sendmsg, struct socket *s, struct msghdr *m, int size, int ret) {
+    OBSERVE(LSM_SOCKET_SENDMSG, s->file ? s->file->f_inode : 0, 0);
+}
+
+SEC("lsm/socket_recvmsg")
+int BPF_PROG(on_socket_recvmsg, struct socket *s, struct msghdr *m, int size, int flags, int ret) {
+    OBSERVE(LSM_SOCKET_RECVMSG, s->file ? s->file->f_inode : 0, 0);
+}

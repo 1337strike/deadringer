@@ -1,0 +1,9 @@
+/build/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+/results/
+/models/
+/data/laptop_*
+/data/*.tmp

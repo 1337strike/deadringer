@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: MIT
+// Loader for the eBPF sensor. Line protocol, one command per line on stdin:
+//   +PID   start recording this process and its children   (reply: "ok")
+//   -      stop and print the recording                    (reply: events, "end LOST")
+//   .      print what was recorded so far, keep recording  (reply: events, "end LOST")
+// Events are kept in memory until "-", so a slow reader cannot cause losses.
+// They are printed as "SRC ID OBJ TGID TS". See event.h for SRC and ID.
+#include <bpf/bpf.h>
+#include <bpf/libbpf.h>
+#include <errno.h>
+#include <poll.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "event.h"
+#include "sensor.skel.h"
+
+static struct event *log_;
+static size_t used, cap;
+
+static int quiet(enum libbpf_print_level l, const char *f, va_list a) {
+    return l == LIBBPF_WARN || getenv("DEADRINGER_DEBUG") ? vfprintf(stderr, f, a) : 0;
+}
+
+static int on_event(void *ctx, void *data, size_t n) {
+    (void)ctx;
+    if (n < sizeof *log_) return 0;
+    if (used == cap) {
+        cap = cap ? 2 * cap : 1 << 16;
+        struct event *p = realloc(log_, cap * sizeof *p);
+        if (!p) {
+            fprintf(stderr, "sensor: out of memory\n");
+            exit(1);
+        }
+        log_ = p;
+    }
+    log_[used++] = *(struct event *)data;
+    return 0;
+}
+
+static void clear_targets(int map) {
+    unsigned pid;
+    while (!bpf_map_get_next_key(map, NULL, &pid))
+        bpf_map_delete_elem(map, &pid);
+}
+
+int main(void) {
+    libbpf_set_print(quiet);
+    struct sensor_bpf *s = sensor_bpf__open_and_load();
+    if (!s) {
+        fprintf(stderr, "sensor: load failed: %s (root? BTF? kernel >= 6.0?)\n", strerror(errno));
+        return 1;
+    }
+    if (sensor_bpf__attach(s)) {
+        fprintf(stderr, "sensor: attach failed: %s (is \"bpf\" in /sys/kernel/security/lsm?)\n",
+                strerror(errno));
+        return 1;
+    }
+    struct ring_buffer *rb = ring_buffer__new(bpf_map__fd(s->maps.events), on_event, NULL, NULL);
+    if (!rb) return 1;
+    int targets = bpf_map__fd(s->maps.targets);
+    struct pollfd p[2] = {{0, POLLIN, 0}, {ring_buffer__epoll_fd(rb), POLLIN, 0}};
+    setvbuf(stdin, NULL, _IONBF, 0); // poll() must see every pending command
+    printf("ready\n");
+    fflush(stdout);
+
+    char line[64];
+    for (;;) {
+        if (poll(p, 2, -1) < 0 && errno != EINTR) return 1;
+        if (p[1].revents) ring_buffer__consume(rb);
+        if (!p[0].revents) continue;
+        if (!fgets(line, sizeof line, stdin)) break;
+        if (line[0] == '+') {
+            unsigned pid = (unsigned)strtoul(line + 1, NULL, 10);
+            unsigned char one = 1;
+            used = 0;
+            s->bss->lost = 0;
+            if (bpf_map_update_elem(targets, &pid, &one, BPF_ANY)) return 1;
+            printf("ok\n");
+        } else if (line[0] == '-' || line[0] == '.') {
+            if (line[0] == '-') clear_targets(targets);
+            ring_buffer__consume(rb);
+            for (size_t i = 0; i < used; i++)
+                printf("%u %d %llx %u %llu %llu\n", log_[i].src, log_[i].id, log_[i].obj, log_[i].tgid,
+                       log_[i].ts, log_[i].dir);
+            printf("end %llu\n", (unsigned long long)s->bss->lost);
+            used = 0;
+            s->bss->lost = 0;
+        }
+        fflush(stdout);
+    }
+    ring_buffer__free(rb);
+    sensor_bpf__destroy(s);
+    return 0;
+}

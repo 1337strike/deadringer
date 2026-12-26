@@ -1,0 +1,251 @@
+# deadringer
+
+Code for *Dead Ringers: Silent Syscalls, Visible Objects*. Repository: https://github.com/1337strike/deadringers
+
+**Same program, same work, different ring.** A *dead ringer* is an exact lookalike. This
+tool records lookalikes: a program that does its I/O through system calls, and the same
+program doing it through `io_uring`. Then it asks whether a learned host intrusion
+detector still recognises them, trains detectors that do, and runs them on a live host.
+
+What is in it:
+
+- **eBPF sensor** for system calls, `io_uring` requests and LSM hooks; it follows child
+  processes and knows which file or socket each event touched (`build/sensor`).
+- **Paired workload generator**: one seeded script on four I/O paths: `syscall`,
+  `uring`, `uringq` (8 requests in flight) and `sqpoll` (a kernel thread submits).
+- **Four views** of a recording and fourteen detectors: classic (LR, RF, linear SVM,
+  XGBoost, PCA then LR), anomaly detectors that learn only normal behaviour (STIDE,
+  Isolation Forest, DeepLog), and sequence models (CNN, GRU, LSTM, Transformer, and BERT
+  pretrained as a masked language model on the traces).
+- **PCA and factor analysis** of recordings: does the I/O path or the behaviour drive the
+  variation?
+- **Deployment**: `train` saves a model, `detect` scores one program, `watch` scores a
+  running process every few seconds, `calibrate` sets its alarm threshold from normal work on the host.
+- **Experiments**: real programs (fio, qemu-img, PostgreSQL 18), six public datasets
+  from 2013 to 2026 with an audit, and 2021-2025 Linux malware traces.
+- **A Colab notebook** for everything heavy: [`notebooks/deadringer_colab.ipynb`](notebooks/deadringer_colab.ipynb).
+
+[`EXPERIMENTS.md`](EXPERIMENTS.md) says what to run where, step by step.
+
+![Accuracy by I/O path](docs/results/paired/accuracy_by_path.png)
+
+## Install (Arch Linux)
+
+```bash
+sudo pacman -S --needed base-devel clang libbpf bpf python-scikit-learn python-scipy \
+    python-matplotlib python-pytest python-joblib
+make && make sensor
+python -m deadringer check
+make test
+```
+
+Needs x86-64, Linux 6.0 or later with BTF, and `bpf` in `/sys/kernel/security/lsm` for
+the eBPF sensor. Without it, `--sensor tracefs` records system calls and `io_uring`
+requests, but not the objects they touch.
+
+## Commands
+
+Run them as `python -m deadringer COMMAND`.
+
+| Command | What it does | Root |
+|---|---|---|
+| `check` | is this machine ready? | no |
+| `demo` | fresh scripts on four paths, scored live | yes |
+| `run -- CMD` | record any program; how much of its I/O is hidden from syscall monitors? | yes |
+| `collect -n N` | record a paired dataset | yes |
+| `evaluate TRAIN --test TEST` | every detector, view, path and test | no |
+| `train DATA... -o M` | train and save a model | no |
+| `detect -m M -- CMD` | score one program with a saved model | yes |
+| `watch -m M --pid P` | score a running process and its children every few seconds | yes |
+| `calibrate -m M --pid P` or `--data D` | set the alarm threshold from normal work on this host | live: yes |
+| `simulate PATH benign\|attack` | one script for a live demonstration, then clean up | no |
+| `explore DATA...` | PCA and factor analysis: what drives the variation between episodes? | no |
+| `bench` | cost of the sensor per read; real hardware only | yes |
+
+Experiment scripts:
+
+| Script | What it does |
+|---|---|
+| `experiments/real_programs.py` | record, analyse and evaluate fio, qemu-img and PostgreSQL 18 on both I/O paths, optionally with scripts beside them |
+| `experiments/public_data.py` | fetch, audit, rewrite, validate, evaluate six public datasets |
+| `experiments/linuxhids26.py` | stream-convert the 2026 dataset (70 GB unpacked) to compact traces |
+| `experiments/malware_exposure.py` | stream the 2021-2025 Linux malware traces and measure what could move to `io_uring` |
+| `experiments/deep_models.py` | CNN, GRU, LSTM, Transformer, BERT, DeepLog, SVM and XGBoost on everything above (GPU) |
+| `experiments/rules.py` | rule baselines: syscall rate rules (Falco-style), the same rules on LSM hooks (Tetragon-style), and the io_uring_setup rule |
+| `experiments/products.py` | Falco and Tetragon themselves on the same scripts: what each sees, its default rules, and detectors on its telemetry |
+| `experiments/adaptive.py` | an adaptive attacker: lower dose, benign life cycles, or both; and retraining on it |
+| `experiments/watch_eval.py` | the live detector judged window by window: calibrated thresholds, window AUC, false alarms per hour |
+
+## Data
+
+### Recorded here (kernel 7.0, eBPF sensor)
+
+| File | Scripts | Episodes | Use |
+|---|---|---|---|
+| `data/train_big.jsonl.gz` | 2,000 benign + 2,000 attack, seeds 10001-12000 | 16,000 | training |
+| `data/test_big.jsonl.gz` | 1,000 + 1,000, seeds 30001-31000 | 8,000 | testing |
+| `data/pilot.jsonl.gz`, `data/test.jsonl.gz` | 400 + 400 each | 3,200 each | development, quick runs |
+| `data/real.jsonl.gz` | fio, qemu-img, PostgreSQL 18, 3 seeds | 144 | real programs |
+| `data/real_mixed.jsonl.gz` | the same with a benign or attack script beside each run, 4 seeds | 384 | real programs as noise |
+
+Each script runs on every path, so every episode has lookalikes on the other paths.
+
+### Public (downloaded at pinned versions, never redistributed)
+
+| Dataset | Year | Tool | Traces | Duplicates, benign / attack | Attacks also benign | Length-only accuracy |
+|---|---|---|---|---|---|---|
+| Linux HIDS dataset ([arXiv:2610.01250](https://arxiv.org/abs/2610.01250)) | 2026 | Sysdig | 1,618 captures, 122 M calls | 0% / 0% | 0% | 0.69 |
+| WordPress containers | 2024 | Sysdig | 200 | 0% / 1% | 0% | 0.86 |
+| FHIDS | 2023 | eBPF | 14,154 | 83% / 77% | 39% | 0.88 |
+| DongTing | 2022 | strace | 14,903 | 52% / 71% | 44% | 0.87 |
+| PLAID (copy in DongTing) | 2021 | strace | 39,323 | 86% / 82% | 51% | 0.85 |
+| ADFA-LD (copy in DongTing) | 2013 | auditd | 5,951 | 40% / 2% | 1% | 0.73 |
+| Linux IoT malware (exposure only) | 2021-2025 | strace | 26,588 of 47,248 records | | | |
+
+"Attacks also benign": attack traces equal to a benign trace after collapsing repeated
+calls. "Length-only accuracy": balanced accuracy from trace length and vocabulary size
+alone. Every kept PLAID attack trace also occurs in FHIDS. Cleaning drops duplicates and
+contradicting traces before any detector sees them. The 2026 archive holds 1,309 benign
+and 309 attack captures (its paper reports 329 attacks); labels follow its folders, and
+all captures of one program or exploit stay on one side of a split.
+
+## Reference results
+
+These come from this repository's data and code, recorded in an emulated VM. They are a
+reference for your own runs (see [`EXPERIMENTS.md`](EXPERIMENTS.md)), not final results.
+GRU and Transformer results come from the Colab notebook.
+
+### 1. Detectors go blind when the I/O path changes
+
+Trained on the syscall path only (16,000 episodes, 10.2 M events), tested on 8,000 episodes
+of unseen scripts on all four paths (5.1 M events). Cells are accuracy; chance is 0.5.
+
+| Detector | View | syscall | uring | uringq | sqpoll |
+|---|---|---|---|---|---|
+| Logistic Regression | `syscall`: classic trace | 0.942 | 0.529 | 0.529 | 0.529 |
+| Logistic Regression | `unified`: both streams, shared names | 0.942 | 0.942 | 0.511 | 0.510 |
+| Logistic Regression | `object`: per kernel object | 0.921 | 0.922 | 0.920 | 0.921 |
+| Random Forest | `syscall` | 0.944 | 0.500 | 0.500 | 0.500 |
+| Random Forest | `unified` | 0.943 | 0.943 | 0.505 | 0.505 |
+| Random Forest | `object` | 0.912 | 0.911 | 0.914 | 0.912 |
+
+On `io_uring` paths, Random Forest misses every attack while Logistic Regression flags 84%
+of benign scripts. Merging both streams works while one request is in flight; with eight,
+requests interleave and almost every benign script is flagged. The object view holds on
+every path, at 2-3 points below the classic view on plain system calls (exact McNemar,
+Holm-adjusted, in `summary.json`). Over ten refits on resampled training sets the standard deviation is at most
+0.007. Attack families left out of training are mostly missed (recall 0.00-1.00).
+
+PCA shows why. In the first ten components of the `syscall` view, changing only the I/O
+path moves a script further than the distance between two unrelated episodes (lookalike
+shift 1.31); in the `unified` view the shift is 0.02 with one request in flight and 0.72
+with eight; in the `object` view it is 0.00. Factor analysis of operation counts finds a
+network factor (recv, connect, socket, sleep) whose score is higher for attacks on every
+path. `python -m deadringer explore` draws both
+([`docs/results/explore/pca.png`](docs/results/explore/pca.png)).
+
+### 2. Public datasets: the label shows without I/O, and io_uring programs look like attacks
+
+- Deleting every call that has an `io_uring` operation from training and test changes
+  LR and RF balanced accuracy by at most 0.05 on all six datasets: these labels are
+  carried by other calls, so these datasets cannot show an `io_uring` evasion by
+  themselves.
+- On the 2026 dataset, moving the I/O of each capture to `io_uring` lets 62% of the
+  attacks that LR detected go unnoticed (remote code execution: 100% detected before,
+  3% after; malware: 100% and 18%). Random Forest holds.
+- The 2026 dataset's own `run_io_uring` scenario, a benign program, is flagged in every
+  capture by both detectors, and its Sysdig capture is 81% `io_uring_enter`: the I/O is
+  not in the data.
+- Its look-alike benign scenarios (sudoedit, SQL use, login, semtimedop) are flagged at
+  67-100% while desktop scenarios are at 0%: the detectors separate the environment of
+  the captures, not the behaviour.
+- Trained on one dataset and tested on another, balanced accuracy is 0.40-0.84 and
+  mostly near 0.5.
+
+### 3. Real programs and real malware
+
+One program, its I/O backend switched by a setting (3 seeds):
+
+| Program | I/O hidden from a syscall monitor | Unseen windows for STIDE, classic view | Same, object view |
+|---|---|---|---|
+| fio, 7 jobs, 8 in flight | 20% | 0.8% before, 15.7% after | 0.0% before, 0.1% after |
+| PostgreSQL 18, `io_method`, 4 workloads | 26% | 0.5% before, 24.0% after | 0.3% before, 0.3% after |
+| qemu-img bench, 4 jobs, 8 in flight | 53% | 5.8% before, 56.9% after | 0.2% before, 6.5% after |
+
+STIDE learns each program on system calls from the other seeds; "unseen windows" is the
+share of call windows it never saw.
+
+With a benign or attack script running beside each program run (4 seeds; trained on the
+syscall path of the synthetic scripts and seeds 101-102, tested on seeds 103-104), Random
+Forest in the classic view scores 0.77 on system calls and 0.50 on every `io_uring` path;
+in the object view 0.82, 0.75, 0.77 and 0.79. Each cell has only 28-60 test episodes,
+so read this as a check that the pipeline works on real programs, not as a result.
+
+In 11,031 distinct behaviours of Linux malware (26,588 records, VirusShare uploads
+2021-2025, seven architectures), a median of 70% of system calls have an `io_uring`
+operation (mirai 80%, gafgyt 71%). This is an upper bound from call types, not a
+working evasion.
+
+## How it works
+
+| Part | File |
+|---|---|
+| Workload: 10 benign and 5 simulated attack behaviours | `src/workload.c` |
+| eBPF sensor and loader | `src/bpf/sensor.bpf.c`, `src/sensor.c` |
+| Event vocabulary and views | `deadringer/ops.py` |
+| Detectors; sequence models | `deadringer/detectors.py`; `deadringer/deep.py` |
+| Evaluation and statistics | `deadringer/evaluate.py` |
+| Saved models, live monitoring | `deadringer/model.py`, `deadringer/live.py` |
+
+Views: `syscall` is a classic trace; `concat` adds `io_uring` requests as they are;
+`unified` maps both to shared operation names; `object` groups LSM events by the file or
+socket they touched, adds failed opens and order-free operation counts. Concurrent
+requests interleave across objects, but the steps applied to one file keep their order.
+
+An episode chains 3 to 6 behaviours; in an attack episode one or two are replaced by a
+simulated attack. Benign and attack scripts both use `io_uring`, so "uses io_uring" says
+nothing about the label.
+
+## Safety
+
+The attack behaviours simulate I/O patterns; there is no malware here. The generator
+works in its own temporary folder with fixed relative names, writes filler bytes, and
+sends data only to a listener on 127.0.0.1. The malware dataset holds traces, not
+binaries. The LSM programs only observe and never change a verdict. Model files are
+pickles: load only your own.
+
+## Limitations
+
+- **The labelled recordings are synthetic.** Training and test scripts have different
+  seeds but come from one generator, and the attack evidence sits in the I/O by design.
+- **Unseen attacks are mostly missed** when a whole attack family is left out of training.
+- **Isolation Forest is near chance**, and STIDE loses accuracy on concurrent paths.
+- **Training on every path is a strong alternative** when such recordings exist.
+- The rewrite of public traces is checked against real recordings but is still a model
+  of what a monitor would see.
+- x86-64 only. The shipped recordings come from an emulated VM: sensor overhead must be
+  measured on real hardware (`bench`).
+
+## Data sources
+
+Linux HIDS dataset 2026 ([repository](https://github.com/TYLkhjy/A-Linux-HIDS-dataset)),
+FHIDS ([repository](https://github.com/yaozhiweics/syscall-dataset-1)), WordPress
+containers ([repository](https://github.com/Carmofrasao/hids-docker)), DongTing with its
+copies of PLAID and ADFA-LD ([Zenodo 6627050](https://doi.org/10.5281/zenodo.6627050)), and
+Linux-based IoT malware ([Zenodo 25375611](https://zenodo.org/records/25375611)).
+
+## Related work
+
+- Wagner and Soto, [Mimicry attacks on host-based intrusion detection
+  systems](https://doi.org/10.1145/586110.586145), CCS 2002.
+- Pasquier et al., [Practical whole-system provenance capture](https://arxiv.org/abs/1711.05296)
+  (CamFlow), 2017; Han et al., [UNICORN](https://arxiv.org/abs/2001.01525), 2020.
+- ARMO, [io_uring rootkit bypasses Linux security
+  tools](https://www.armosec.io/blog/io_uring-rootkit-bypasses-linux-security/), 2025.
+- Sysdig, [Detecting and mitigating io_uring abuse for malware
+  evasion](https://webflow.sysdig.com/blog/detecting-and-mitigating-io-uring-abuse-for-malware-evasion), 2025.
+
+## License
+
+MIT, except `src/bpf/sensor.bpf.c` (GPL-2.0). The code was written with the help of
+Claude (Anthropic).
