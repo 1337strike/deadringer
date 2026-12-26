@@ -212,8 +212,8 @@ def delta_auc(rows, a, b, n=2000, seed=42):
     Holm-adjusted over paths."""
     from deadringer.evaluate import holm
     key = lambda r: (r["seed"], r["script"], r["script_path"], r["background"])  # noqa: E731
-    pa = {key(r): r for r in rows if r["model"] == a and r["kind"] == "script"}
-    pb = {key(r): r for r in rows if r["model"] == b and r["kind"] == "script"}
+    pa = {key(r): r for r in rows if r["model"] == a and r["kind"] == "script" and r.get("judged", 1)}
+    pb = {key(r): r for r in rows if r["model"] == b and r["kind"] == "script" and r.get("judged", 1)}
     out, rng = [], np.random.default_rng(seed)
     for path in ["all"] + [p for p in PATHS if any(k[2] == p for k in pa)]:
         ks = [k for k in pa if (path == "all" or k[2] == path) and k in pb]
@@ -253,11 +253,12 @@ def summarise(rows, thresholds):
         mine = [r for r in rows if r["model"] == model]
         for path in ["all"] + [p for p in PATHS if any(r["script_path"] == p for r in mine)]:
             sel = [r for r in mine if path == "all" or r["script_path"] == path]
-            script = [r for r in sel if r["kind"] == "script"]
+            every = [r for r in sel if r["kind"] == "script"]
+            script = [r for r in every if r.get("judged", 1)]  # too few events: `watch` gives no verdict
             noise = [r for r in sel if r["kind"] == "noise" and r.get("judged", 1)]  # idle windows measure nothing
             y, s = np.array([r["label"] for r in script]), np.array([r["score"] for r in script])
             row = {"model": model, "path": path, "attack_windows": int(y.sum()), "benign_windows": int((y == 0).sum()),
-                   "noise_windows": len(noise), "scripts": len({script_of(r) for r in script}),
+                   "script_windows_skipped": len(every) - len(script), "noise_windows": len(noise), "scripts": len({script_of(r) for r in script}),
                    "auc": auc(y, s), "auc_ci": auc_ci(y, s, [script_of(r) for r in script])}
             for name, t in (("default", 0.5), ("calibrated", thresholds[model])):
                 tpr = float((s[y == 1] >= t).mean()) if (y == 1).any() else float("nan")
@@ -275,8 +276,8 @@ def paired_tests(rows, thresholds, a, b):
     """Exact McNemar on script windows, model a against model b, per path, Holm-adjusted."""
     from deadringer.evaluate import holm, mcnemar
     key = lambda r: (r["seed"], r["script"], r["script_path"], r["background"])  # noqa: E731
-    pa = {key(r): r for r in rows if r["model"] == a and r["kind"] == "script"}
-    pb = {key(r): r for r in rows if r["model"] == b and r["kind"] == "script"}
+    pa = {key(r): r for r in rows if r["model"] == a and r["kind"] == "script" and r.get("judged", 1)}
+    pb = {key(r): r for r in rows if r["model"] == b and r["kind"] == "script" and r.get("judged", 1)}
     out = []
     for path in [p for p in PATHS if any(k[2] == p for k in pa)]:
         ks = [k for k in pa if k[2] == path and k in pb]
@@ -326,22 +327,36 @@ def plot(rows, thresholds, out):
     fig.savefig(out / "window_scores.png", dpi=180)
 
 
-def score_windows(data, models, out, fpr, min_events=50):
+def model_pairs(names):
+    """The hypotheses: the same detector in the object view against the syscall and the unified view."""
+    return [(a, a[:-len("object")] + v) for a in names if a.endswith("object") for v in ("syscall", "unified")
+            if a[:-len("object")] + v in names]
+
+
+def unmatched(pairs, trained):
+    """Pairs whose models did not learn from the same recordings: a difference between them is
+    not a difference between views."""
+    return [(a, b) for a, b in pairs if trained[a] != trained[b]]
+
+
+def score_windows(data, models, out, fpr, min_events=50, calibrate_on="all"):
     from deadringer.collect import load
     from deadringer.model import load as load_model, score, threshold_for
     meta, windows = load(data)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    rows, thresholds, cost, scores = [], {}, {}, {}
+    rows, thresholds, cost, scores, trained = [], {}, {}, {}, {}
     judged = [len(w["events"]) >= min_events for w in windows]  # watch skips the others: no alarm
     for f in models:
         name = Path(f).stem
         m = load_model(f)
+        trained[name] = {"paths": sorted(m.get("paths", [])), "episodes": m.get("episodes")}
         t0 = time.perf_counter()
         got = iter(score(m, [{**w, "path": None} for w, j in zip(windows, judged) if j], 1.0)[0])
         cost[name] = (time.perf_counter() - t0) / max(1, sum(judged)) * 1000
         s = scores[name] = [float(next(got)) if j else 0.0 for j in judged]
-        cal = [x for x, w, j in zip(s, windows, judged) if w["stage"] == "cal" and j]
+        cal = [x for x, w, j in zip(s, windows, judged) if w["stage"] == "cal" and j
+               and (calibrate_on == "all" or w["kind"] == "script")]
         thresholds[name] = threshold_for(cal, fpr)
         for x, w, j in zip(s, windows, judged):
             if w["stage"] == "test":
@@ -350,11 +365,13 @@ def score_windows(data, models, out, fpr, min_events=50):
                                                   "label", "interval")}})
     summary = summarise(rows, thresholds)
     names = list(thresholds)
-    # the hypothesis: the same detector in the object view against the syscall view
-    pairs = [(a, a[:-len("object")] + "syscall") for a in names
-             if a.endswith("object") and a[:-len("object")] + "syscall" in names]
+    pairs = model_pairs(names)
     if not pairs and len(names) <= 4:
         pairs = [(a, b) for i, a in enumerate(names) for b in names[i + 1:]]
+    uneven = unmatched(pairs, trained)
+    for a, b in uneven:
+        print(f"WARNING: {a} learned from {trained[a]['episodes']} episodes on {'+'.join(trained[a]['paths'])}, {b} from "
+              f"{trained[b]['episodes']} on {'+'.join(trained[b]['paths'])}: their difference mixes view and training data")
     tests = [t for a, b in pairs for t in paired_tests(rows, thresholds, a, b)]
     deltas = [d for a, b in pairs for d in delta_auc(rows, a, b)]
     by_bg = {b: summarise([r for r in rows if r["background"] == b], thresholds)
@@ -364,16 +381,19 @@ def score_windows(data, models, out, fpr, min_events=50):
         w.writeheader()
         w.writerows(rows)
     (out / "summary.json").write_text(json.dumps({
-        "recording": meta, "target_fpr": fpr, "thresholds": thresholds,
-        "calibration_windows": sum(w["stage"] == "cal" and j for w, j in zip(windows, judged)),
+        "recording": meta, "target_fpr": fpr, "thresholds": thresholds, "calibrated_on": calibrate_on,
+        "trained": trained, "unmatched_pairs": uneven,
+        "calibration_windows": sum(w["stage"] == "cal" and j and (calibrate_on == "all" or w["kind"] == "script")
+                                   for w, j in zip(windows, judged)),
         "min_events": min_events, "windows_skipped": {k: sum(1 for w, j in zip(windows, judged) if not j and w["kind"] == k)
                                                       for k in ("script", "noise")},
         "ms_per_window": cost, "by_path": summary, "by_background": by_bg, "tests": tests, "delta_auc": deltas,
         "note": "AUC intervals and delta_auc resample whole scripts; McNemar treats windows as independent"}, indent=1))
     plot(rows, thresholds, out)
 
-    print(f"\nthresholds for at most {fpr:.0%} alarms on {sum(w['stage'] == 'cal' and j for w, j in zip(windows, judged))} "
-          "calibration windows (benign scripts and background, own seeds)")
+    print(f"\nthresholds for at most {fpr:.0%} alarms on "
+          f"{sum(w['stage'] == 'cal' and j and (calibrate_on == 'all' or w['kind'] == 'script') for w, j in zip(windows, judged))} "
+          f"calibration windows ({'benign scripts and background' if calibrate_on == 'all' else 'benign scripts'}, own seeds)")
     for n in names:
         print(f"  {n:<20}{thresholds[n]:.3f}   scoring {cost[n]:.1f} ms per window")
     print("\nAUC intervals resample whole scripts: each script runs in several windows")
@@ -430,12 +450,15 @@ def main():
     c.add_argument("-m", "--models", nargs="+", required=True)
     c.add_argument("--fpr", type=float, default=0.05, help="target false-alarm rate for calibration")
     c.add_argument("--min-events", type=int, default=50, help="as watch: smaller windows are skipped (no alarm)")
+    c.add_argument("--calibrate-on", choices=["all", "script"], default="all",
+                   help="all: benign scripts and background; script: benign scripts only, the windows whose false "
+                        "alarms are reported")
     c.add_argument("-o", "--out", default="results/watch_eval")
     a = p.parse_args()
     if a.cmd == "record":
         record(a.out, a.n, a.n_cal, a.interval, a.first_seed, a.cal_seed, a.iops, a.paths, a.backgrounds)
     else:
-        score_windows(a.data, a.models, a.out, a.fpr, a.min_events)
+        score_windows(a.data, a.models, a.out, a.fpr, a.min_events, a.calibrate_on)
 
 
 if __name__ == "__main__":

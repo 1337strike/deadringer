@@ -217,7 +217,7 @@ def test_fast_auc_matches_scikit_learn_with_ties():
     assert abs(auc(y, s) - roc_auc_score(y, s)) < 1e-12
 
 
-@pytest.mark.parametrize("adapt", ["slow", "mimic", "both"])
+@pytest.mark.parametrize("adapt", ["slow", "mimic", "both", "mmap"])
 def test_adaptive_attacks_run_on_every_path_and_stay_in_their_directory(adapt, tmp_path):
     exe = ROOT / "build" / "workload"
     if not exe.exists():
@@ -273,3 +273,82 @@ def test_sandbox_directories_are_classified(tmp_path):
     c = dir_classes(tmp_path)
     assert c[(tmp_path / "docs").stat().st_ino] == "user" and c[(tmp_path / "tmp").stat().st_ino] == "scratch"
     assert c[tmp_path.stat().st_ino] == "work"
+
+
+def test_mapped_files_are_visible_to_the_object_view_only_with_the_hook():
+    from deadringer.ops import token
+    assert [token(2, 10), token(2, 11)] == ["l:file_mmap", "l:file_mmap_write"]
+    old = [token(2, i) for i in range(10)]
+    assert old[0] == "l:file_open" and old[9] == "l:socket_recvmsg"  # numbers of older recordings keep their meaning
+    ep = {"events": ["s:openat", "l:file_open", "s:mmap", "l:file_mmap_write", "s:close"], "objects": [0, 1, 0, 1, 0]}
+    assert "life:file_open>file_mmap_write" in view_object(ep)
+
+
+def test_mmap_attack_leaves_no_reads_or_writes_of_files(tmp_path):
+    """Every file of a mapped rewrite is overwritten and renamed, on every path."""
+    exe = ROOT / "build" / "workload"
+    if not exe.exists():
+        pytest.skip("run make first")
+    for path in ("syscall", "uring", "uringq", "sqpoll"):
+        r = subprocess.run([exe, path, "7", "attack", "rewrite"], input=b"x", capture_output=True, timeout=30,
+                           env={"TMPDIR": str(tmp_path), "DEADRINGER_ADAPT": "mmap"})
+        assert r.returncode == 0, r.stderr
+        done = list((Path(json.loads(r.stdout.splitlines()[0])["dir"]) / "docs").glob("*.x"))
+        assert done and all(set(p.read_bytes()) == {ord("D")} for p in done if p.stat().st_size)
+
+
+def _episode(kind, i, path):
+    ring = path != "syscall"
+    ops = {"benign": [("openat", "OPENAT"), ("read", "READ")], "attack": [("openat", "OPENAT"), ("unlinkat", "UNLINKAT")]}[kind]
+    hooks = {"benign": ["file_open", "file_read"], "attack": ["file_open", "inode_unlink"]}[kind]
+    ev, ob = ["s:io_uring_setup"] if ring else [], [0] if ring else []
+    for o in range(1, 4 + i % 3):
+        for (call, op), h in zip(ops, hooks):
+            ev += ([f"u:{op}"] if ring else [f"s:{call}"]) + [f"l:{h}"]
+            ob += [0, o]
+    return {"pair": f"{kind}-{i}", "path": path, "label": int(kind == "attack"), "events": ev, "objects": ob,
+            "segments": ["wipe" if i % 2 else "sweep"] if kind == "attack" else ["log"]}
+
+
+def test_evaluation_reports_both_training_regimes():
+    from deadringer.evaluate import run
+    paths = ["syscall", "uring"]
+    make = lambda lo, hi: [_episode(k, i, p) for i in range(lo, hi) for k in ("benign", "attack") for p in paths]  # noqa: E731
+    r = run(make(0, 24), make(24, 36), progress=lambda *_: None)
+    for part in ("tests", "held_out_family"):
+        assert {x["train"] for x in r[part]} == {"syscall", "all"}
+    cell = lambda v, t: next(x for x in r["rows"] if (x["detector"], x["view"], x["train"], x["test"]) == ("LR", v, t, "uring"))  # noqa: E731
+    assert cell("object", "syscall")["accuracy"] == 1.0 and cell("syscall", "syscall")["accuracy"] == 0.5
+
+
+def test_adaptive_scores_every_family_on_its_own():
+    from experiments.adaptive import judge
+    eps = [{"seed": i, "path": "uring", "label": 0, "level": "none", "family": None} for i in range(10)]
+    eps += [{"seed": i, "path": "uring", "label": 1, "level": "mimic", "family": f} for i in range(10) for f in ("wipe", "exfil")]
+    scores = [0.5] * 10 + [0.9, 0.5] * 10  # the wipe is caught, the exfiltration looks like benign work
+    r = next(x for x in judge("m", scores, eps, 0.05) if x["path"] == "all")
+    assert r["auc"] == 0.75 and r["family_auc"]["wipe"]["auc"] == 1.0 and r["family_auc"]["exfil"]["auc"] == 0.5
+    assert r["family_auc"]["wipe"]["n"] == 10
+
+
+def test_window_models_are_compared_on_equal_training_data():
+    from experiments.watch_eval import model_pairs, unmatched
+    pairs = model_pairs(["rf-object", "rf-syscall", "rf-unified", "lr-object"])
+    assert pairs == [("rf-object", "rf-syscall"), ("rf-object", "rf-unified")]
+    one, four = {"paths": ["syscall"], "episodes": 10}, {"paths": ["all"], "episodes": 40}
+    assert unmatched(pairs, {"rf-object": four, "rf-syscall": one, "rf-unified": four}) == [("rf-object", "rf-syscall")]
+
+
+def test_windows_with_too_few_events_get_no_verdict():
+    from experiments.watch_eval import summarise
+    rows = [{"model": "m", "kind": "script", "script_path": "uring", "background": "none", "label": y, "score": s,
+             "interval": 2.0, "judged": j} for y, s, j in ((0, 0.1, 1), (1, 0.9, 1), (1, 0.0, 0))]
+    r = summarise(rows, {"m": 0.5})[0]
+    assert r["auc"] == 1.0 and r["attack_windows"] == 1 and r["script_windows_skipped"] == 1
+
+
+def test_overhead_is_the_paired_loss():
+    from experiments.overhead import iops, loss
+    m, (lo, hi) = loss([100, 200, 400], [50, 100, 200])
+    assert m == lo == hi == 0.5
+    assert iops('note: x\n{"jobs": [{"read": {"iops": 12.5}}]}') == 12.5

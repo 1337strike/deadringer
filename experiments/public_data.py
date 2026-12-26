@@ -422,6 +422,8 @@ if __name__ == "__main__":
     ap.add_argument("--cache", type=Path, default=Path.home() / "deadringer-data")
     ap.add_argument("--out", type=Path, default=Path("docs/results"))
     ap.add_argument("--cap", type=int, default=2000, help="traces per class and dataset")
+    ap.add_argument("--pairs", default="data/pilot.jsonl.gz", help="validate: paired recordings (default: the VM's)")
+    ap.add_argument("--real", default="data/real.jsonl.gz", help="validate: recordings of real programs (default: the VM's)")
     ap.add_argument("--big", action="store_true", help="fetch: also the 2026 dataset (4.4 GB)")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -430,7 +432,7 @@ if __name__ == "__main__":
     elif a.cmd == "audit":
         audit(a.cache, a.out / "public_audit.json")
     elif a.cmd == "validate":
-        validate("data/pilot.jsonl.gz", "data/real.jsonl.gz", a.out / "rewrite_validation.json")
+        validate(a.pairs, a.real, a.out / "rewrite_validation.json")
     elif a.cmd == "scenarios":
         scenarios(a.cache, a.out / "linuxhids26_scenarios.json")
     elif a.cmd == "report":

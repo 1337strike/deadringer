@@ -1,13 +1,20 @@
 """E8: an adaptive attacker who knows how the object view works.
 
 The attacker keeps each goal (rewrite, exfiltrate, sweep, wipe, beacon) but changes its
-shape, in three levels set through DEADRINGER_ADAPT (src/workload.c):
+shape, in levels set through DEADRINGER_ADAPT (src/workload.c):
 
     slow    a third as many files per attack segment: a lower dose
     mimic   each object gets the life cycle of a benign behaviour: the rewrite becomes an
             atomic save, the exfiltration a sync, the sweep an index of existing files,
             the wipe a clean-up of the user's files, the beacon a fetch
     both    slow and mimic
+    mmap    reads and overwrites go through file mappings, which file_permission never sees
+            (not in the default run: --levels none mmap --mmap)
+
+The mimicking exfiltration and beacon run the same code as the benign sync and fetch: same
+operations, same targets, same counts. No behavioural detector can tell those segments apart, so
+the pooled AUC mixes attacks that are detectable with attacks that are not. `score` therefore
+also reports the AUC of every family.
 
     record (root)   benign scripts once, and the attack scripts of the same seeds at every
                     level, on every path, with the eBPF sensor
@@ -35,10 +42,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from deadringer.collect import ATTACKS, PATHS  # noqa: E402
 
-LEVELS = ["none", "slow", "mimic", "both"]
+LEVELS = ["none", "slow", "mimic", "both"]  # the default run
+ALL_LEVELS = LEVELS + ["mmap"]
+TWINS = {"exfil": "sync", "beacon": "fetch"}  # at mimic: the benign behaviour with the same code
 
 
-def record(out, n, n_train, first_seed, train_seed, paths):
+def record(out, n, n_train, first_seed, train_seed, paths, levels=LEVELS, mmap=False):
     from deadringer.collect import episode, need_root
     from deadringer.sensors import EbpfSensor, LostEvents
     need_root()
@@ -49,15 +58,15 @@ def record(out, n, n_train, first_seed, train_seed, paths):
             for p in paths:
                 if stage == "test":
                     plan.append((stage, seed, p, "benign", None, "none"))
-                for lv in LEVELS if stage == "test" else LEVELS[1:]:
+                for lv in levels if stage == "test" else [x for x in levels if x != "none"]:
                     plan.append((stage, seed, p, "attack", fam, lv))
     print(f"{len(plan)} recordings")
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     lost, t0 = 0, time.time()
-    with EbpfSensor() as s, gzip.open(out, "wt") as f:
+    with EbpfSensor(mmap=mmap) as s, gzip.open(out, "wt") as f:
         f.write(json.dumps({"meta": {"kernel": platform.release(), "n": n, "n_train": n_train, "first_seed": first_seed,
-                                     "train_seed": train_seed, "paths": paths, "levels": LEVELS}}) + "\n")
+                                     "train_seed": train_seed, "paths": paths, "levels": levels, "mmap": mmap}}) + "\n")
         for k, (stage, seed, p, label, fam, lv) in enumerate(plan, 1):
             try:
                 e = episode(s, p, seed, label, behaviour=fam, adapt=lv)
@@ -99,7 +108,7 @@ def judge(name, scores, eps, fpr):
         if not ben:
             continue
         t = float(np.quantile([scores[i] for i in ben], 1 - fpr))
-        for lv in LEVELS:
+        for lv in ALL_LEVELS:
             att = [i for i in sel if e_label(eps[i]) == 1 and eps[i]["level"] == lv]
             if not att:
                 continue
@@ -111,6 +120,12 @@ def judge(name, scores, eps, fpr):
                    "tpr_at_fpr": float(np.mean([scores[i] > t for i in att])), "threshold": t}
             row["families"] = {a: float(np.mean([scores[i] > t for i in att if eps[i]["family"] == a]))
                                for a in ATTACKS if any(eps[i]["family"] == a for i in att)}
+            row["family_auc"] = {}
+            for a in row["families"]:
+                k = ben + [i for i in att if eps[i]["family"] == a]
+                yk, sk = [e_label(eps[i]) for i in k], [scores[i] for i in k]
+                row["family_auc"][a] = {"n": len(k) - len(ben), "auc": auc(yk, sk),
+                                        "ci": ci(yk, sk, [eps[i]["seed"] for i in k])}
             out.append(row)
     return out
 
@@ -145,20 +160,27 @@ def score(data, models, out, fpr, retrain, train_files):
     (out / "adaptive.json").write_text(json.dumps({"recording": meta, "fpr": fpr, "rows": rows}, indent=1))
     plot(rows, out)
     print(f"\nAUC against benign scripts of the same seeds [95% CI], and detection at {fpr:.0%} false alarms")
-    print(f"{'model':<26}{'path':<9}" + "".join(f"{lv:>22}" for lv in LEVELS))
+    levels = [lv for lv in ALL_LEVELS if any(r["level"] == lv for r in rows)]
+    print(f"{'model':<26}{'path':<9}" + "".join(f"{lv:>22}" for lv in levels))
     for name in dict.fromkeys(r["model"] for r in rows):
         for p in ["all"] + PATHS:
             cells = {r["level"]: r for r in rows if r["model"] == name and r["path"] == p}
             if cells:
                 print(f"{name:<26}{p:<9}" + "".join(
                     f"{cells[lv]['auc']:>8.3f} ({cells[lv]['tpr_at_fpr']:.2f}) {'':>5}" if lv in cells else f"{'-':>22}"
-                    for lv in LEVELS))
+                    for lv in levels))
     print("\ndetection at the fixed false-alarm rate by family, all paths")
     for name in dict.fromkeys(r["model"] for r in rows):
-        for lv in LEVELS:
+        for lv in levels:
             r = next((r for r in rows if r["model"] == name and r["path"] == "all" and r["level"] == lv), None)
             if r:
                 print(f"  {name:<26}{lv:<7}" + "  ".join(f"{a} {v:.2f}" for a, v in r["families"].items()))
+    print("\nAUC by family, all paths (* same code as a benign behaviour: only the rest of the script can differ)")
+    for r in rows:
+        if r["path"] == "all":
+            print(f"  {r['model']:<26}{r['level']:<7}" + "  ".join(
+                f"{a}{'*' if a in TWINS and r['level'] in ('mimic', 'both') else ''} {v['auc']:.2f}"
+                f" [{v['ci'][0]:.2f}, {v['ci'][1]:.2f}]" for a, v in r["family_auc"].items()))
     print(f"\nwritten to {out}/")
 
 
@@ -167,17 +189,19 @@ def plot(rows, out):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     models = list(dict.fromkeys(r["model"] for r in rows))
+    names = {"none": "as before", "slow": "slow", "mimic": "mimic", "both": "slow + mimic", "mmap": "mmap"}
+    shown = [x for x in ALL_LEVELS if any(r["level"] == x for r in rows)]
     fig, ax = plt.subplots(figsize=(6.4, 3.6), layout="constrained")
     for k, name in enumerate(models):
         r = {x["level"]: x for x in rows if x["model"] == name and x["path"] == "all"}
-        lv = [x for x in LEVELS if x in r]
+        lv = [x for x in shown if x in r]
         y = [r[x]["auc"] for x in lv]
         lo = [r[x]["auc"] - r[x]["auc_ci"][0] for x in lv]
         hi = [r[x]["auc_ci"][1] - r[x]["auc"] for x in lv]
-        ax.errorbar(np.arange(len(lv)) + (k - len(models) / 2) * 0.06, y, yerr=[lo, hi], marker="o", ms=4,
+        ax.errorbar(np.array([shown.index(x) for x in lv]) + (k - len(models) / 2) * 0.06, y, yerr=[lo, hi], marker="o", ms=4,
                     capsize=2, lw=1.2, label=name)
     ax.axhline(0.5, color="#888888", lw=0.8, ls=":")
-    ax.set_xticks(range(len(LEVELS)), ["as before", "slow", "mimic", "slow + mimic"])
+    ax.set_xticks(range(len(shown)), [names[x] for x in shown])
     ax.set_ylabel("AUC, attack vs benign scripts")
     ax.set_xlabel("attacker adaptation")
     ax.set_ylim(0.4, 1.02)
@@ -196,6 +220,8 @@ def main():
     c.add_argument("--first-seed", type=int, default=900001)
     c.add_argument("--train-seed", type=int, default=950001)
     c.add_argument("--paths", nargs="+", default=PATHS, choices=PATHS)
+    c.add_argument("--levels", nargs="+", default=LEVELS, choices=ALL_LEVELS)
+    c.add_argument("--mmap", action="store_true", help="record file mappings too (needs models trained on such recordings)")
     c = sub.add_parser("score", help="judge saved models on the recordings")
     c.add_argument("data")
     c.add_argument("-m", "--models", nargs="+", required=True)
@@ -205,7 +231,7 @@ def main():
     c.add_argument("-o", "--out", default="results/adaptive")
     a = p.parse_args()
     if a.cmd == "record":
-        record(a.out, a.n, a.n_train, a.first_seed, a.train_seed, a.paths)
+        record(a.out, a.n, a.n_train, a.first_seed, a.train_seed, a.paths, a.levels, a.mmap)
     else:
         score(a.data, a.models, a.out, a.fpr, a.retrain, a.train_data)
 

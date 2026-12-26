@@ -3,8 +3,9 @@
     python experiments/deep_models.py --cache ~/deadringer-data --seeds 5
 
 Sequence models (GRU, LSTM, CNN, Transformer, BERT, DeepLog; deadringer/deep.py) and two
-more classic ones (linear SVM, XGBoost), all trained on the syscall path and tested on
-every path, as in `deadringer evaluate`. Each result row has accuracy, F1, FPR, AUC and the
+more classic ones (linear SVM, XGBoost), tested on every path, as in `deadringer evaluate`.
+They learn from the syscall path (--regimes syscall, the default), from recordings of every
+path (all), or both in turn. Each result row has accuracy, F1, FPR, AUC and the
 training time. Deterministic models (SVM) run once, the others once per seed.
 
 Results are written after every model, and a second run continues where the first
@@ -59,42 +60,46 @@ def main():
     ap.add_argument("--cap", type=int, default=2000)
     ap.add_argument("--models", nargs="+", default=list(MODELS), choices=list(MODELS))
     ap.add_argument("--views", nargs="+", default=MAIN_VIEWS, choices=MAIN_VIEWS)
-    ap.add_argument("--train", nargs="+", default=None, help="paired recordings to train on (syscall path)")
+    ap.add_argument("--train", nargs="+", default=None, help="paired recordings to train on")
+    ap.add_argument("--regimes", nargs="+", default=["syscall"], choices=["syscall", "all"],
+                    help="paths of the paired recordings to train on")
     ap.add_argument("--test", nargs="+", default=None, help="paired recordings to test on")
     ap.add_argument("--skip-paired", action="store_true")
     ap.add_argument("--skip-public", action="store_true")
     a = ap.parse_args()
     a.out.parent.mkdir(parents=True, exist_ok=True)
     res = json.loads(a.out.read_text()) if a.out.exists() else {"paired": [], "public": []}
-    done = {(r["model"], r["view"], r["seed"]) for r in res["paired"]}
+    done = {(r["model"], r["view"], r["seed"], r.get("train", "syscall")) for r in res["paired"]}
     done |= {(r["model"], r["dataset"], r["seed"]) for r in res["public"]}
     print(f"device: {DEVICE}")
 
     a.models = available(a.models)
     a.train = a.train or first("data/laptop_train.jsonl.gz", "data/train_big.jsonl.gz", "data/pilot.jsonl.gz")
     a.test = a.test or first("data/laptop_test.jsonl.gz", "data/test_big.jsonl.gz", "data/test.jsonl.gz")
-    train = [e for f in a.train for e in load(f)[1] if e["path"] == "syscall"]
+    recorded = [e for f in a.train for e in load(f)[1]]
     test = [e for f in a.test for e in load(f)[1]]
-    print(f"paired: {len(train)} training episodes from {a.train}, {len(test)} test episodes from {a.test}")
-    y, yt = np.array([e["label"] for e in train]), np.array([e["label"] for e in test])
+    print(f"paired: {len(recorded)} training episodes from {a.train}, {len(test)} test episodes from {a.test}")
+    yt = np.array([e["label"] for e in test])
     path = np.array([e["path"] for e in test])
-    print(f"\npaired recordings, trained on the syscall path: accuracy\n{'':<30}" + "".join(f"{p:>9}" for p in PATHS))
-    for view in ([] if a.skip_paired else a.views):
+    print(f"\npaired recordings: accuracy\n{'':<44}" + "".join(f"{p:>9}" for p in PATHS))
+    for regime, view in ([] if a.skip_paired else [(r, v) for r in a.regimes for v in a.views]):
         f = VIEWS[view]
+        train = [e for e in recorded if regime == "all" or e["path"] == "syscall"]
+        y = np.array([e["label"] for e in train])
         X, Xt = [f(e) for e in train], [f(e) for e in test]
         for m in a.models:
             for seed in range(1 if m in ONCE else a.seeds):
-                if (m, view, seed) in done:
+                if (m, view, seed, regime) in done:
                     continue
                 t0 = time.time()
                 d = MODELS[m](seed, epochs=a.epochs).fit(X, y)
                 fit_s = time.time() - t0
                 p, sc = d.predict(Xt), d.score(Xt)
-                rows = [{"model": m, "view": view, "seed": seed, "test": q, "fit_seconds": fit_s,
+                rows = [{"model": m, "view": view, "train": regime, "seed": seed, "test": q, "fit_seconds": fit_s,
                          **metrics(yt[path == q], p[path == q], sc[path == q])} for q in PATHS]
                 res["paired"] += rows
                 a.out.write_text(json.dumps(res))
-                print(f"{m:<13}{view:<9}seed {seed:<3}" + "".join(f"{r['accuracy']:>9.3f}" for r in rows), flush=True)
+                print(f"{m:<13}{view:<9}train {regime:<8}seed {seed:<3}" + "".join(f"{r['accuracy']:>9.3f}" for r in rows), flush=True)
     if a.skip_public:
         return
     print(f"\npublic datasets: balanced accuracy\n{'':<32}" + "".join(f"{v:>13}" for v in ("original", *REWRITES)))
