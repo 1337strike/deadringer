@@ -79,12 +79,31 @@ static __always_inline u64 parent_ino(struct dentry *d) {
 }
 
 SEC("lsm/file_open")
-int BPF_PROG(on_file_open, struct file *file, int ret) { OBSERVE(LSM_FILE_OPEN, file->f_inode, parent_ino(file->f_path.dentry)); }
+int BPF_PROG(on_file_open, struct file *file, int ret) {
+    OBSERVE(LSM_FILE_OPEN, file->f_inode, parent_ino(file->f_path.dentry));
+}
 
 SEC("lsm/file_permission")
 int BPF_PROG(on_file_permission, struct file *file, int mask, int ret) {
     OBSERVE(mask & 2 /* MAY_WRITE */ ? LSM_FILE_WRITE : LSM_FILE_READ, file->f_inode,
             parent_ino(file->f_path.dentry));
+}
+
+// Reads and writes through a mapping never reach file_permission, so without this hook a
+// program that maps its files shows only their opens. Loaded on request (`sensor mmap`):
+// it adds tokens that recordings made without it do not have.
+// Only regular files count: the rings of io_uring are mapped too, and they are transport.
+// A shared mapping of a file opened for writing counts as a write whatever its protection,
+// because mprotect can make it writable later.
+SEC("lsm/mmap_file")
+int BPF_PROG(on_mmap_file, struct file *file, unsigned long reqprot, unsigned long prot, unsigned long flags,
+             int ret) {
+    if (!file) return ret; // anonymous memory
+    struct inode *inode = BPF_CORE_READ(file, f_inode);
+    if (!inode || (BPF_CORE_READ(inode, i_mode) & 0170000) != 0100000) return ret;
+    int writes = (flags & 1 /* MAP_SHARED */) && ((u32)BPF_CORE_READ(file, f_mode) & 2 /* FMODE_WRITE */);
+    OBSERVE(writes ? LSM_FILE_MMAP_WRITE : LSM_FILE_MMAP, inode,
+            parent_ino(BPF_CORE_READ(file, f_path.dentry)));
 }
 
 SEC("lsm/inode_getattr")

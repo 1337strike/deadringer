@@ -19,7 +19,8 @@ child, stands for the remote end and is left out).
 
 `score` reports, per product and path: how many file and network events the product saw
 per script, how often its default rules alerted, and how well detectors on the product's
-own telemetry do when set on the syscall path (rate rules as in E7, and a random forest),
+own telemetry do when set on the syscall path (rate rules as in E7, and a random forest;
+the forest once more with training scripts from every path),
 plus the io_uring_setup rule on Falco's stream.
 """
 
@@ -349,11 +350,13 @@ def score(files, out):
         names = Counter(a for r in runs for a in r["alerts"])
         if names:
             print("default rules that fired: " + ", ".join(f"{k} ({v})" for k, v in names.most_common(8)))
-        train = [r for r in runs if r["stage"] == "train" and r["path"] == "syscall"]
+        every = [r for r in runs if r["stage"] == "train"]
+        train = [r for r in every if r["path"] == "syscall"]
         test = [r for r in runs if r["stage"] == "test"]
         y, yt = np.array([r["label"] for r in train]), np.array([r["label"] for r in test])
         X, Xt = [r["tokens"] for r in train], [r["tokens"] for r in test]
-        dets = {"rules": Rules().fit(X, y), "RF": DETECTORS["RF"]().fit(X, y)}
+        dets = {"rules": Rules().fit(X, y), "RF": DETECTORS["RF"]().fit(X, y),
+                "RF-all": DETECTORS["RF"]().fit([r["tokens"] for r in every], np.array([r["label"] for r in every]))}
         if prod == "falco":
             from deadringer.detectors import RingRule
             dets["ring-rule"] = RingRule()
@@ -363,8 +366,8 @@ def score(files, out):
             pred, s = d.predict(Xt), d.score(Xt)
             for p in PATHS:
                 k = path == p
-                det_rows.append({"detector": name, "test": p, **metrics(yt[k], pred[k], s[k])})
-        print(f"\ndetectors on {prod}'s telemetry, set on the syscall path ({len(train)} scripts), "
+                det_rows.append({"detector": name, "train": "all" if name.endswith("-all") else "syscall", "test": p, **metrics(yt[k], pred[k], s[k])})
+        print(f"\ndetectors on {prod}'s telemetry, set on the syscall path ({len(train)} scripts; -all: every path, {len(every)}), "
               f"tested on later seeds: TPR / FPR (AUC)")
         print(f"{'':<11}" + "".join(f"{p:>22}" for p in PATHS))
         for name in dets:

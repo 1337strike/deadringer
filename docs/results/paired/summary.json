@@ -2799,6 +2799,39 @@
   {
    "family": "rewrite",
    "view": "object",
+   "train": "syscall",
+   "detector": "LR",
+   "n": 4648,
+   "tp": 210,
+   "fp": 261,
+   "fn": 438,
+   "tn": 3739,
+   "accuracy": 0.8496127366609294,
+   "precision": 0.445859872611465,
+   "recall": 0.32407407407407407,
+   "f1": 0.3753351206434316,
+   "fpr": 0.06525
+  },
+  {
+   "family": "rewrite",
+   "view": "object",
+   "train": "syscall",
+   "detector": "RF",
+   "n": 4648,
+   "tp": 234,
+   "fp": 225,
+   "fn": 414,
+   "tn": 3775,
+   "accuracy": 0.8625215146299484,
+   "precision": 0.5098039215686274,
+   "recall": 0.3611111111111111,
+   "f1": 0.42276422764227634,
+   "fpr": 0.05625
+  },
+  {
+   "family": "rewrite",
+   "view": "object",
+   "train": "all",
    "detector": "LR",
    "n": 4648,
    "tp": 215,
@@ -2814,6 +2847,7 @@
   {
    "family": "rewrite",
    "view": "object",
+   "train": "all",
    "detector": "RF",
    "n": 4648,
    "tp": 234,
@@ -2829,6 +2863,39 @@
   {
    "family": "exfil",
    "view": "object",
+   "train": "syscall",
+   "detector": "LR",
+   "n": 4608,
+   "tp": 0,
+   "fp": 80,
+   "fn": 608,
+   "tn": 3920,
+   "accuracy": 0.8506944444444444,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "fpr": 0.02
+  },
+  {
+   "family": "exfil",
+   "view": "object",
+   "train": "syscall",
+   "detector": "RF",
+   "n": 4608,
+   "tp": 0,
+   "fp": 85,
+   "fn": 608,
+   "tn": 3915,
+   "accuracy": 0.849609375,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "fpr": 0.02125
+  },
+  {
+   "family": "exfil",
+   "view": "object",
+   "train": "all",
    "detector": "LR",
    "n": 4608,
    "tp": 0,
@@ -2844,6 +2911,7 @@
   {
    "family": "exfil",
    "view": "object",
+   "train": "all",
    "detector": "RF",
    "n": 4608,
    "tp": 0,
@@ -2859,6 +2927,39 @@
   {
    "family": "sweep",
    "view": "object",
+   "train": "syscall",
+   "detector": "LR",
+   "n": 4604,
+   "tp": 563,
+   "fp": 269,
+   "fn": 41,
+   "tn": 3731,
+   "accuracy": 0.9326672458731537,
+   "precision": 0.6766826923076923,
+   "recall": 0.9321192052980133,
+   "f1": 0.7841225626740947,
+   "fpr": 0.06725
+  },
+  {
+   "family": "sweep",
+   "view": "object",
+   "train": "syscall",
+   "detector": "RF",
+   "n": 4604,
+   "tp": 604,
+   "fp": 296,
+   "fn": 0,
+   "tn": 3704,
+   "accuracy": 0.9357080799304952,
+   "precision": 0.6711111111111111,
+   "recall": 1.0,
+   "f1": 0.803191489361702,
+   "fpr": 0.074
+  },
+  {
+   "family": "sweep",
+   "view": "object",
+   "train": "all",
    "detector": "LR",
    "n": 4604,
    "tp": 589,
@@ -2874,6 +2975,7 @@
   {
    "family": "sweep",
    "view": "object",
+   "train": "all",
    "detector": "RF",
    "n": 4604,
    "tp": 604,
@@ -2889,6 +2991,39 @@
   {
    "family": "wipe",
    "view": "object",
+   "train": "syscall",
+   "detector": "LR",
+   "n": 4692,
+   "tp": 167,
+   "fp": 216,
+   "fn": 525,
+   "tn": 3784,
+   "accuracy": 0.842071611253197,
+   "precision": 0.4360313315926893,
+   "recall": 0.24132947976878613,
+   "f1": 0.3106976744186047,
+   "fpr": 0.054
+  },
+  {
+   "family": "wipe",
+   "view": "object",
+   "train": "syscall",
+   "detector": "RF",
+   "n": 4692,
+   "tp": 279,
+   "fp": 224,
+   "fn": 413,
+   "tn": 3776,
+   "accuracy": 0.8642369991474851,
+   "precision": 0.5546719681908548,
+   "recall": 0.4031791907514451,
+   "f1": 0.46694560669456064,
+   "fpr": 0.056
+  },
+  {
+   "family": "wipe",
+   "view": "object",
+   "train": "all",
    "detector": "LR",
    "n": 4692,
    "tp": 209,
@@ -2904,6 +3039,7 @@
   {
    "family": "wipe",
    "view": "object",
+   "train": "all",
    "detector": "RF",
    "n": 4692,
    "tp": 280,
@@ -2919,6 +3055,39 @@
   {
    "family": "beacon",
    "view": "object",
+   "train": "syscall",
+   "detector": "LR",
+   "n": 4708,
+   "tp": 4,
+   "fp": 136,
+   "fn": 704,
+   "tn": 3864,
+   "accuracy": 0.8215802888700084,
+   "precision": 0.02857142857142857,
+   "recall": 0.005649717514124294,
+   "f1": 0.009433962264150943,
+   "fpr": 0.034
+  },
+  {
+   "family": "beacon",
+   "view": "object",
+   "train": "syscall",
+   "detector": "RF",
+   "n": 4708,
+   "tp": 6,
+   "fp": 153,
+   "fn": 702,
+   "tn": 3847,
+   "accuracy": 0.8183942225998301,
+   "precision": 0.03773584905660377,
+   "recall": 0.00847457627118644,
+   "f1": 0.013840830449826988,
+   "fpr": 0.03825
+  },
+  {
+   "family": "beacon",
+   "view": "object",
+   "train": "all",
    "detector": "LR",
    "n": 4708,
    "tp": 12,
@@ -2934,6 +3103,7 @@
   {
    "family": "beacon",
    "view": "object",
+   "train": "all",
    "detector": "RF",
    "n": 4708,
    "tp": 15,
@@ -2950,6 +3120,7 @@
  "tests": [
   {
    "detector": "LR",
+   "train": "syscall",
    "test": "syscall",
    "a": "object",
    "b": "syscall",
@@ -2960,6 +3131,7 @@
   },
   {
    "detector": "LR",
+   "train": "syscall",
    "test": "uring",
    "a": "object",
    "b": "syscall",
@@ -2970,6 +3142,7 @@
   },
   {
    "detector": "LR",
+   "train": "syscall",
    "test": "uringq",
    "a": "object",
    "b": "syscall",
@@ -2980,6 +3153,7 @@
   },
   {
    "detector": "LR",
+   "train": "syscall",
    "test": "sqpoll",
    "a": "object",
    "b": "syscall",
@@ -2990,6 +3164,7 @@
   },
   {
    "detector": "RF",
+   "train": "syscall",
    "test": "syscall",
    "a": "object",
    "b": "syscall",
@@ -3000,6 +3175,7 @@
   },
   {
    "detector": "RF",
+   "train": "syscall",
    "test": "uring",
    "a": "object",
    "b": "syscall",
@@ -3010,6 +3186,7 @@
   },
   {
    "detector": "RF",
+   "train": "syscall",
    "test": "uringq",
    "a": "object",
    "b": "syscall",
@@ -3020,6 +3197,7 @@
   },
   {
    "detector": "RF",
+   "train": "syscall",
    "test": "sqpoll",
    "a": "object",
    "b": "syscall",
@@ -3030,6 +3208,7 @@
   },
   {
    "detector": "STIDE",
+   "train": "syscall",
    "test": "syscall",
    "a": "object",
    "b": "syscall",
@@ -3040,6 +3219,7 @@
   },
   {
    "detector": "STIDE",
+   "train": "syscall",
    "test": "uring",
    "a": "object",
    "b": "syscall",
@@ -3050,6 +3230,7 @@
   },
   {
    "detector": "STIDE",
+   "train": "syscall",
    "test": "uringq",
    "a": "object",
    "b": "syscall",
@@ -3060,6 +3241,7 @@
   },
   {
    "detector": "STIDE",
+   "train": "syscall",
    "test": "sqpoll",
    "a": "object",
    "b": "syscall",
@@ -3070,6 +3252,7 @@
   },
   {
    "detector": "IForest",
+   "train": "syscall",
    "test": "syscall",
    "a": "object",
    "b": "syscall",
@@ -3080,6 +3263,7 @@
   },
   {
    "detector": "IForest",
+   "train": "syscall",
    "test": "uring",
    "a": "object",
    "b": "syscall",
@@ -3090,6 +3274,7 @@
   },
   {
    "detector": "IForest",
+   "train": "syscall",
    "test": "uringq",
    "a": "object",
    "b": "syscall",
@@ -3100,6 +3285,7 @@
   },
   {
    "detector": "IForest",
+   "train": "syscall",
    "test": "sqpoll",
    "a": "object",
    "b": "syscall",
@@ -3110,6 +3296,183 @@
   },
   {
    "detector": "LR",
+   "train": "all",
+   "test": "syscall",
+   "a": "object",
+   "b": "syscall",
+   "only_a_correct": 55,
+   "only_b_correct": 70,
+   "p": 0.2103272547960883,
+   "p_holm": 1.0
+  },
+  {
+   "detector": "LR",
+   "train": "all",
+   "test": "uring",
+   "a": "object",
+   "b": "syscall",
+   "only_a_correct": 801,
+   "only_b_correct": 75,
+   "p": 3.296190989391312e-154,
+   "p_holm": 1.3184763957565249e-152
+  },
+  {
+   "detector": "LR",
+   "train": "all",
+   "test": "uringq",
+   "a": "object",
+   "b": "syscall",
+   "only_a_correct": 801,
+   "only_b_correct": 79,
+   "p": 3.4215545054634305e-151,
+   "p_holm": 1.3001907120761037e-149
+  },
+  {
+   "detector": "LR",
+   "train": "all",
+   "test": "sqpoll",
+   "a": "object",
+   "b": "syscall",
+   "only_a_correct": 820,
+   "only_b_correct": 80,
+   "p": 2.1444375871475194e-155,
+   "p_holm": 8.792194107304829e-154
+  },
+  {
+   "detector": "RF",
+   "train": "all",
+   "test": "syscall",
+   "a": "object",
+   "b": "syscall",
+   "only_a_correct": 26,
+   "only_b_correct": 89,
+   "p": 2.9523783298817333e-09,
+   "p_holm": 8.8571349896452e-08
+  },
+  {
+   "detector": "RF",
+   "train": "all",
+   "test": "uring",
+   "a": "object",
+   "b": "syscall",
+   "only_a_correct": 876,
+   "only_b_correct": 104,
+   "p": 9.104625577601951e-153,
+   "p_holm": 3.550803975264761e-151
+  },
+  {
+   "detector": "RF",
+   "train": "all",
+   "test": "uringq",
+   "a": "object",
+   "b": "syscall",
+   "only_a_correct": 886,
+   "only_b_correct": 95,
+   "p": 1.551627038146725e-161,
+   "p_holm": 6.516833560216245e-160
+  },
+  {
+   "detector": "RF",
+   "train": "all",
+   "test": "sqpoll",
+   "a": "object",
+   "b": "syscall",
+   "only_a_correct": 819,
+   "only_b_correct": 89,
+   "p": 1.3506412519080282e-148,
+   "p_holm": 4.9973726320597043e-147
+  },
+  {
+   "detector": "STIDE",
+   "train": "all",
+   "test": "syscall",
+   "a": "object",
+   "b": "syscall",
+   "only_a_correct": 642,
+   "only_b_correct": 73,
+   "p": 1.5055908008004264e-114,
+   "p_holm": 5.420126882881535e-113
+  },
+  {
+   "detector": "STIDE",
+   "train": "all",
+   "test": "uring",
+   "a": "object",
+   "b": "syscall",
+   "only_a_correct": 606,
+   "only_b_correct": 10,
+   "p": 1.5062892454304797e-164,
+   "p_holm": 6.928930528980207e-163
+  },
+  {
+   "detector": "STIDE",
+   "train": "all",
+   "test": "uringq",
+   "a": "object",
+   "b": "syscall",
+   "only_a_correct": 606,
+   "only_b_correct": 10,
+   "p": 1.5062892454304797e-164,
+   "p_holm": 6.928930528980207e-163
+  },
+  {
+   "detector": "STIDE",
+   "train": "all",
+   "test": "sqpoll",
+   "a": "object",
+   "b": "syscall",
+   "only_a_correct": 607,
+   "only_b_correct": 10,
+   "p": 7.655312596873468e-165,
+   "p_holm": 3.6745500464992643e-163
+  },
+  {
+   "detector": "IForest",
+   "train": "all",
+   "test": "syscall",
+   "a": "object",
+   "b": "syscall",
+   "only_a_correct": 115,
+   "only_b_correct": 72,
+   "p": 0.0020485721433264156,
+   "p_holm": 0.030728582149896235
+  },
+  {
+   "detector": "IForest",
+   "train": "all",
+   "test": "uring",
+   "a": "object",
+   "b": "syscall",
+   "only_a_correct": 72,
+   "only_b_correct": 45,
+   "p": 0.015864496824406386,
+   "p_holm": 0.20623845871728302
+  },
+  {
+   "detector": "IForest",
+   "train": "all",
+   "test": "uringq",
+   "a": "object",
+   "b": "syscall",
+   "only_a_correct": 60,
+   "only_b_correct": 41,
+   "p": 0.07275700687752425,
+   "p_holm": 0.582056055020194
+  },
+  {
+   "detector": "IForest",
+   "train": "all",
+   "test": "sqpoll",
+   "a": "object",
+   "b": "syscall",
+   "only_a_correct": 69,
+   "only_b_correct": 44,
+   "p": 0.023534002126010006,
+   "p_holm": 0.2824080255121201
+  },
+  {
+   "detector": "LR",
+   "train": "syscall",
    "test": "syscall",
    "a": "object",
    "b": "concat",
@@ -3120,6 +3483,7 @@
   },
   {
    "detector": "LR",
+   "train": "syscall",
    "test": "uring",
    "a": "object",
    "b": "concat",
@@ -3130,6 +3494,7 @@
   },
   {
    "detector": "LR",
+   "train": "syscall",
    "test": "uringq",
    "a": "object",
    "b": "concat",
@@ -3140,6 +3505,7 @@
   },
   {
    "detector": "LR",
+   "train": "syscall",
    "test": "sqpoll",
    "a": "object",
    "b": "concat",
@@ -3150,6 +3516,7 @@
   },
   {
    "detector": "RF",
+   "train": "syscall",
    "test": "syscall",
    "a": "object",
    "b": "concat",
@@ -3160,6 +3527,7 @@
   },
   {
    "detector": "RF",
+   "train": "syscall",
    "test": "uring",
    "a": "object",
    "b": "concat",
@@ -3170,6 +3538,7 @@
   },
   {
    "detector": "RF",
+   "train": "syscall",
    "test": "uringq",
    "a": "object",
    "b": "concat",
@@ -3180,6 +3549,7 @@
   },
   {
    "detector": "RF",
+   "train": "syscall",
    "test": "sqpoll",
    "a": "object",
    "b": "concat",
@@ -3190,6 +3560,7 @@
   },
   {
    "detector": "STIDE",
+   "train": "syscall",
    "test": "syscall",
    "a": "object",
    "b": "concat",
@@ -3200,6 +3571,7 @@
   },
   {
    "detector": "STIDE",
+   "train": "syscall",
    "test": "uring",
    "a": "object",
    "b": "concat",
@@ -3210,6 +3582,7 @@
   },
   {
    "detector": "STIDE",
+   "train": "syscall",
    "test": "uringq",
    "a": "object",
    "b": "concat",
@@ -3220,6 +3593,7 @@
   },
   {
    "detector": "STIDE",
+   "train": "syscall",
    "test": "sqpoll",
    "a": "object",
    "b": "concat",
@@ -3230,6 +3604,7 @@
   },
   {
    "detector": "IForest",
+   "train": "syscall",
    "test": "syscall",
    "a": "object",
    "b": "concat",
@@ -3240,6 +3615,7 @@
   },
   {
    "detector": "IForest",
+   "train": "syscall",
    "test": "uring",
    "a": "object",
    "b": "concat",
@@ -3250,6 +3626,7 @@
   },
   {
    "detector": "IForest",
+   "train": "syscall",
    "test": "uringq",
    "a": "object",
    "b": "concat",
@@ -3260,6 +3637,7 @@
   },
   {
    "detector": "IForest",
+   "train": "syscall",
    "test": "sqpoll",
    "a": "object",
    "b": "concat",
@@ -3270,6 +3648,183 @@
   },
   {
    "detector": "LR",
+   "train": "all",
+   "test": "syscall",
+   "a": "object",
+   "b": "concat",
+   "only_a_correct": 34,
+   "only_b_correct": 78,
+   "p": 3.910541650189349e-05,
+   "p_holm": 0.0008603191630416568
+  },
+  {
+   "detector": "LR",
+   "train": "all",
+   "test": "uring",
+   "a": "object",
+   "b": "concat",
+   "only_a_correct": 173,
+   "only_b_correct": 64,
+   "p": 9.047073754601141e-13,
+   "p_holm": 2.895063601472365e-11
+  },
+  {
+   "detector": "LR",
+   "train": "all",
+   "test": "uringq",
+   "a": "object",
+   "b": "concat",
+   "only_a_correct": 146,
+   "only_b_correct": 68,
+   "p": 1.031454585623313e-07,
+   "p_holm": 2.784927381182945e-06
+  },
+  {
+   "detector": "LR",
+   "train": "all",
+   "test": "sqpoll",
+   "a": "object",
+   "b": "concat",
+   "only_a_correct": 81,
+   "only_b_correct": 81,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "detector": "RF",
+   "train": "all",
+   "test": "syscall",
+   "a": "object",
+   "b": "concat",
+   "only_a_correct": 30,
+   "only_b_correct": 92,
+   "p": 1.6467215702312508e-08,
+   "p_holm": 4.610820396647502e-07
+  },
+  {
+   "detector": "RF",
+   "train": "all",
+   "test": "uring",
+   "a": "object",
+   "b": "concat",
+   "only_a_correct": 113,
+   "only_b_correct": 88,
+   "p": 0.09023833528455849,
+   "p_holm": 0.6316683469919094
+  },
+  {
+   "detector": "RF",
+   "train": "all",
+   "test": "uringq",
+   "a": "object",
+   "b": "concat",
+   "only_a_correct": 145,
+   "only_b_correct": 78,
+   "p": 8.534759391463506e-06,
+   "p_holm": 0.00021372712234123188
+  },
+  {
+   "detector": "RF",
+   "train": "all",
+   "test": "sqpoll",
+   "a": "object",
+   "b": "concat",
+   "only_a_correct": 75,
+   "only_b_correct": 88,
+   "p": 0.34729320909675926,
+   "p_holm": 1.0
+  },
+  {
+   "detector": "STIDE",
+   "train": "all",
+   "test": "syscall",
+   "a": "object",
+   "b": "concat",
+   "only_a_correct": 642,
+   "only_b_correct": 73,
+   "p": 1.5055908008004264e-114,
+   "p_holm": 5.420126882881535e-113
+  },
+  {
+   "detector": "STIDE",
+   "train": "all",
+   "test": "uring",
+   "a": "object",
+   "b": "concat",
+   "only_a_correct": 606,
+   "only_b_correct": 10,
+   "p": 1.5062892454304797e-164,
+   "p_holm": 6.928930528980207e-163
+  },
+  {
+   "detector": "STIDE",
+   "train": "all",
+   "test": "uringq",
+   "a": "object",
+   "b": "concat",
+   "only_a_correct": 606,
+   "only_b_correct": 10,
+   "p": 1.5062892454304797e-164,
+   "p_holm": 6.928930528980207e-163
+  },
+  {
+   "detector": "STIDE",
+   "train": "all",
+   "test": "sqpoll",
+   "a": "object",
+   "b": "concat",
+   "only_a_correct": 607,
+   "only_b_correct": 10,
+   "p": 7.655312596873468e-165,
+   "p_holm": 3.6745500464992643e-163
+  },
+  {
+   "detector": "IForest",
+   "train": "all",
+   "test": "syscall",
+   "a": "object",
+   "b": "concat",
+   "only_a_correct": 83,
+   "only_b_correct": 45,
+   "p": 0.0009959968742712633,
+   "p_holm": 0.015935949988340213
+  },
+  {
+   "detector": "IForest",
+   "train": "all",
+   "test": "uring",
+   "a": "object",
+   "b": "concat",
+   "only_a_correct": 63,
+   "only_b_correct": 40,
+   "p": 0.02968221463162665,
+   "p_holm": 0.32650436094789315
+  },
+  {
+   "detector": "IForest",
+   "train": "all",
+   "test": "uringq",
+   "a": "object",
+   "b": "concat",
+   "only_a_correct": 127,
+   "only_b_correct": 262,
+   "p": 6.75269267134829e-12,
+   "p_holm": 2.09333472811797e-10
+  },
+  {
+   "detector": "IForest",
+   "train": "all",
+   "test": "sqpoll",
+   "a": "object",
+   "b": "concat",
+   "only_a_correct": 591,
+   "only_b_correct": 753,
+   "p": 1.0993924953652002e-05,
+   "p_holm": 0.00026385419888764805
+  },
+  {
+   "detector": "LR",
+   "train": "syscall",
    "test": "syscall",
    "a": "object",
    "b": "unified",
@@ -3280,6 +3835,7 @@
   },
   {
    "detector": "LR",
+   "train": "syscall",
    "test": "uring",
    "a": "object",
    "b": "unified",
@@ -3290,6 +3846,7 @@
   },
   {
    "detector": "LR",
+   "train": "syscall",
    "test": "uringq",
    "a": "object",
    "b": "unified",
@@ -3300,6 +3857,7 @@
   },
   {
    "detector": "LR",
+   "train": "syscall",
    "test": "sqpoll",
    "a": "object",
    "b": "unified",
@@ -3310,6 +3868,7 @@
   },
   {
    "detector": "RF",
+   "train": "syscall",
    "test": "syscall",
    "a": "object",
    "b": "unified",
@@ -3320,6 +3879,7 @@
   },
   {
    "detector": "RF",
+   "train": "syscall",
    "test": "uring",
    "a": "object",
    "b": "unified",
@@ -3330,6 +3890,7 @@
   },
   {
    "detector": "RF",
+   "train": "syscall",
    "test": "uringq",
    "a": "object",
    "b": "unified",
@@ -3340,6 +3901,7 @@
   },
   {
    "detector": "RF",
+   "train": "syscall",
    "test": "sqpoll",
    "a": "object",
    "b": "unified",
@@ -3350,6 +3912,7 @@
   },
   {
    "detector": "STIDE",
+   "train": "syscall",
    "test": "syscall",
    "a": "object",
    "b": "unified",
@@ -3360,6 +3923,7 @@
   },
   {
    "detector": "STIDE",
+   "train": "syscall",
    "test": "uring",
    "a": "object",
    "b": "unified",
@@ -3370,6 +3934,7 @@
   },
   {
    "detector": "STIDE",
+   "train": "syscall",
    "test": "uringq",
    "a": "object",
    "b": "unified",
@@ -3380,6 +3945,7 @@
   },
   {
    "detector": "STIDE",
+   "train": "syscall",
    "test": "sqpoll",
    "a": "object",
    "b": "unified",
@@ -3390,6 +3956,7 @@
   },
   {
    "detector": "IForest",
+   "train": "syscall",
    "test": "syscall",
    "a": "object",
    "b": "unified",
@@ -3400,6 +3967,7 @@
   },
   {
    "detector": "IForest",
+   "train": "syscall",
    "test": "uring",
    "a": "object",
    "b": "unified",
@@ -3410,6 +3978,7 @@
   },
   {
    "detector": "IForest",
+   "train": "syscall",
    "test": "uringq",
    "a": "object",
    "b": "unified",
@@ -3420,6 +3989,7 @@
   },
   {
    "detector": "IForest",
+   "train": "syscall",
    "test": "sqpoll",
    "a": "object",
    "b": "unified",
@@ -3427,6 +3997,182 @@
    "only_b_correct": 316,
    "p": 2.8554571591558463e-07,
    "p_holm": 5.710914318311692e-06
+  },
+  {
+   "detector": "LR",
+   "train": "all",
+   "test": "syscall",
+   "a": "object",
+   "b": "unified",
+   "only_a_correct": 48,
+   "only_b_correct": 77,
+   "p": 0.01195901352323824,
+   "p_holm": 0.16742618932533537
+  },
+  {
+   "detector": "LR",
+   "train": "all",
+   "test": "uring",
+   "a": "object",
+   "b": "unified",
+   "only_a_correct": 53,
+   "only_b_correct": 76,
+   "p": 0.05232353322391846,
+   "p_holm": 0.5232353322391846
+  },
+  {
+   "detector": "LR",
+   "train": "all",
+   "test": "uringq",
+   "a": "object",
+   "b": "unified",
+   "only_a_correct": 107,
+   "only_b_correct": 89,
+   "p": 0.2245461424677411,
+   "p_holm": 1.0
+  },
+  {
+   "detector": "LR",
+   "train": "all",
+   "test": "sqpoll",
+   "a": "object",
+   "b": "unified",
+   "only_a_correct": 100,
+   "only_b_correct": 84,
+   "p": 0.26875982532444,
+   "p_holm": 1.0
+  },
+  {
+   "detector": "RF",
+   "train": "all",
+   "test": "syscall",
+   "a": "object",
+   "b": "unified",
+   "only_a_correct": 45,
+   "only_b_correct": 93,
+   "p": 5.3730760472650586e-05,
+   "p_holm": 0.0010746152094530117
+  },
+  {
+   "detector": "RF",
+   "train": "all",
+   "test": "uring",
+   "a": "object",
+   "b": "unified",
+   "only_a_correct": 47,
+   "only_b_correct": 96,
+   "p": 5.103511101755181e-05,
+   "p_holm": 0.001071737331368588
+  },
+  {
+   "detector": "RF",
+   "train": "all",
+   "test": "uringq",
+   "a": "object",
+   "b": "unified",
+   "only_a_correct": 107,
+   "only_b_correct": 80,
+   "p": 0.05697078139259498,
+   "p_holm": 0.5232353322391846
+  },
+  {
+   "detector": "RF",
+   "train": "all",
+   "test": "sqpoll",
+   "a": "object",
+   "b": "unified",
+   "only_a_correct": 99,
+   "only_b_correct": 86,
+   "p": 0.37768678581847875,
+   "p_holm": 1.0
+  },
+  {
+   "detector": "STIDE",
+   "train": "all",
+   "test": "syscall",
+   "a": "object",
+   "b": "unified",
+   "only_a_correct": 37,
+   "only_b_correct": 353,
+   "p": 8.162615054852904e-66,
+   "p_holm": 2.693662968101458e-64
+  },
+  {
+   "detector": "STIDE",
+   "train": "all",
+   "test": "uring",
+   "a": "object",
+   "b": "unified",
+   "only_a_correct": 22,
+   "only_b_correct": 321,
+   "p": 3.2009127820864977e-69,
+   "p_holm": 1.0883103459094092e-67
+  },
+  {
+   "detector": "STIDE",
+   "train": "all",
+   "test": "uringq",
+   "a": "object",
+   "b": "unified",
+   "only_a_correct": 492,
+   "only_b_correct": 361,
+   "p": 8.220273936201226e-06,
+   "p_holm": 0.00021372712234123188
+  },
+  {
+   "detector": "STIDE",
+   "train": "all",
+   "test": "sqpoll",
+   "a": "object",
+   "b": "unified",
+   "only_a_correct": 198,
+   "only_b_correct": 331,
+   "p": 7.989715267530742e-09,
+   "p_holm": 2.3170174275839151e-07
+  },
+  {
+   "detector": "IForest",
+   "train": "all",
+   "test": "syscall",
+   "a": "object",
+   "b": "unified",
+   "only_a_correct": 65,
+   "only_b_correct": 120,
+   "p": 6.404007801362497e-05,
+   "p_holm": 0.0012167614822588743
+  },
+  {
+   "detector": "IForest",
+   "train": "all",
+   "test": "uring",
+   "a": "object",
+   "b": "unified",
+   "only_a_correct": 57,
+   "only_b_correct": 105,
+   "p": 0.00020125940483564815,
+   "p_holm": 0.0036226692870416667
+  },
+  {
+   "detector": "IForest",
+   "train": "all",
+   "test": "uringq",
+   "a": "object",
+   "b": "unified",
+   "only_a_correct": 79,
+   "only_b_correct": 131,
+   "p": 0.00040687733920262794,
+   "p_holm": 0.006916914766444675
+  },
+  {
+   "detector": "IForest",
+   "train": "all",
+   "test": "sqpoll",
+   "a": "object",
+   "b": "unified",
+   "only_a_correct": 61,
+   "only_b_correct": 117,
+   "p": 3.261258960563927e-05,
+   "p_holm": 0.0007500895609297032
   }
  ],
  "refits": [

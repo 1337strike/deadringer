@@ -363,8 +363,9 @@ def analyse(data, train, out):
 
 
 def evaluate_mixed(data, train, out, split=None):
-    """Detectors trained on the syscall path: synthetic scripts plus real programs with
-    scripts beside them (seeds up to split), tested on later seeds on every path."""
+    """Detectors trained on synthetic scripts plus real programs with scripts beside them (seeds
+    up to split), tested on later seeds on every path. Trained twice: on recordings of the
+    syscall path only, and on recordings of every path."""
     import numpy as np
 
     from deadringer.collect import load
@@ -374,33 +375,35 @@ def evaluate_mixed(data, train, out, split=None):
     _, mixed = load(data)
     seeds = sorted({e["seed"] for e in mixed})
     split = split or seeds[len(seeds) // 2 - 1]
-    synth = [e for f in train for e in load(f)[1] if e["path"] == "syscall"]
-    tr = synth + [e for e in mixed if e["seed"] <= split and e["path"] == "syscall"]
+    every = [e for f in train for e in load(f)[1]] + [e for e in mixed if e["seed"] <= split]
+    tr = [e for e in every if e["path"] == "syscall"]
     te = [e for e in mixed if e["seed"] > split]
     fam = lambda e: e["program"].split("-")[0]  # noqa: E731
     paths = [p for p in ("syscall", "uring", "uringq", "sqpoll") if any(e["path"] == p for e in te)]
-    y, yt = np.array([e["label"] for e in tr]), np.array([e["label"] for e in te])
+    yt = np.array([e["label"] for e in te])
     rows = []
-    for v in [v for v in VIEWS if v in available_views(te[0]) and all(v in available_views(e) for e in tr[:1])]:
-        X, Xt = [VIEWS[v](e) for e in tr], [VIEWS[v](e) for e in te]
+    for regime, v in [(r, v) for r in ("syscall", "all") for v in [v for v in VIEWS if v in available_views(te[0]) and all(v in available_views(e) for e in tr[:1])]]:
+        use = tr if regime == "syscall" else every
+        y = np.array([e["label"] for e in use])
+        X, Xt = [VIEWS[v](e) for e in use], [VIEWS[v](e) for e in te]
         for det in ("LR", "RF", "STIDE"):
             pred = DETECTORS[det]().fit(X, y).predict(Xt)
             for f in sorted({fam(e) for e in te}) + ["all"]:
                 for p in paths:
                     k = np.array([e["path"] == p and f in ("all", fam(e)) for e in te])
                     if k.any():
-                        rows.append({"view": v, "detector": det, "program": f, "path": p,
+                        rows.append({"view": v, "train": regime, "detector": det, "program": f, "path": p,
                                      **metrics(yt[k], pred[k])})
-            print(f"{v} {det} done", flush=True)
+            print(f"train={regime} {v} {det} done", flush=True)
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    Path(out).write_text(json.dumps({"split": split, "train": len(tr), "test": len(te), "rows": rows}, indent=1))
-    print(f"\ntrained on {len(tr)} syscall-path episodes, tested on {len(te)} (seeds after {split})")
-    print(f"accuracy / false-positive rate\n{'':<28}" + "".join(f"{p:>14}" for p in paths))
+    Path(out).write_text(json.dumps({"split": split, "train": len(tr), "train_all": len(every), "test": len(te), "rows": rows}, indent=1))
+    print(f"\ntrained on {len(tr)} syscall-path episodes (+all: {len(every)} on every path), tested on {len(te)} (seeds after {split})")
+    print(f"accuracy / false-positive rate\n{'':<32}" + "".join(f"{p:>14}" for p in paths))
     cells = defaultdict(dict)
     for r in rows:
-        cells[f"{r['program']} {r['detector']} {r['view']}"][r["path"]] = f"{r['accuracy']:.2f} / {r['fpr']:.2f}"
+        cells[f"{r['program']} {r['detector']} {r['view']}" + (" +all" if r["train"] == "all" else "")][r["path"]] = f"{r['accuracy']:.2f} / {r['fpr']:.2f}"
     for k, c in cells.items():
-        print(f"{k:<28}" + "".join(f"{c.get(p, '-'):>14}" for p in paths))
+        print(f"{k:<32}" + "".join(f"{c.get(p, '-'):>14}" for p in paths))
 
 
 ALL = ["fio", "qemu", "postgres", "tigerbeetle", "node"]

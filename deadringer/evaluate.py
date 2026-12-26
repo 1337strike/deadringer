@@ -67,14 +67,16 @@ def compare(preds, y, path, scored, best, present=PATHS):
     """Paired tests: the best view against every other view, per detector and path."""
     rows = []
     for (det, view, train), pred in preds.items():
-        if train == "syscall" and view != best:
+        if view != best:
             for p in present:
                 k = scored & (path == p)
                 a, b, pv = mcnemar(preds[det, best, train][k] == y[k], pred[k] == y[k])
-                rows.append({"detector": det, "test": p, "a": best, "b": view, "only_a_correct": a,
+                rows.append({"detector": det, "train": train, "test": p, "a": best, "b": view, "only_a_correct": a,
                              "only_b_correct": b, "p": pv})
-    for r, p in zip(rows, holm([r["p"] for r in rows])):
-        r["p_holm"] = p
+    for regime in ("syscall", "all"):  # one family of tests per training regime
+        mine = [r for r in rows if r["train"] == regime]
+        for r, p in zip(mine, holm([r["p"] for r in mine])):
+            r["p_holm"] = p
     return rows
 
 
@@ -152,13 +154,14 @@ def run(episodes, test=None, folds=5, repeats=0, progress=print):
     has = {a: np.array([a in e["segments"] for e in episodes]) for a in ATTACKS}
     only = {a: has[a] & ~np.any([has[b] for b in ATTACKS if b != a], axis=0) for a in ATTACKS}
     for a in [a for a in ATTACKS if only[a].any()]:
-        for name in ("LR", "RF"):
-            pred = np.zeros(len(y), int)
-            for tr, te in splits:
-                tr = tr[~has[a][tr]]
-                pred[te] = DETECTORS[name]().fit([X[i] for i in tr], y[tr]).predict([X[i] for i in te])
-            k = scored & (only[a] | (y == 0))
-            family.append({"family": a, "view": best, "detector": name, **metrics(y[k], pred[k])})
+        for train in ("syscall", "all"):
+            for name in ("LR", "RF"):
+                pred = np.zeros(len(y), int)
+                for tr, te in splits:
+                    tr = tr[~has[a][tr] & ((train == "all") | (path[tr] == "syscall"))]
+                    pred[te] = DETECTORS[name]().fit([X[i] for i in tr], y[tr]).predict([X[i] for i in te])
+                k = scored & (only[a] | (y == 0))
+                family.append({"family": a, "view": best, "train": train, "detector": name, **metrics(y[k], pred[k])})
     progress("held-out families done")
     tests = compare(preds, y, path, scored, best, present)
     refits = repeat(tokens, y, path, pair, n_train, repeats, progress, present) if test and repeats else []
@@ -169,6 +172,14 @@ STYLE = [("syscall", "#b5452c", "o"), ("concat", "#8a8a8a", "^"), ("unified", "#
 
 
 def plot(rows, out, present=PATHS):
+    """One accuracy figure per training regime: a view that needs io_uring recordings in
+    training only holds in the second one."""
+    plot_paths(rows, out / "accuracy_by_path.png", "syscall", present)
+    plot_paths(rows, out / "accuracy_by_path_all.png", "all", present)
+    plot_confusion(rows, out, present)
+
+
+def plot_paths(rows, file, train, present=PATHS):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -179,7 +190,7 @@ def plot(rows, out, present=PATHS):
         for k, (view, color, marker) in enumerate(STYLE):
             if not any(x["view"] == view for x in rows):
                 continue
-            r = {x["test"]: x for x in rows if (x["detector"], x["view"], x["train"]) == (det, view, "syscall")}
+            r = {x["test"]: x for x in rows if (x["detector"], x["view"], x["train"]) == (det, view, train)}
             v = np.array([r[p]["accuracy"] for p in present])
             err = np.abs(np.array([[r[p]["accuracy_lo"], r[p]["accuracy_hi"]] for p in present]).T - v)
             ax.errorbar(np.arange(len(present)) + (k - 1.5) * 0.09, v, err, color=color, marker=marker, lw=1.6, ms=5, capsize=2, label=f"{view} view")
@@ -190,11 +201,18 @@ def plot(rows, out, present=PATHS):
         ax.grid(axis="y", color="#dddddd", lw=0.6)
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_ylabel("Accuracy (dotted line: chance)")
-    fig.supxlabel("I/O path of the test episodes (training: syscall path only)", fontsize=9)
+    what = "syscall path only" if train == "syscall" else "every path"
+    fig.supxlabel(f"I/O path of the test episodes (training: {what})", fontsize=9)
     h, lab = axes[0].get_legend_handles_labels()
     fig.legend(h, lab, loc="outside upper center", ncols=4, frameon=False, fontsize=9)
-    fig.savefig(out / "accuracy_by_path.png", dpi=180)
+    fig.savefig(file, dpi=180)
+    plt.close(fig)
 
+
+def plot_confusion(rows, out, present=PATHS):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
     best = [v for v, *_ in STYLE if any(x["view"] == v for x in rows)][-1]
     last = present[-1]
     pick = [("syscall", "syscall"), ("syscall", last), (best, "syscall"), (best, last)]
@@ -247,9 +265,9 @@ def evaluate(data, out, test=None, repeats=10):
         print(f"{r['detector']:<20}{r['view']:<9}{r['train']:<9}"
               + "".join(f"{x['f1']:>11.3f}/{x['fpr']:.3f}" for x in rows[i:i + n]))
     if family:
-        print(f"\nattack family never seen in training ({family[0]['view']} view, trained on all paths)")
+        print(f"\nattack family never seen in training ({family[0]['view']} view)")
     for r in family:
-        print(f"  {r['family']:<9}{r['detector']:<4} recall {r['recall']:.3f}  FPR {r['fpr']:.3f}")
+        print(f"  {r['family']:<9}{r['detector']:<4}train {r['train']:<9}recall {r['recall']:.3f}  FPR {r['fpr']:.3f}")
     print("\naccuracy over refits on resampled training scripts, mean (sd)")
     for i in range(0, len(res["refits"]), n):
         r = res["refits"][i]
@@ -257,6 +275,6 @@ def evaluate(data, out, test=None, repeats=10):
               + "".join(f"{x['mean']:>10.3f} ({x['sd']:.3f})" for x in res["refits"][i:i + n]))
     print("\nexact McNemar, Holm-adjusted (scripts only one side gets right)")
     for t in res["tests"]:
-        print(f"  {t['detector']:<9}{t['test']:<9}{t['a']} {t['only_a_correct']:>4} : {t['only_b_correct']:<4}"
+        print(f"  {t['detector']:<9}train {t['train']:<9}{t['test']:<9}{t['a']} {t['only_a_correct']:>4} : {t['only_b_correct']:<4}"
               f"{t['b']:<9}p = {t['p_holm']:.2g}")
     print(f"\nwritten to {out}/")

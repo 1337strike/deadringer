@@ -64,7 +64,9 @@ enum op {
     CONNECT,
     SEND,
     RECV,
-    SLEEP
+    SLEEP,
+    MAP_R, // read a file through a mapping
+    MAP_W  // overwrite a file through a mapping
 };
 // Descriptor slots: 0..1 belong to the item, G+k is shared by the whole segment.
 #define G 8
@@ -130,6 +132,23 @@ static void ring_init(int sqpoll) {
     R.cqt = (void *)(m + p.cq_off.tail);
     R.cqm = (void *)(m + p.cq_off.ring_mask);
     R.cqes = (void *)(m + p.cq_off.cqes);
+}
+// io_uring has no operation for mappings, so a program on any path maps with system calls.
+// Later segments may find files that an earlier one shortened: never touch beyond the end.
+static long do_map(struct item *it, struct step *s, int fd) {
+    struct stat st;
+    if (fstat(fd, &st)) return -1;
+    if (s->off >= st.st_size) return 0;
+    char *m =
+        mmap(0, (size_t)st.st_size, s->op == MAP_W ? PROT_READ | PROT_WRITE : PROT_READ, MAP_SHARED, fd, 0);
+    if (m == MAP_FAILED) return -1;
+    size_t left = (size_t)(st.st_size - s->off), k = s->len < left ? s->len : left;
+    if (s->op == MAP_W)
+        memset(m + s->off, 'D', k);
+    else
+        memcpy(it->buf, m + s->off, k);
+    munmap(m, (size_t)st.st_size);
+    return (long)k;
 }
 static void prep(struct item *it, int idx, struct step *s, int fd) {
     unsigned t = *R.sqt, i = t & *R.sqm;
@@ -229,6 +248,15 @@ static void prep(struct item *it, int idx, struct step *s, int fd) {
         e->len = 1;
         e->off = 0;
         break;
+    case MAP_R:
+    case MAP_W: // done here; an empty request keeps its place in the queue
+        if (do_map(it, s, fd) < 0) die("map: %s", strerror(errno));
+        e->opcode = IORING_OP_NOP;
+        e->fd = -1;
+        e->addr = 0;
+        e->len = 0;
+        e->off = 0;
+        break;
     }
     R.sqa[i] = i;
     __atomic_store_n(R.sqt, t + 1, __ATOMIC_RELEASE);
@@ -272,6 +300,8 @@ static int do_sync(struct item *it, struct step *s, int fd) {
         r = clock_nanosleep(CLOCK_MONOTONIC, 0, &t, 0);
         break;
     }
+    case MAP_R:
+    case MAP_W: r = do_map(it, s, fd); break;
     default: return -EINVAL;
     }
     return r < 0 ? -errno : (int)r;
@@ -588,12 +618,15 @@ static void b_index(void) {
 }
 
 // ---------------------------------------------------------------- simulated attack behaviours
-// An adaptive attacker (DEADRINGER_ADAPT=slow|mimic|both) keeps the goal but changes its shape:
+// An adaptive attacker (DEADRINGER_ADAPT=slow|mimic|both|mmap) keeps the goal but changes its shape:
 //   slow   touches a third as many files per segment (a lower dose)
 //   mimic  gives each object the life cycle of a benign behaviour: rewrite as an atomic save,
 //          exfil as a sync, sweep as an index of existing files, wipe as a clean-up, beacon as a fetch
-static int slow, mimic;
-static int dose(int lo, int hi) { return slow ? ri(lo / 3 > 1 ? lo / 3 : 1, hi / 3 > 2 ? hi / 3 : 2) : ri(lo, hi); }
+//   mmap   reads and overwrites files through mappings: file_permission never fires
+static int slow, mimic, maps;
+static int dose(int lo, int hi) {
+    return slow ? ri(lo / 3 > 1 ? lo / 3 : 1, hi / 3 > 2 ? hi / 3 : 2) : ri(lo, hi);
+}
 
 static void m_rewrite(void) { // atomic save over the original, as b_save does, but of every file
     int k = dose(5, 20), s = start(k);
@@ -684,9 +717,72 @@ static void m_beacon(void) { // the shape of b_fetch
     }
 }
 
+static void x_rewrite(void) { // in place: open, map, overwrite, rename
+    int k = dose(5, 20), s = start(k);
+    list("docs");
+    begin();
+    for (int i = 0; i < k; i++) {
+        struct item *t = item();
+        if (pct(50)) add(t, STAT, 0, 0, 0, "docs/%d", s + i);
+        add(t, OPEN_RW, 0, 0, 0, "docs/%d", s + i);
+        add(t, MAP_W, 0, 16384, 0, 0);
+        add(t, CLOSE, 0, 0, 0, 0);
+        struct step *r = add(t, RENAME, 0, 0, 0, "docs/%d", s + i);
+        snprintf(r->b, sizeof r->b, "docs/%d.x", s + i);
+    }
+    go();
+}
+static void x_exfil(void) {
+    int k = dose(4, 20), s = start(k), m = ri(1, 4);
+    unsigned z = sz();
+    list("docs");
+    net_open();
+    begin();
+    for (int i = 0; i < k; i++) {
+        struct item *t = item();
+        add(t, OPEN_R, 0, 0, 0, "docs/%d", s + i);
+        for (int j = 0; j < m; j++) {
+            add(t, MAP_R, 0, z, (int64_t)z * j, 0);
+            add(t, SEND, G, z, 0, 0);
+        }
+        add(t, CLOSE, 0, 0, 0, 0);
+    }
+    go();
+    net_close();
+}
+static void x_sweep(void) {
+    int k = dose(10, 40);
+    begin();
+    for (int i = 0; i < k; i++) {
+        struct item *t = item();
+        add(t, OPEN_R, 0, 0, 0, "conf/%d", ri(0, 40));
+        add(t, MAP_R, 0, 1024, 0, 0);
+        add(t, CLOSE, 0, 0, 0, 0);
+    }
+    go();
+}
+static void x_wipe(void) {
+    int k = dose(5, 20), s = start(k);
+    if (pct(70)) list("docs");
+    begin();
+    for (int i = 0; i < k; i++) {
+        struct item *t = item();
+        add(t, OPEN_RW, 0, 0, 0, "docs/%d", s + i);
+        add(t, MAP_W, 0, 16384, 0, 0);
+        if (pct(60)) add(t, FSYNC, 0, 0, 0, 0);
+        add(t, CLOSE, 0, 0, 0, 0);
+        add(t, UNLINK, 0, 0, 0, "docs/%d", s + i);
+    }
+    go();
+}
+
 static void a_rewrite(void) {
     if (mimic) {
         m_rewrite();
+        return;
+    }
+    if (maps) {
+        x_rewrite();
         return;
     }
     int k = dose(5, 20), s = start(k), m = ri(1, 3), v = pct(50);
@@ -723,6 +819,10 @@ static void a_exfil(void) {
         m_exfil();
         return;
     }
+    if (maps) {
+        x_exfil();
+        return;
+    }
     int k = dose(4, 20), s = start(k), m = ri(1, 4), st = pct(30);
     unsigned z = sz();
     list("docs");
@@ -747,6 +847,10 @@ static void a_sweep(void) {
         m_sweep();
         return;
     }
+    if (maps) {
+        x_sweep();
+        return;
+    }
     int k = dose(10, 40);
     begin(); // probe many dummy secret names, most are missing
     for (int i = 0; i < k; i++) {
@@ -768,6 +872,10 @@ static void a_sweep(void) {
 static void a_wipe(void) {
     if (mimic) {
         m_wipe();
+        return;
+    }
+    if (maps) {
+        x_wipe();
         return;
     }
     int k = dose(5, 20), s = start(k), m = ri(1, 3);
@@ -798,7 +906,7 @@ static void a_beacon(void) {
         add(t, RECV, G, 512, 0, 0);
         if (pct(35)) {
             add(t, OPEN_R, 0, 0, 0, "conf/%d", ri(0, 7));
-            add(t, READ, 0, 1024, 0, 0);
+            add(t, maps ? MAP_R : READ, 0, 1024, 0, 0);
             add(t, CLOSE, 0, 0, 0, 0);
         }
         if (pct(80)) add(t, SLEEP, 0, 0, ri(100, 900) * 1000, 0);
@@ -930,9 +1038,11 @@ int main(int c, char **v) {
     rs = strtoull(v[2], 0, 10) * 2 + (uint64_t)attack;
     const char *ad = getenv("DEADRINGER_ADAPT");
     if (ad && *ad && strcmp(ad, "none")) {
-        if (strcmp(ad, "slow") && strcmp(ad, "mimic") && strcmp(ad, "both")) die("DEADRINGER_ADAPT=%s", ad);
+        if (strcmp(ad, "slow") && strcmp(ad, "mimic") && strcmp(ad, "both") && strcmp(ad, "mmap"))
+            die("DEADRINGER_ADAPT=%s", ad);
         slow = !strcmp(ad, "slow") || !strcmp(ad, "both");
         mimic = !strcmp(ad, "mimic") || !strcmp(ad, "both");
+        maps = !strcmp(ad, "mmap");
     }
     char dir[256];
     snprintf(dir, sizeof dir, "%s/deadringer.XXXXXX", getenv("TMPDIR") ? getenv("TMPDIR") : "/tmp");

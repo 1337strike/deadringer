@@ -3,4 +3,4 @@ scipy
 scikit-learn>=1.6
 matplotlib
 joblib
-# optional: torch (GRU, Transformer), py7zr and multivolumefile (2026 dataset)
+# optional: torch (sequence models), xgboost (XGB), py7zr and multivolumefile (2026 dataset)
