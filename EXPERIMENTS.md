@@ -12,6 +12,27 @@ The recordings shipped in `data/` were made on kernel 7.0 in an emulated VM. Rec
 from your laptop are a second kernel and a second machine; keep them apart (use your own
 seeds and file names).
 
+## Which command gives which result of the paper
+
+| In the paper | Command | Written to |
+|---|---|---|
+| Fig. 2 (LR, RF), refits, McNemar, unseen families | E1 `deadringer evaluate` | `results/laptop/` |
+| Fig. 2 (other detectors) | E5 `deep_models.py` | `results/deep_models.json` |
+| Real programs | E2, E2b `real_programs.py` | `results/laptop_real*.json`, `results/real2_*.json` |
+| Fig. 3, live windows | E6b `watch_eval.py`, models of E6 | `results/watch_eval/` |
+| Table II and the public datasets | E4 `public_data.py` | `docs/results/` |
+| Table III, rules and products | E7 `rules.py`, E7b `products.py` | `results/rules.json`, `results/products.json` |
+| Table IV, adaptive attacker | E8, E8b `adaptive.py` | `results/adaptive*/` |
+| Overhead | E3 `deadringer bench`, `overhead.py` | `results/overhead*.json` |
+
+To let others recompute the paper, commit `data/laptop_*.jsonl.gz` and copy `results/` to
+`docs/results/laptop/` (`results/` itself is ignored by git).
+
+**Training regimes.** `evaluate`, `real_programs.py evaluate`, `products.py score` and `deep_models.py
+--regimes syscall all` report each detector twice: trained on the syscall path only, and trained on
+every path. Report both. The first asks whether a detector survives a path it has not seen, the second
+whether the object view is still needed once `io_uring` recordings exist.
+
 ## 0. Check the laptop
 
 ```bash
@@ -101,7 +122,14 @@ sudo cpupower frequency-set -g performance      # optional, makes runs comparabl
 sudo python -m deadringer bench --repeats 15 -o results/overhead.json                     # root
 ```
 
-Reports nanoseconds per cached 4 KiB read with the sensor off, loaded but idle, and
+Throughput of a real program, 15 rounds with bootstrap intervals (about 20 minutes; `--dir` must be on
+a real disk for O_DIRECT):
+
+```bash
+sudo python experiments/overhead.py --dir ~ -o results/overhead_fio.json                  # root
+```
+
+`bench` reports nanoseconds per cached 4 KiB read with the sensor off, loaded but idle, and
 recording the process, for each I/O path, with bootstrap intervals.
 
 ## E4. Public datasets (Colab)
@@ -112,7 +140,7 @@ On a laptop instead:
 ```bash
 python experiments/public_data.py fetch --big      # 4.4 GB for the 2026 dataset
 python experiments/public_data.py audit
-python experiments/public_data.py validate
+python experiments/public_data.py validate --pairs data/laptop_test.jsonl.gz --real data/laptop_real.jsonl.gz
 python experiments/public_data.py evaluate
 ```
 
@@ -128,7 +156,8 @@ python experiments/public_data.py evaluate
 
 The audit reports duplicates, attack traces that also occur as benign, overlap between
 datasets, and how well trace length alone predicts the label. `evaluate` moves each
-trace's I/O to io_uring with a rewrite that `validate` checks against real recordings.
+trace's I/O to io_uring with a rewrite that `validate` checks against real recordings (without
+`--pairs` and `--real`: those of the VM, which is where the shipped numbers come from).
 
 ## E5. More models (Colab, GPU)
 
@@ -143,7 +172,8 @@ Notebook section 12, or `python experiments/deep_models.py --seeds 5`:
 | DeepLog | LSTM model of the next operation; alarms on surprise | benign only |
 | SVM, XGBoost | on the same TF-IDF n-grams as LR and RF | benign and attack |
 
-All on the paired recordings of the laptop (every view, trained on the syscall path) and on
+All on the paired recordings of the laptop (every view; trained on the syscall path, and with
+`--regimes syscall all` also on every path) and on
 every public dataset (every rewrite), 5 seeds each, with accuracy, F1, FPR, AUC and
 training time. Results are saved after every model, so a disconnected session continues.
 Notebook section 13 trains every detector for the laptop, and section 14 scores the E6b
@@ -164,6 +194,17 @@ python -m deadringer train "${D[@]}" --detector RF --view syscall --paths syscal
 
 Train and score with the same Python (the venv): a model saved by one scikit-learn
 version and loaded by another gives `InconsistentVersionWarning` and may score wrongly.
+
+The models above are for use on a host: the object view gets every path because nothing speaks
+against it there. They are **not** a fair comparison of views, because `rf-object` has learned from four
+times as many recordings as `rf-syscall`, `io_uring` ones among them. For E6b train the views on the same
+recordings, once per regime:
+
+```bash
+for r in syscall all; do for d in RF XGB LR; do for v in object unified syscall; do
+  python -m deadringer train "${D[@]}" --detector $d --view $v --paths $r -o models/$r/$(echo $d | tr A-Z a-z)-$v.joblib
+done; done; done
+```
 
 A live demonstration in one terminal. A background shell runs normal work on both paths,
 then a benign and an attack script on `uringq`, while `watch` scores 5-second windows:
@@ -217,9 +258,16 @@ is saved unscored, so all models are judged on the same windows.
 ```bash
 sudo .venv/bin/python experiments/watch_eval.py record -o data/laptop_watch.jsonl.gz       # root, ~20 min
 python experiments/watch_eval.py score data/laptop_watch.jsonl.gz \
-     -m models/lr-object.joblib models/lr-syscall.joblib models/rf-object.joblib models/rf-syscall.joblib \
-     --fpr 0.05 -o results/watch_eval
+     -m models/syscall/*.joblib --fpr 0.05 -o results/watch_eval                                # equal training: syscall path
+python experiments/watch_eval.py score data/laptop_watch.jsonl.gz \
+     -m models/all/*.joblib --fpr 0.05 -o results/watch_eval_all                                # equal training: every path
 ```
+
+`score` compares the object view with the syscall and the unified view of the same detector, and warns
+when two models did not learn from the same recordings. The threshold is set on all calibration
+windows, half of which hold only background work, so the false-alarm rate on benign *script* windows
+can exceed `--fpr`; `--calibrate-on script` sets it on script windows alone. Script windows below
+`--min-events` get no verdict and are counted in `script_windows_skipped`.
 
 Defaults: 6 test scripts per class, path and background, 4 calibration scripts per path
 and background, 2-second windows: 192 trials, 384 windows (the pilot). The main run uses
@@ -306,6 +354,7 @@ An attacker who knows how the object view works keeps each goal but changes its 
 | `slow` | a third as many files per attack segment |
 | `mimic` | each object gets a benign life cycle: rewrite as an atomic save, exfiltration as a sync, sweep as an index of existing files, wipe as a clean-up, beacon as a fetch |
 | `both` | slow and mimic |
+| `mmap` | files are read and overwritten through mappings, which the default sensor does not see (E8c) |
 
 The same seeds give one benign script and the attack at every level, on every path. The
 models are the ones already trained and have never seen an adaptive attack; `--retrain`
@@ -325,6 +374,10 @@ on adaptive attacks wins it back. At `both`, a rewrite is an atomic save of a fe
 the same operations, on the same kinds of objects, as a benign save. What remains then is
 the target (user documents rather than temporary files), not the shape, and the paper
 should say how far behaviour alone can go.
+
+`score` prints the AUC of each family. At `mimic`, the exfiltration and the beacon run the same code as
+the benign sync and fetch, so the pooled AUC averages attacks that can be told apart with attacks that
+cannot.
 
 ## E8b. A defence: where the files are (laptop, root, ~30 minutes)
 
@@ -351,6 +404,32 @@ of user files, an exfiltration done as a sync. Those cannot be told apart from b
 
 On a real host the classes come from a path map (home directory, configuration and key
 files, temporary and cache directories); the sandbox's six directories stand for them here.
+
+## E8c. Mapped files (laptop, root)
+
+A program that maps a file and changes it in memory never triggers `file_permission`: the default sensor
+sees the open and the rename, not the overwrite. First the blind spot, with the models of the paper:
+
+```bash
+make && make sensor
+sudo .venv/bin/python experiments/adaptive.py record --levels none mmap --first-seed 930001 --train-seed 980001 \
+     -o data/laptop_mmap_blind.jsonl.gz                                                          # root
+python experiments/adaptive.py score data/laptop_mmap_blind.jsonl.gz -m models/rf-object.joblib -o results/mmap_blind
+```
+
+Then with the hook on file mappings. It adds two tokens, so it needs its own training set:
+
+```bash
+sudo .venv/bin/python -m deadringer collect -n 1000 --first-seed 80001 --mmap -o data/laptop_train_mmap.jsonl.gz   # root
+sudo .venv/bin/python experiments/adaptive.py record --levels none mmap --mmap --first-seed 930001 --train-seed 980001 \
+     -o data/laptop_mmap_seen.jsonl.gz                                                           # root
+python -m deadringer train data/laptop_train_mmap.jsonl.gz --detector RF --view object -o models/rf-object-mmap.joblib
+python experiments/adaptive.py score data/laptop_mmap_seen.jsonl.gz -m models/rf-object-mmap.joblib \
+     --retrain --train-data data/laptop_train_mmap.jsonl.gz -o results/mmap_seen
+```
+
+No benign script of the generator maps files, so a detector retrained here may learn that any mapping is an
+attack. Record programs that map files for a living before claiming more than visibility.
 
 ## What to send back
 

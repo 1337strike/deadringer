@@ -1,6 +1,6 @@
 # deadringer
 
-Code for *Dead Ringers: Silent Syscalls, Visible Objects*. Repository: https://github.com/1337strike/deadringers
+Code for *Dead Ringers: Silent Syscalls, Visible Objects*. Repository: https://github.com/1337strike/deadringer
 
 **Same program, same work, different ring.** A *dead ringer* is an exact lookalike. This
 tool records lookalikes: a program that does its I/O through system calls, and the same
@@ -73,7 +73,8 @@ Experiment scripts:
 | `experiments/deep_models.py` | CNN, GRU, LSTM, Transformer, BERT, DeepLog, SVM and XGBoost on everything above (GPU) |
 | `experiments/rules.py` | rule baselines: syscall rate rules (Falco-style), the same rules on LSM hooks (Tetragon-style), and the io_uring_setup rule |
 | `experiments/products.py` | Falco and Tetragon themselves on the same scripts: what each sees, its default rules, and detectors on its telemetry |
-| `experiments/adaptive.py` | an adaptive attacker: lower dose, benign life cycles, or both; and retraining on it |
+| `experiments/adaptive.py` | an adaptive attacker: lower dose, benign life cycles, both, or file mappings; and retraining on it |
+| `experiments/overhead.py` | throughput of fio with the sensor off, idle and recording; repeated, with intervals |
 | `experiments/watch_eval.py` | the live detector judged window by window: calibrated thresholds, window AUC, false alarms per hour |
 
 ## Data
@@ -89,6 +90,10 @@ Experiment scripts:
 | `data/real_mixed.jsonl.gz` | the same with a benign or attack script beside each run, 4 seeds | 384 | real programs as noise |
 
 Each script runs on every path, so every episode has lookalikes on the other paths.
+
+These are the VM recordings. The paper reports recordings from a laptop (kernel 7.3), whose
+files are named `data/laptop_*`; until they are in this repository, the paper's numbers cannot
+be recomputed from it. [`EXPERIMENTS.md`](EXPERIMENTS.md) lists the command behind each result.
 
 ### Public (downloaded at pinned versions, never redistributed)
 
@@ -133,8 +138,28 @@ On `io_uring` paths, Random Forest misses every attack while Logistic Regression
 of benign scripts. Merging both streams works while one request is in flight; with eight,
 requests interleave and almost every benign script is flagged. The object view holds on
 every path, at 2-3 points below the classic view on plain system calls (exact McNemar,
-Holm-adjusted, in `summary.json`). Over ten refits on resampled training sets the standard deviation is at most
+Holm-adjusted within each training regime, in `summary.json`). Over ten refits on resampled training sets the standard deviation is at most
 0.007. Attack families left out of training are mostly missed (recall 0.00-1.00).
+
+**With recordings of every path in training, the unified view does as well.** The same test
+episodes, the same detectors, training scripts on all four paths:
+
+| Detector | View | syscall | uring | uringq | sqpoll |
+|---|---|---|---|---|---|
+| Logistic Regression | `syscall` | 0.932 | 0.563 | 0.562 | 0.554 |
+| Logistic Regression | `unified` | 0.939 | 0.938 | 0.914 | 0.916 |
+| Logistic Regression | `object` | 0.924 | 0.926 | 0.923 | 0.924 |
+| Random Forest | `syscall` | 0.946 | 0.526 | 0.524 | 0.550 |
+| Random Forest | `unified` | 0.939 | 0.937 | 0.906 | 0.909 |
+| Random Forest | `object` | 0.914 | 0.912 | 0.919 | 0.915 |
+
+So the object view is not more accurate than a detector that has seen `io_uring`. What it
+buys is that it needs no `io_uring` recordings in training. With them, Logistic Regression shows no
+significant difference between the two views on any path, and Random Forest is slightly better in the
+unified view on `syscall` and `uring` (exact McNemar, Holm-adjusted). The syscall view stays near chance
+either way: the evidence is not in it.
+
+![Accuracy by I/O path, trained on every path](docs/results/paired/accuracy_by_path_all.png)
 
 PCA shows why. In the first ten components of the `syscall` view, changing only the I/O
 path moves a script further than the distance between two unrelated episodes (lookalike
@@ -152,7 +177,22 @@ path. `python -m deadringer explore` draws both
   themselves.
 - On the 2026 dataset, moving the I/O of each capture to `io_uring` lets 62% of the
   attacks that LR detected go unnoticed (remote code execution: 100% detected before,
-  3% after; malware: 100% and 18%). Random Forest holds.
+  3% after; malware: 100% and 18%). Random Forest holds. This is the exception, not the
+  rule: under SQPOLL the same detector loses 11%, and on the other five datasets LR loses
+  at most 3%. Share of detected attacks that go unnoticed after the move:
+
+  | Dataset | LR, `io_uring` | LR, SQPOLL | RF, `io_uring` | RF, SQPOLL |
+  |---|---|---|---|---|
+  | Linux HIDS 2026 | 62% | 11% | 3% | 9% |
+  | ADFA-LD | 1% | 3% | 22% | 17% |
+  | PLAID | 2% | 2% | 13% | 8% |
+  | FHIDS | 0% | 1% | 12% | 11% |
+  | DongTing | 0% | 0% | 1% | 2% |
+  | WordPress | 0% | 0% | 0% | 0% |
+
+  On WordPress nothing escapes because nearly every benign trace is flagged as well (95-100%).
+- The rewrite is close to real recordings for our own scripts on `uring` (n-gram overlap 0.98)
+  and less so on `sqpoll` (0.67) and for fio (0.73 and 0.79).
 - The 2026 dataset's own `run_io_uring` scenario, a benign program, is flagged in every
   capture by both detectors, and its Sysdig capture is 81% `io_uring_enter`: the I/O is
   not in the data.
@@ -179,7 +219,9 @@ With a benign or attack script running beside each program run (4 seeds; trained
 syscall path of the synthetic scripts and seeds 101-102, tested on seeds 103-104), Random
 Forest in the classic view scores 0.77 on system calls and 0.50 on every `io_uring` path;
 in the object view 0.82, 0.75, 0.77 and 0.79. Each cell has only 28-60 test episodes,
-so read this as a check that the pipeline works on real programs, not as a result.
+so read this as a check that the pipeline works on real programs, not as a result. Trained on
+every path, Random Forest scores 0.80, 0.93, 0.87 and 0.79 in the unified view and 0.78, 0.82,
+0.83 and 0.75 in the object view.
 
 In 11,031 distinct behaviours of Linux malware (26,588 records, VirusShare uploads
 2021-2025, seven architectures), a median of 70% of system calls have an `io_uring`
@@ -220,7 +262,16 @@ pickles: load only your own.
   seeds but come from one generator, and the attack evidence sits in the I/O by design.
 - **Unseen attacks are mostly missed** when a whole attack family is left out of training.
 - **Isolation Forest is near chance**, and STIDE loses accuracy on concurrent paths.
-- **Training on every path is a strong alternative** when such recordings exist.
+- **Training on every path is a strong alternative** when such recordings exist: the unified
+  view then matches the object view (section 1).
+- **Mapped files are invisible by default.** Reads and writes through `mmap` never reach the
+  `file_permission` hook. `collect --mmap` adds the hook on `mmap_file`, and `adaptive.py
+  --levels none mmap` the attack that needs it. The hook compiles, but no recording made with it
+  is shipped. Truncation (`ftruncate`) is still not hooked.
+- **Two mimicking attacks are the benign behaviour.** At level `mimic`, the exfiltration runs the
+  code of the sync and the beacon that of the fetch, so no behavioural detector can separate
+  those segments. Read the AUC per family, which `adaptive.py score` prints, not only the pooled one.
+- No real `io_uring` malware has been recorded.
 - The rewrite of public traces is checked against real recordings but is still a model
   of what a monitor would see.
 - x86-64 only. The shipped recordings come from an emulated VM: sensor overhead must be
