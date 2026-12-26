@@ -348,7 +348,8 @@ def test_windows_with_too_few_events_get_no_verdict():
 
 
 def test_overhead_is_the_paired_loss():
-    from experiments.overhead import iops, loss
+    from experiments.overhead import command, iops, loss
+    assert "--runtime=500ms" in command("d", "psync", "cached", 0.5, "8m")  # fio drops fractions of a second
     m, (lo, hi) = loss([100, 200, 400], [50, 100, 200])
     assert m == lo == hi == 0.5
     assert iops('note: x\n{"jobs": [{"read": {"iops": 12.5}}]}') == 12.5

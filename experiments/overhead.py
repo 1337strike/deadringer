@@ -38,7 +38,7 @@ CACHES = {"cached": ["--direct=0"], "direct": ["--direct=1"]}
 
 def command(d, engine, cache, seconds, size):
     return ["fio", "--name=bench", f"--directory={d}", "--filename=bench.dat", "--rw=randread", "--bs=4k",
-            f"--size={size}", "--time_based", f"--runtime={seconds:g}", "--output-format=json",
+            f"--size={size}", "--time_based", f"--runtime={round(seconds * 1000)}ms", "--output-format=json",
             *ENGINES[engine], *CACHES[cache]]
 
 
