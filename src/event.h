@@ -15,6 +15,8 @@ enum lsm_hook {
     LSM_SOCKET_CONNECT,
     LSM_SOCKET_SENDMSG,
     LSM_SOCKET_RECVMSG,
+    LSM_FILE_MMAP,       /* optional hook: a file mapped for reading */
+    LSM_FILE_MMAP_WRITE, /* optional hook: a shared mapping that can change the file */
 };
 
 struct event {

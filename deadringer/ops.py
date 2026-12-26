@@ -14,6 +14,7 @@ from .tables import SYSCALLS, URING_OPS
 LSM_HOOKS = [
     "file_open", "file_read", "file_write", "inode_getattr", "inode_rename", "inode_unlink",
     "socket_create", "socket_connect", "socket_sendmsg", "socket_recvmsg",
+    "file_mmap", "file_mmap_write",  # only from a sensor started with the mmap hook
 ]
 
 # One meaning per row: system calls first, io_uring opcodes second.

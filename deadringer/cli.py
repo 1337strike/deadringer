@@ -18,6 +18,8 @@ def main(argv=None):
     c.add_argument("-n", "--pairs", type=int, default=300, help="scripts per class; each runs on 4 paths")
     c.add_argument("--first-seed", type=int, default=1)
     c.add_argument("--sensor", choices=["tracefs", "ebpf"], default="ebpf")
+    c.add_argument("--mmap", action="store_true", help="also record file mappings (eBPF sensor; new tokens: do not mix "
+                                                       "with recordings made without it)")
 
     c = sub.add_parser("evaluate", help="train and test all detectors on a dataset")
     c.add_argument("data", nargs="+", help="training recordings")
@@ -95,8 +97,10 @@ def main(argv=None):
     if a.cmd == "collect":
         from .collect import collect, need_root
         from .sensors import SENSORS
+        if a.mmap and a.sensor != "ebpf":
+            raise SystemExit("--mmap needs the eBPF sensor")
         need_root()
-        with SENSORS[a.sensor]() as s:
+        with (SENSORS["ebpf"](mmap=True) if a.mmap else SENSORS[a.sensor]()) as s:
             n = collect(s, a.out, a.pairs, a.first_seed)
         print(f"{n} episodes -> {a.out}")
     if a.cmd == "evaluate":

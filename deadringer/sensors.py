@@ -101,11 +101,13 @@ class EbpfSensor:
 
     name = "ebpf"
 
-    def __init__(self, binary="build/sensor"):
-        self.binary = binary
+    def __init__(self, binary="build/sensor", mmap=False):
+        """mmap: also record file mappings. Off by default, because recordings with and without
+        this hook have different tokens and must not be mixed."""
+        self.binary, self.mmap = binary, mmap
 
     def __enter__(self):
-        self.p = subprocess.Popen([self.binary], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.p = subprocess.Popen([self.binary] + (["mmap"] if self.mmap else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         if self.p.stdout.readline().strip() != "ready":
             raise RuntimeError("eBPF sensor did not start (see the message above)")
         return self
