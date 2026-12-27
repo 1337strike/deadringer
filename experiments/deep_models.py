@@ -67,12 +67,15 @@ def main():
     ap.add_argument("--test", nargs="+", default=None, help="paired recordings to test on")
     ap.add_argument("--skip-paired", action="store_true")
     ap.add_argument("--skip-public", action="store_true")
+    ap.add_argument("--datasets", nargs="+", choices=list(LOADERS), help="only these public datasets")
+    ap.add_argument("--until", type=float, default=float("inf"), help="start no new model after this time (seconds since 1970)")
     ap.add_argument("--audit-only-too", action="store_true", help="also FHIDS and PLAID, which are otherwise only audited")
     a = ap.parse_args()
     a.out.parent.mkdir(parents=True, exist_ok=True)
     res = json.loads(a.out.read_text()) if a.out.exists() else {"paired": [], "public": []}
     done = {(r["model"], r["view"], r["seed"], r.get("train", "syscall")) for r in res["paired"]}
-    done |= {(r["model"], r["dataset"], r["seed"]) for r in res["public"]}
+    # "traces": a dataset that has grown since (LID-DS arrives scenario by scenario) is judged again
+    done |= {(r["model"], r["dataset"], r["seed"], r.get("traces")) for r in res["public"]}
     print(f"device: {DEVICE}")
 
     a.models = available(a.models)
@@ -93,6 +96,8 @@ def main():
             for seed in range(1 if m in ONCE else a.seeds):
                 if (m, view, seed, regime) in done:
                     continue
+                if time.time() > a.until:
+                    return print("time is up; run again to continue")
                 t0 = time.time()
                 d = MODELS[m](seed, epochs=a.epochs).fit(X, y)
                 fit_s = time.time() - t0
@@ -105,19 +110,21 @@ def main():
     if a.skip_public:
         return
     print(f"\npublic datasets: balanced accuracy\n{'':<32}" + "".join(f"{v:>13}" for v in ("original", *REWRITES)))
-    for name in by_role(n for n in LOADERS if judged(n, a.audit_only_too)):
+    for name in by_role(a.datasets or [n for n in LOADERS if judged(n, a.audit_only_too)]):
         rows, rng, keep = clean(list(LOADERS[name](a.cache))), np.random.default_rng(42), []
         for c in (0, 1):
             keep += sorted(rng.permutation([k for k, r in enumerate(rows) if r[1] == c])[:a.cap])
-        rows = [rows[k] for k in keep]
+        traces, rows = len(rows), [rows[k] for k in keep]
         if not rows:
             continue
         y, folds = grouped_folds(rows, by_group=name in BY_GROUP)
         V = {"original": [r[0] for r in rows], **{h: [rewrite(r[0], h) for r in rows] for h in REWRITES}}
         for m in a.models:
             for seed in range(1 if m in ONCE else a.seeds):
-                if (m, name, seed) in done:
+                if (m, name, seed, traces) in done or (m, name, seed, None) in done:
                     continue
+                if time.time() > a.until:
+                    return print("time is up; run again to continue")
                 pred = {v: np.zeros(len(y), int) for v in V}
                 score = {v: np.zeros(len(y)) for v in V}
                 for tr, te in folds:
@@ -126,11 +133,11 @@ def main():
                         pred[v][te] = d.predict([Z[i] for i in te])
                         score[v][te] = d.score([Z[i] for i in te])
                 # scores of different folds are not on one scale for novelty detectors: AUC per fold, averaged
-                out = [{"model": m, "dataset": name, "seed": seed, "variant": v, **metrics(y, p),
+                out = [{"model": m, "dataset": name, "traces": traces, "seed": seed, "variant": v, **metrics(y, p),
                         "auc": float(np.mean([metrics(y[te], p[te], score[v][te]).get("auc", np.nan)
                                               for _, te in folds])), "ba": balanced(y, p)}
                        for v, p in pred.items()]
-                res["public"] += out
+                res["public"] = [r for r in res["public"] if (r["model"], r["dataset"], r["seed"]) != (m, name, seed)] + out
                 a.out.write_text(json.dumps(res))
                 print(f"{m:<13}{name:<11}seed {seed:<3}" + "".join(f"{r['ba']:>13.3f}" for r in out), flush=True)
 

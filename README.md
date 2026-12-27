@@ -24,7 +24,8 @@ What is in it:
 - **Experiments**: real programs (fio, qemu-img, PostgreSQL 18), seven public datasets
   from 2013 to 2026 with an audit and a role for each, the audited actions of human pentesters
   (CasinoLimit), and 2021-2025 Linux malware traces.
-- **A Colab notebook** for everything heavy: [`notebooks/deadringer_colab.ipynb`](notebooks/deadringer_colab.ipynb).
+- **Colab**: [`notebooks/deadringer_run_all.ipynb`](notebooks/deadringer_run_all.ipynb) does everything heavy in one
+  unattended run; [`notebooks/deadringer_colab.ipynb`](notebooks/deadringer_colab.ipynb) does it section by section.
 
 [`EXPERIMENTS.md`](EXPERIMENTS.md) says what to run where, step by step.
 
@@ -72,6 +73,7 @@ Experiment scripts:
 | `experiments/linuxhids26.py` | stream-convert the 2026 dataset (70 GB unpacked) to compact traces |
 | `experiments/malware_exposure.py` | stream the 2021-2025 Linux malware traces and measure what could move to `io_uring` |
 | `experiments/casinolimit.py` | how many of the audited actions of human pentesters (CasinoLimit, RAID 2025) could move to `io_uring` |
+| `experiments/run_all.py` | everything that needs a GPU or a fast network, side by side, resumable, within a number of hours |
 | `experiments/deep_models.py` | CNN, GRU, LSTM, Transformer, BERT, DeepLog, SVM and XGBoost on everything above (GPU) |
 | `experiments/rules.py` | rule baselines: syscall rate rules (Falco-style), the same rules on LSM hooks (Tetragon-style), and the io_uring_setup rule |
 | `experiments/products.py` | Falco and Tetragon themselves on the same scripts: what each sees, its default rules, and detectors on its telemetry |
