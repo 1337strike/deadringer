@@ -73,7 +73,8 @@ Experiment scripts:
 | `experiments/deep_models.py` | CNN, GRU, LSTM, Transformer, BERT, DeepLog, SVM and XGBoost on everything above (GPU) |
 | `experiments/rules.py` | rule baselines: syscall rate rules (Falco-style), the same rules on LSM hooks (Tetragon-style), and the io_uring_setup rule |
 | `experiments/products.py` | Falco and Tetragon themselves on the same scripts: what each sees, its default rules, and detectors on its telemetry |
-| `experiments/adaptive.py` | an adaptive attacker: lower dose, benign life cycles, both, or file mappings; and retraining on it |
+| `experiments/adaptive.py` | an adaptive attacker: lower dose, benign life cycles, both, file mappings, or truncation; and retraining on it |
+| `experiments/paper.py` | tables (LaTeX rows) and figures of the paper, straight from the result files |
 | `experiments/overhead.py` | throughput of fio with the sensor off, idle and recording; repeated, with intervals |
 | `experiments/watch_eval.py` | the live detector judged window by window: calibrated thresholds, window AUC, false alarms per hour |
 
@@ -93,7 +94,8 @@ Each script runs on every path, so every episode has lookalikes on the other pat
 
 These are the VM recordings. The paper reports recordings from a laptop (kernel 7.3), whose
 files are named `data/laptop_*`; until they are in this repository, the paper's numbers cannot
-be recomputed from it. [`EXPERIMENTS.md`](EXPERIMENTS.md) lists the command behind each result.
+be recomputed from it. `./laptop.sh` records what is missing, trains, scores and builds the tables;
+[`EXPERIMENTS.md`](EXPERIMENTS.md) lists the command behind each result.
 
 ### Public (downloaded at pinned versions, never redistributed)
 
@@ -191,6 +193,8 @@ path. `python -m deadringer explore` draws both
   | WordPress | 0% | 0% | 0% | 0% |
 
   On WordPress nothing escapes because nearly every benign trace is flagged as well (95-100%).
+- The six datasets are not six independent ones: every kept attack trace of PLAID also occurs in
+  FHIDS, as do 36% of its benign traces. PLAID and ADFA-LD come from the copies in DongTing's archive.
 - The rewrite is close to real recordings for our own scripts on `uring` (n-gram overlap 0.98)
   and less so on `sqpoll` (0.67) and for fio (0.73 and 0.79).
 - The 2026 dataset's own `run_io_uring` scenario, a benign program, is flagged in every
@@ -202,7 +206,20 @@ path. `python -m deadringer explore` draws both
 - Trained on one dataset and tested on another, balanced accuracy is 0.40-0.84 and
   mostly near 0.5.
 
-### 3. Real programs and real malware
+### 3. Rules on LSM hooks
+
+Rate rules on LSM hooks seem to catch more attacks once they move to `io_uring`. They do not: a
+connect through `io_uring` calls `socket_connect` twice, so every script looks busier, benign ones
+included. Counted once per socket, the rules give the same result on every path
+([`docs/results/rules.json`](docs/results/rules.json); detection / false-positive rate):
+
+| Rules | syscall | uring, uringq, sqpoll |
+|---|---|---|
+| on system calls | 0.29 / 0.07 | 0.00 / 0.00 |
+| on LSM hooks | 0.14 / 0.06 | 0.33 / 0.20 |
+| on LSM hooks, repeated connects counted once | 0.14 / 0.06 | 0.14 / 0.06 |
+
+### 4. Real programs and real malware
 
 One program, its I/O backend switched by a setting (3 seeds):
 
@@ -266,8 +283,10 @@ pickles: load only your own.
   view then matches the object view (section 1).
 - **Mapped files are invisible by default.** Reads and writes through `mmap` never reach the
   `file_permission` hook. `collect --mmap` adds the hook on `mmap_file`, and `adaptive.py
-  --levels none mmap` the attack that needs it. The hook compiles, but no recording made with it
-  is shipped. Truncation (`ftruncate`) is still not hooked.
+  --levels none mmap` the attack that needs it. The same holds for truncation: `--truncate` adds
+  `file_truncate` and `path_truncate` (Linux 6.2 or later), and `--levels none truncate` the wipe that needs
+  them (6.9 or later on the `io_uring` paths). These hooks compile, but they have not been run on a
+  live kernel yet, and no recording made with them is shipped.
 - **Two mimicking attacks are the benign behaviour.** At level `mimic`, the exfiltration runs the
   code of the sync and the beacon that of the fetch, so no behavioural detector can separate
   those segments. Read the AUC per family, which `adaptive.py score` prints, not only the pooled one.
