@@ -118,7 +118,7 @@ Each script runs on every path, so every episode has lookalikes on the other pat
 
 | Role | Dataset | Year | Tool | Traces | Duplicates, benign / attack | Attacks also benign | Length-only accuracy |
 |---|---|---|---|---|---|---|---|
-| main | LID-DS 2021 ([Grimmer et al., CRITIS 2022](https://doi.org/10.1007/978-3-031-35190-7_6)), Leipzig University | 2021 | Sysdig | 10,096 kept from 14 of 15 scenarios* | 1% / 1% | 0% | 0.71 |
+| main | LID-DS 2021 ([Grimmer et al., CRITIS 2022](https://doi.org/10.1007/978-3-031-35190-7_6)), Leipzig University | 2021 | Sysdig | 10,816 of 17,192 recordings, 15 scenarios* | 2% / 1% | 0% | 0.69 |
 | support | WordPress containers ([Frasão et al., ISCC 2024](https://doi.org/10.1109/ISCC61673.2024.10733595)) | 2024 | Sysdig | 200 | 0% / 1% | 0% | 0.86 |
 | support | Linux HIDS dataset ([arXiv:2610.01250](https://arxiv.org/abs/2610.01250)) | 2026 | Sysdig | 1,618 captures, 122 M calls | 0% / 0% | 0% | 0.69 |
 | classic | DongTing ([Duan et al., JSS 2023](https://doi.org/10.1016/j.jss.2023.111745)) | 2022 | strace | 14,903 | 52% / 71% | 44% | 0.87 |
@@ -127,8 +127,7 @@ Each script runs on every path, so every episode has lookalikes on the other pat
 | audited only | PLAID ([Ring et al., DTRAP 2021](https://doi.org/10.1145/3461462); copy in DongTing) | 2021 | strace | 39,323 | 86% / 82% | 51% | 0.85 |
 
 - **Main:** LID-DS 2021, the established modern dataset: a university group, a peer-reviewed report, 15 scenarios with real exploits.
-  *All attack recordings and up to 600 normal ones per scenario are kept. CVE-2014-0160 is still missing: its archive was
-  misread, which left one normal recording of it in these results. The converter now reads it; the next run includes it.
+  *All attack recordings and up to 600 normal ones per scenario are kept.
 - **Support:** recent, with caveats. WordPress has only 200 traces; the 2026 dataset is a preprint.
 - **Classic:** old (ADFA-LD is from 2013), kept so that results can be compared with earlier work, not as evidence about today's systems.
 - **Audited only:** the audit's findings about them are results, but no detector is judged on them unless you pass
@@ -313,13 +312,17 @@ path. `python -m deadringer explore` draws both
   carried by other calls, so these datasets cannot show an `io_uring` evasion by
   themselves.
 - **On LID-DS 2021, the main dataset, detectors lose much of what they caught** when the I/O of each recording is
-  moved to `io_uring`: of the attacks that Random Forest detected, 54% go unnoticed, for LR 32%. XGBoost falls from 75%
-  to 23% of all attacks. SQPOLL gives about the same (54%, 38%, 23%). Read this with three limits: the
-  detectors are modest to begin with (balanced accuracy 0.79 and 0.81, 12-14% false alarms); LR also raises its false
-  alarms from 12% to 40%; and deleting the movable calls and retraining costs nothing (0.80), so the move makes traces
-  unfamiliar rather than removing the evidence. This is a simulated move; LID-DS holds no `io_uring` recordings.
-- Left out of training, a LID-DS scenario is hardly recognised: LR catches 56% of its attacks at 33% false alarms,
-  Random Forest 26% at 20% (mean over scenarios, unmoved traces). The same limit as for unseen attack families above.
+  moved to `io_uring`: of the attacks that Random Forest detected, 62% go unnoticed, for LR 44%. XGBoost falls from 81%
+  to 25% of all attacks. SQPOLL gives 62%, 53% and 22%. Read this with three limits: the detectors are modest to begin
+  with (balanced accuracy 0.81-0.84, 11-13% false alarms); LR also raises its false alarms from 11% to 28%; and
+  deleting the movable calls and retraining costs little (0.81 to 0.79 for LR, 0.82 to 0.81 for Random Forest), so the
+  move makes traces unfamiliar rather than removing the evidence. This is a simulated move; LID-DS holds no `io_uring`
+  recordings.
+- The sequence models lose accuracy there too, balanced from 0.74-0.79 to 0.63-0.68: they catch fewer attacks (73-76%
+  before, 58-70% after), and CNN, GRU and LSTM also flag about twice as many benign recordings (GRU 21% to 39%).
+  DeepLog is weak before the move (0.63) and flags nearly everything after it.
+- Left out of training, a LID-DS scenario is hardly recognised: LR catches 47% of its attacks at 35% false alarms,
+  Random Forest 30% at 19% (mean over scenarios, unmoved traces). The same limit as for unseen attack families above.
 - On the 2026 dataset, moving the I/O of each capture to `io_uring` lets 62% of the
   attacks that LR detected go unnoticed (remote code execution: 100% detected before,
   3% after; malware: 100% and 18%). Random Forest holds. Under SQPOLL
@@ -328,7 +331,7 @@ path. `python -m deadringer explore` draws both
 
   | Dataset | LR, `io_uring` | LR, SQPOLL | RF, `io_uring` | RF, SQPOLL |
   |---|---|---|---|---|
-  | LID-DS 2021 | 32% | 38% | 54% | 54% |
+  | LID-DS 2021 | 44% | 53% | 62% | 62% |
   | Linux HIDS 2026 | 62% | 11% | 3% | 9% |
   | ADFA-LD | 1% | 3% | 22% | 17% |
   | DongTing | 0% | 0% | 1% | 2% |
@@ -348,7 +351,7 @@ path. `python -m deadringer explore` draws both
 - Its look-alike benign scenarios (sudoedit, SQL use, login, semtimedop) are flagged at
   67-100% while desktop scenarios are at 0%: the detectors separate the environment of
   the captures, not the behaviour.
-- Trained on one dataset and tested on another, balanced accuracy is 0.36-0.60 and
+- Trained on one dataset and tested on another, balanced accuracy is 0.38-0.60 and
   mostly 0.5: chance (five judged datasets, LR and RF).
 
 ### 3. Rules on LSM hooks

@@ -82,5 +82,11 @@
   "kept": 718,
   "attacks": 118,
   "unreadable": []
+ },
+ "CVE-2014-0160.zip": {
+  "recordings": 1150,
+  "kept": 721,
+  "attacks": 121,
+  "unreadable": []
  }
 }
