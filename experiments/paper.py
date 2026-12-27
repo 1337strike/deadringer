@@ -13,6 +13,7 @@ exists:
     public.tex                    the public datasets: duplicates, attacks that escape after the move, false positives after it
     rules.tex                     rules and products
     adaptive.tex                  the adaptive attacker, pooled and per family
+    overhead.tex                  loss of fio throughput with the sensor idle and recording
 
 A missing file is named and skipped; nothing is filled in from elsewhere. The .tex files hold table rows only.
 """
@@ -33,7 +34,7 @@ from deadringer.collect import ATTACKS, PATHS  # noqa: E402
 DETECTORS = ["LR", "RF", "SVM", "XGB", "CNN", "GRU", "LSTM", "Transformer", "BERT", "DeepLog", "STIDE", "IForest"]
 VIEWS = ["syscall", "unified", "object"]
 NAMES = {"FHIDS": "FHIDS", "WORDPRESS": "WordPress", "DONGTING": "DongTing", "PLAID": "PLAID", "ADFA": "ADFA-LD",
-         "LINUXHIDS26": "Linux HIDS"}
+         "LINUXHIDS26": "Linux HIDS", "LIDDS21": "LID-DS 2021"}
 
 
 def rows(cells):
@@ -145,7 +146,7 @@ def public_table(audit, ev):
     100%, nothing "escapes" only because the detector flags everything."""
     e = {(r["dataset"], r["detector"], r["variant"]): r["evaded"] for r in ev["own"]}
     fpr = {(r["dataset"], r["detector"]): r["fpr"] for r in ev["own"] if r["variant"] == "all"}
-    return rows([[NAMES[d["dataset"]], f"{d['benign']:,}", f"{d['attack']:,}", pct(d["dup_benign"]), pct(d["dup_attack"]),
+    return rows([[NAMES.get(d["dataset"], d["dataset"]), f"{d['benign']:,}", f"{d['attack']:,}", pct(d["dup_benign"]), pct(d["dup_attack"]),
                   pct(d["conflict"])] + [pct(e.get((d["dataset"], det, v))) for det in ("LR", "RF") for v in ("all", "all-sqpoll")]
                  + [pct(fpr.get((d["dataset"], det))) for det in ("LR", "RF")]
                  for d in audit["datasets"]])
@@ -178,6 +179,15 @@ def adaptive_table(res):
             if r["model"] == m and r["path"] == "all":
                 fam = r.get("family_auc", {})
                 out.append([m, r["level"], f"{r['auc']:.3f}"] + [f"{fam[a]['auc']:.2f}" if a in fam else "--" for a in ATTACKS])
+    return rows(out)
+
+
+def overhead_table(res):
+    out = []
+    for r in res["rows"]:
+        if "loss" in r:
+            out.append([r["engine"], r["cache"], r["condition"], f"{100 * r['loss']:.1f}\\%",
+                        f"[{100 * r['ci'][0]:.1f}, {100 * r['ci'][1]:.1f}]"])
     return rows(out)
 
 
@@ -226,6 +236,8 @@ def main():
     for name in ("adaptive", "adaptive_dir", "mmap_blind", "mmap_seen", "truncate_blind", "truncate_seen"):
         if r := read(a.results / name / "adaptive.json", needed=name.startswith("adaptive")):
             put(f"{name}.tex", adaptive_table(r))
+    if r := read(a.results / "overhead_fio.json"):
+        put("overhead.tex", overhead_table(r))
     for f in missing:
         print(f"missing, skipped: {f}")
 

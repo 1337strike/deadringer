@@ -21,7 +21,7 @@ What is in it:
   variation?
 - **Deployment**: `train` saves a model, `detect` scores one program, `watch` scores a
   running process every few seconds, `calibrate` sets its alarm threshold from normal work on the host.
-- **Experiments**: real programs (fio, qemu-img, PostgreSQL 18), six public datasets
+- **Experiments**: real programs (fio, qemu-img, PostgreSQL 18), seven public datasets
   from 2013 to 2026 with an audit, and 2021-2025 Linux malware traces.
 - **A Colab notebook** for everything heavy: [`notebooks/deadringer_colab.ipynb`](notebooks/deadringer_colab.ipynb).
 
@@ -67,7 +67,7 @@ Experiment scripts:
 | Script | What it does |
 |---|---|
 | `experiments/real_programs.py` | record, analyse and evaluate fio, qemu-img and PostgreSQL 18 on both I/O paths, optionally with scripts beside them |
-| `experiments/public_data.py` | fetch, audit, rewrite, validate, evaluate six public datasets |
+| `experiments/public_data.py` | fetch, audit, rewrite, validate, evaluate seven public datasets |
 | `experiments/linuxhids26.py` | stream-convert the 2026 dataset (70 GB unpacked) to compact traces |
 | `experiments/malware_exposure.py` | stream the 2021-2025 Linux malware traces and measure what could move to `io_uring` |
 | `experiments/deep_models.py` | CNN, GRU, LSTM, Transformer, BERT, DeepLog, SVM and XGBoost on everything above (GPU) |
@@ -80,7 +80,24 @@ Experiment scripts:
 
 ## Data
 
-### Recorded here (kernel 7.0, eBPF sensor)
+### Laptop (kernel 7.3, eBPF sensor): the recordings of the paper
+
+| File | What | Rows |
+|---|---|---|
+| `data/laptop_train.jsonl.gz`, `laptop_test.jsonl.gz` | 1,000 + 1,000 scripts (seeds from 50001) and 500 + 500 (from 60001) | 8,000 / 4,000 |
+| `data/laptop_real.jsonl.gz`, `laptop_real_mixed.jsonl.gz` | fio, qemu-img, PostgreSQL 18, alone and with a script beside them | 288 / 960 |
+| `data/laptop_real2.jsonl.gz`, `laptop_real2_mixed.jsonl.gz` | TigerBeetle and Node.js, likewise | 42 / 140 |
+| `data/laptop_watch_main.jsonl.gz` | live windows, 576 trials of two (`laptop_watch`: the pilot) | 1,152 |
+| `data/laptop_adaptive.jsonl.gz` | adaptive attacker | 3,200 |
+| `data/laptop_train_dir.jsonl.gz`, `laptop_adaptive_dir.jsonl.gz` | the same with directory classes | 8,000 / 3,200 |
+| `data/laptop_train_hooks.jsonl.gz` | training scripts with the mmap and truncation hooks | 8,000 |
+| `data/laptop_mmap_*.jsonl.gz`, `laptop_truncate_*.jsonl.gz` | attacks through mappings and truncation, without (`blind`) and with (`seen`) the hooks | 1,600 each |
+| `data/laptop_falco.jsonl.gz`, `laptop_tetragon.jsonl.gz` | telemetry of Falco 0.45.2 and Tetragon 1.8.0 | 1,200 each |
+
+`./laptop.sh score` recomputes every result in `docs/results/laptop/` from them;
+[`EXPERIMENTS.md`](EXPERIMENTS.md) lists the command behind each one.
+
+### Emulated VM (kernel 7.0, eBPF sensor)
 
 | File | Scripts | Episodes | Use |
 |---|---|---|---|
@@ -92,21 +109,17 @@ Experiment scripts:
 
 Each script runs on every path, so every episode has lookalikes on the other paths.
 
-These are the VM recordings. The paper reports recordings from a laptop (kernel 7.3), whose
-files are named `data/laptop_*`; until they are in this repository, the paper's numbers cannot
-be recomputed from it. `./laptop.sh` records what is missing, trains, scores and builds the tables;
-[`EXPERIMENTS.md`](EXPERIMENTS.md) lists the command behind each result.
-
 ### Public (downloaded at pinned versions, never redistributed)
 
 | Dataset | Year | Tool | Traces | Duplicates, benign / attack | Attacks also benign | Length-only accuracy |
 |---|---|---|---|---|---|---|
 | Linux HIDS dataset ([arXiv:2610.01250](https://arxiv.org/abs/2610.01250)) | 2026 | Sysdig | 1,618 captures, 122 M calls | 0% / 0% | 0% | 0.69 |
-| WordPress containers | 2024 | Sysdig | 200 | 0% / 1% | 0% | 0.86 |
-| FHIDS | 2023 | eBPF | 14,154 | 83% / 77% | 39% | 0.88 |
-| DongTing | 2022 | strace | 14,903 | 52% / 71% | 44% | 0.87 |
+| LID-DS 2021 ([Grimmer et al., CRITIS 2022](https://doi.org/10.1007/978-3-031-35190-7_6)), Leipzig University | 2021 | Sysdig | run `public_data.py audit` after fetching with `--lidds` | | | |
+| WordPress containers ([Frasão et al., ISCC 2024](https://doi.org/10.1109/ISCC61673.2024.10733595)) | 2024 | Sysdig | 200 | 0% / 1% | 0% | 0.86 |
+| FHIDS (GitHub only, no paper found) | 2023 | eBPF | 14,154 | 83% / 77% | 39% | 0.88 |
+| DongTing ([Duan et al., JSS 2023](https://doi.org/10.1016/j.jss.2023.111745)) | 2022 | strace | 14,903 | 52% / 71% | 44% | 0.87 |
 | PLAID (copy in DongTing) | 2021 | strace | 39,323 | 86% / 82% | 51% | 0.85 |
-| ADFA-LD (copy in DongTing) | 2013 | auditd | 5,951 | 40% / 2% | 1% | 0.73 |
+| ADFA-LD ([Creech and Hu, WCNC 2013](https://doi.org/10.1109/WCNC.2013.6555301); copy in DongTing) | 2013 | auditd | 5,951 | 40% / 2% | 1% | 0.73 |
 | Linux IoT malware (exposure only) | 2021-2025 | strace | 26,588 of 47,248 records | | | |
 
 "Attacks also benign": attack traces equal to a benign trace after collapsing repeated
@@ -116,10 +129,58 @@ contradicting traces before any detector sees them. The 2026 archive holds 1,309
 and 309 attack captures (its paper reports 329 attacks); labels follow its folders, and
 all captures of one program or exploit stay on one side of a split.
 
-## Reference results
+## Results on the laptop
 
-These come from this repository's data and code, recorded in an emulated VM. They are a
-reference for your own runs (see [`EXPERIMENTS.md`](EXPERIMENTS.md)), not final results.
+Tables and figures: [`docs/results/laptop/paper/`](docs/results/laptop/paper). In short, for Random Forest:
+
+**Whole scripts, accuracy.** Trained on the syscall path only, the object view keeps its accuracy on paths it
+has never seen; the unified view does not. With recordings of every path in training, the two are close.
+
+| Trained on | View | syscall | uring | uringq | sqpoll |
+|---|---|---|---|---|---|
+| syscall path | `syscall` | 0.937 | 0.500 | 0.500 | 0.500 |
+| syscall path | `unified` | 0.932 | 0.932 | 0.514 | 0.514 |
+| syscall path | `object` | 0.913 | 0.911 | 0.910 | 0.910 |
+| every path | `unified` | 0.929 | 0.929 | 0.898 | 0.890 |
+| every path | `object` | 0.916 | 0.916 | 0.917 | 0.915 |
+
+**Live 2-second windows, AUC, all paths pooled** (432 windows of 36 scripts). Every view of a row learned from
+the same recordings. Against the syscall view, the object view gains for RF (both rows) and for XGBoost in the
+first row. It has no significant advantage over the unified view in any row, and is behind it for LR and XGBoost
+when every path is in training.
+
+| Trained on | Detector | `syscall` | `unified` | `object` |
+|---|---|---|---|---|
+| syscall path | LR | 0.733 | 0.816 | 0.757 |
+| syscall path | RF | 0.679 | 0.801 | 0.800 |
+| syscall path | XGBoost | 0.598 | 0.770 | 0.831 |
+| every path | LR | 0.739 | 0.885 | 0.745 |
+| every path | RF | 0.755 | 0.895 | 0.885 |
+| every path | XGBoost | 0.770 | 0.920 | 0.820 |
+
+**Ways around the hooks.** Share of attacks caught at 5% false alarms by the RF on the object view:
+
+| Attack | Usual form | Without the hook | With the hook | With the hook, trained on such attacks |
+|---|---|---|---|---|
+| overwriting through `mmap`, all families | 0.93 | 0.68 | 0.44 | 0.96 |
+| wipe through `ftruncate` | 0.96 | 0.06 | 0.04 | 0.99 |
+
+A hook alone does not help: the detector has to have seen such attacks. No benign script here maps files, so
+the last number for `mmap` says that mappings are visible, not that they are told apart from benign ones.
+
+**Cost.** Loss of fio throughput, median of 15 rounds:
+
+| | loaded, fio not recorded | fio recorded |
+|---|---|---|
+| cached reads, psync / io_uring | 23% / 17% | 52% / 54% |
+| O_DIRECT reads, psync / io_uring | 0.5% / 1.2% | 2.8% / 2.4% |
+
+The first column is paid by every process on the machine while the sensor is loaded.
+
+## Reference results from the VM
+
+These come from recordings made in an emulated VM: a second kernel and machine, and a reference for your own
+runs (see [`EXPERIMENTS.md`](EXPERIMENTS.md)).
 GRU and Transformer results come from the Colab notebook.
 
 ### 1. Detectors go blind when the I/O path changes
@@ -285,16 +346,16 @@ pickles: load only your own.
   `file_permission` hook. `collect --mmap` adds the hook on `mmap_file`, and `adaptive.py
   --levels none mmap` the attack that needs it. The same holds for truncation: `--truncate` adds
   `file_truncate` and `path_truncate` (Linux 6.2 or later), and `--levels none truncate` the wipe that needs
-  them (6.9 or later on the `io_uring` paths). These hooks compile, but they have not been run on a
-  live kernel yet, and no recording made with them is shipped.
+  them (6.9 or later on the `io_uring` paths). See the results on the laptop for what each
+  of the two costs a detector.
 - **Two mimicking attacks are the benign behaviour.** At level `mimic`, the exfiltration runs the
   code of the sync and the beacon that of the fetch, so no behavioural detector can separate
   those segments. Read the AUC per family, which `adaptive.py score` prints, not only the pooled one.
 - No real `io_uring` malware has been recorded.
 - The rewrite of public traces is checked against real recordings but is still a model
   of what a monitor would see.
-- x86-64 only. The shipped recordings come from an emulated VM: sensor overhead must be
-  measured on real hardware (`bench`).
+- **The sensor is expensive on cached I/O**, also for processes that it does not record.
+- x86-64 only, and one laptop: another machine has not been tried, apart from the emulated VM.
 
 ## Data sources
 

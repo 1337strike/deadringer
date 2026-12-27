@@ -1,0 +1,564 @@
+{
+ "recording": {
+  "kernel": "7.3.11-arch1-2",
+  "n": 100,
+  "n_train": 100,
+  "first_seed": 940001,
+  "train_seed": 990001,
+  "paths": [
+   "syscall",
+   "uring",
+   "uringq",
+   "sqpoll"
+  ],
+  "levels": [
+   "none",
+   "truncate"
+  ],
+  "mmap": true,
+  "truncate": true
+ },
+ "fpr": 0.05,
+ "rows": [
+  {
+   "model": "rf-object",
+   "path": "all",
+   "level": "none",
+   "attacks": 400,
+   "benign": 400,
+   "auc": 0.992075,
+   "auc_ci": [
+    0.9832195312500001,
+    0.997928671875
+   ],
+   "tpr_at_fpr": 0.9325,
+   "threshold": 0.53,
+   "families": {
+    "wipe": 0.9325
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 400,
+     "auc": 0.992075,
+     "ci": [
+      0.9832195312500001,
+      0.997928671875
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object",
+   "path": "all",
+   "level": "truncate",
+   "attacks": 400,
+   "benign": 400,
+   "auc": 0.534759375,
+   "auc_ci": [
+    0.456696796875,
+    0.618240234375
+   ],
+   "tpr_at_fpr": 0.0375,
+   "threshold": 0.53,
+   "families": {
+    "wipe": 0.0375
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 400,
+     "auc": 0.534759375,
+     "ci": [
+      0.456696796875,
+      0.618240234375
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object",
+   "path": "syscall",
+   "level": "none",
+   "attacks": 100,
+   "benign": 100,
+   "auc": 0.99205,
+   "auc_ci": [
+    0.9828975,
+    0.9979
+   ],
+   "tpr_at_fpr": 0.94,
+   "threshold": 0.5305,
+   "families": {
+    "wipe": 0.94
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 100,
+     "auc": 0.99205,
+     "ci": [
+      0.9828975,
+      0.9979
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object",
+   "path": "syscall",
+   "level": "truncate",
+   "attacks": 100,
+   "benign": 100,
+   "auc": 0.52965,
+   "auc_ci": [
+    0.44899,
+    0.6158125
+   ],
+   "tpr_at_fpr": 0.06,
+   "threshold": 0.5305,
+   "families": {
+    "wipe": 0.06
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 100,
+     "auc": 0.52965,
+     "ci": [
+      0.44899,
+      0.6158125
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object",
+   "path": "uring",
+   "level": "none",
+   "attacks": 100,
+   "benign": 100,
+   "auc": 0.9916,
+   "auc_ci": [
+    0.98224375,
+    0.9977
+   ],
+   "tpr_at_fpr": 0.93,
+   "threshold": 0.5305,
+   "families": {
+    "wipe": 0.93
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 100,
+     "auc": 0.9916,
+     "ci": [
+      0.98224375,
+      0.9977
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object",
+   "path": "uring",
+   "level": "truncate",
+   "attacks": 100,
+   "benign": 100,
+   "auc": 0.5331,
+   "auc_ci": [
+    0.45331499999999997,
+    0.6164149999999999
+   ],
+   "tpr_at_fpr": 0.03,
+   "threshold": 0.5305,
+   "families": {
+    "wipe": 0.03
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 100,
+     "auc": 0.5331,
+     "ci": [
+      0.45331499999999997,
+      0.6164149999999999
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object",
+   "path": "uringq",
+   "level": "none",
+   "attacks": 100,
+   "benign": 100,
+   "auc": 0.99245,
+   "auc_ci": [
+    0.98369625,
+    0.9981
+   ],
+   "tpr_at_fpr": 0.94,
+   "threshold": 0.52525,
+   "families": {
+    "wipe": 0.94
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 100,
+     "auc": 0.99245,
+     "ci": [
+      0.98369625,
+      0.9981
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object",
+   "path": "uringq",
+   "level": "truncate",
+   "attacks": 100,
+   "benign": 100,
+   "auc": 0.53895,
+   "auc_ci": [
+    0.46083874999999996,
+    0.62382125
+   ],
+   "tpr_at_fpr": 0.04,
+   "threshold": 0.52525,
+   "families": {
+    "wipe": 0.04
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 100,
+     "auc": 0.53895,
+     "ci": [
+      0.46083874999999996,
+      0.62382125
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object",
+   "path": "sqpoll",
+   "level": "none",
+   "attacks": 100,
+   "benign": 100,
+   "auc": 0.9924,
+   "auc_ci": [
+    0.9833975,
+    0.9981012499999999
+   ],
+   "tpr_at_fpr": 0.94,
+   "threshold": 0.5205,
+   "families": {
+    "wipe": 0.94
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 100,
+     "auc": 0.9924,
+     "ci": [
+      0.9833975,
+      0.9981012499999999
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object",
+   "path": "sqpoll",
+   "level": "truncate",
+   "attacks": 100,
+   "benign": 100,
+   "auc": 0.5377,
+   "auc_ci": [
+    0.45933749999999995,
+    0.62068375
+   ],
+   "tpr_at_fpr": 0.05,
+   "threshold": 0.5205,
+   "families": {
+    "wipe": 0.05
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 100,
+     "auc": 0.5377,
+     "ci": [
+      0.45933749999999995,
+      0.62068375
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object+adaptive",
+   "path": "all",
+   "level": "none",
+   "attacks": 400,
+   "benign": 400,
+   "auc": 0.991425,
+   "auc_ci": [
+    0.982266953125,
+    0.99744453125
+   ],
+   "tpr_at_fpr": 0.94,
+   "threshold": 0.525,
+   "families": {
+    "wipe": 0.94
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 400,
+     "auc": 0.991425,
+     "ci": [
+      0.982266953125,
+      0.99744453125
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object+adaptive",
+   "path": "all",
+   "level": "truncate",
+   "attacks": 400,
+   "benign": 400,
+   "auc": 0.9980125,
+   "auc_ci": [
+    0.99294875,
+    1.0
+   ],
+   "tpr_at_fpr": 0.99,
+   "threshold": 0.525,
+   "families": {
+    "wipe": 0.99
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 400,
+     "auc": 0.9980125,
+     "ci": [
+      0.99294875,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object+adaptive",
+   "path": "syscall",
+   "level": "none",
+   "attacks": 100,
+   "benign": 100,
+   "auc": 0.9914,
+   "auc_ci": [
+    0.9822,
+    0.99755125
+   ],
+   "tpr_at_fpr": 0.95,
+   "threshold": 0.5107499999999999,
+   "families": {
+    "wipe": 0.95
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 100,
+     "auc": 0.9914,
+     "ci": [
+      0.9822,
+      0.99755125
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object+adaptive",
+   "path": "syscall",
+   "level": "truncate",
+   "attacks": 100,
+   "benign": 100,
+   "auc": 0.99775,
+   "auc_ci": [
+    0.99175,
+    1.0
+   ],
+   "tpr_at_fpr": 0.99,
+   "threshold": 0.5107499999999999,
+   "families": {
+    "wipe": 0.99
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 100,
+     "auc": 0.99775,
+     "ci": [
+      0.99175,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object+adaptive",
+   "path": "uring",
+   "level": "none",
+   "attacks": 100,
+   "benign": 100,
+   "auc": 0.99105,
+   "auc_ci": [
+    0.9819,
+    0.9974012499999999
+   ],
+   "tpr_at_fpr": 0.94,
+   "threshold": 0.5255,
+   "families": {
+    "wipe": 0.94
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 100,
+     "auc": 0.99105,
+     "ci": [
+      0.9819,
+      0.9974012499999999
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object+adaptive",
+   "path": "uring",
+   "level": "truncate",
+   "attacks": 100,
+   "benign": 100,
+   "auc": 0.99805,
+   "auc_ci": [
+    0.9931,
+    1.0
+   ],
+   "tpr_at_fpr": 0.99,
+   "threshold": 0.5255,
+   "families": {
+    "wipe": 0.99
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 100,
+     "auc": 0.99805,
+     "ci": [
+      0.9931,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object+adaptive",
+   "path": "uringq",
+   "level": "none",
+   "attacks": 100,
+   "benign": 100,
+   "auc": 0.992,
+   "auc_ci": [
+    0.9834,
+    0.9976
+   ],
+   "tpr_at_fpr": 0.94,
+   "threshold": 0.5255,
+   "families": {
+    "wipe": 0.94
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 100,
+     "auc": 0.992,
+     "ci": [
+      0.9834,
+      0.9976
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object+adaptive",
+   "path": "uringq",
+   "level": "truncate",
+   "attacks": 100,
+   "benign": 100,
+   "auc": 0.9981,
+   "auc_ci": [
+    0.9933949999999999,
+    1.0
+   ],
+   "tpr_at_fpr": 0.99,
+   "threshold": 0.5255,
+   "families": {
+    "wipe": 0.99
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 100,
+     "auc": 0.9981,
+     "ci": [
+      0.9933949999999999,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object+adaptive",
+   "path": "sqpoll",
+   "level": "none",
+   "attacks": 100,
+   "benign": 100,
+   "auc": 0.99145,
+   "auc_ci": [
+    0.9823449999999999,
+    0.9975
+   ],
+   "tpr_at_fpr": 0.94,
+   "threshold": 0.5255,
+   "families": {
+    "wipe": 0.94
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 100,
+     "auc": 0.99145,
+     "ci": [
+      0.9823449999999999,
+      0.9975
+     ]
+    }
+   }
+  },
+  {
+   "model": "rf-object+adaptive",
+   "path": "sqpoll",
+   "level": "truncate",
+   "attacks": 100,
+   "benign": 100,
+   "auc": 0.99805,
+   "auc_ci": [
+    0.9928,
+    1.0
+   ],
+   "tpr_at_fpr": 0.99,
+   "threshold": 0.5255,
+   "families": {
+    "wipe": 0.99
+   },
+   "family_auc": {
+    "wipe": {
+     "n": 100,
+     "auc": 0.99805,
+     "ci": [
+      0.9928,
+      1.0
+     ]
+    }
+   }
+  }
+ ]
+}

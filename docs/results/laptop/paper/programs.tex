@@ -1,0 +1,48 @@
+all & LR & syscall & syscall & 0.89 / 0.08 & 0.58 / 0.15 & 0.59 / 0.09 & 0.57 / 0.14 \\
+all & LR & unified & syscall & 0.85 / 0.11 & 0.85 / 0.13 & 0.79 / 0.28 & 0.76 / 0.31 \\
+all & LR & object & syscall & 0.90 / 0.04 & 0.89 / 0.05 & 0.90 / 0.04 & 0.89 / 0.09 \\
+all & LR & syscall & all & 0.89 / 0.12 & 0.63 / 0.42 & 0.67 / 0.36 & 0.63 / 0.37 \\
+all & LR & unified & all & 0.88 / 0.12 & 0.83 / 0.24 & 0.85 / 0.11 & 0.84 / 0.14 \\
+all & LR & object & all & 0.90 / 0.04 & 0.89 / 0.05 & 0.90 / 0.04 & 0.90 / 0.06 \\
+all & RF & syscall & syscall & 0.87 / 0.13 & 0.51 / 0.00 & 0.52 / 0.00 & 0.50 / 0.00 \\
+all & RF & unified & syscall & 0.80 / 0.20 & 0.80 / 0.15 & 0.60 / 0.72 & 0.57 / 0.80 \\
+all & RF & object & syscall & 0.78 / 0.19 & 0.77 / 0.16 & 0.77 / 0.17 & 0.76 / 0.20 \\
+all & RF & syscall & all & 0.83 / 0.16 & 0.68 / 0.31 & 0.60 / 0.43 & 0.60 / 0.40 \\
+all & RF & unified & all & 0.79 / 0.19 & 0.79 / 0.20 & 0.85 / 0.19 & 0.81 / 0.17 \\
+all & RF & object & all & 0.77 / 0.20 & 0.75 / 0.24 & 0.76 / 0.24 & 0.74 / 0.29 \\
+fio & LR & syscall & syscall & 0.90 / 0.09 & 0.59 / 0.17 & 0.56 / 0.09 & 0.57 / 0.14 \\
+fio & LR & unified & syscall & 0.87 / 0.09 & 0.83 / 0.17 & 0.73 / 0.37 & 0.76 / 0.31 \\
+fio & LR & object & syscall & 0.89 / 0.09 & 0.89 / 0.09 & 0.89 / 0.09 & 0.89 / 0.09 \\
+fio & LR & syscall & all & 0.90 / 0.14 & 0.61 / 0.46 & 0.64 / 0.37 & 0.63 / 0.37 \\
+fio & LR & unified & all & 0.87 / 0.14 & 0.83 / 0.26 & 0.89 / 0.09 & 0.84 / 0.14 \\
+fio & LR & object & all & 0.90 / 0.06 & 0.90 / 0.06 & 0.89 / 0.09 & 0.90 / 0.06 \\
+fio & RF & syscall & syscall & 0.87 / 0.14 & 0.51 / 0.00 & 0.53 / 0.00 & 0.50 / 0.00 \\
+fio & RF & unified & syscall & 0.77 / 0.23 & 0.81 / 0.23 & 0.57 / 0.83 & 0.57 / 0.80 \\
+fio & RF & object & syscall & 0.79 / 0.17 & 0.74 / 0.23 & 0.73 / 0.26 & 0.76 / 0.20 \\
+fio & RF & syscall & all & 0.84 / 0.11 & 0.70 / 0.23 & 0.56 / 0.40 & 0.60 / 0.40 \\
+fio & RF & unified & all & 0.80 / 0.23 & 0.80 / 0.23 & 0.84 / 0.20 & 0.81 / 0.17 \\
+fio & RF & object & all & 0.73 / 0.29 & 0.73 / 0.29 & 0.74 / 0.31 & 0.74 / 0.29 \\
+postgres & LR & syscall & syscall & 0.85 / 0.10 & -- & 0.62 / 0.15 & -- \\
+postgres & LR & unified & syscall & 0.80 / 0.20 & -- & 0.78 / 0.25 & -- \\
+postgres & LR & object & syscall & 0.93 / 0.00 & -- & 0.93 / 0.00 & -- \\
+postgres & LR & syscall & all & 0.88 / 0.10 & -- & 0.68 / 0.40 & -- \\
+postgres & LR & unified & all & 0.90 / 0.10 & -- & 0.80 / 0.15 & -- \\
+postgres & LR & object & all & 0.90 / 0.05 & -- & 0.93 / 0.00 & -- \\
+postgres & RF & syscall & syscall & 0.82 / 0.20 & -- & 0.53 / 0.00 & -- \\
+postgres & RF & unified & syscall & 0.78 / 0.25 & -- & 0.68 / 0.60 & -- \\
+postgres & RF & object & syscall & 0.78 / 0.20 & -- & 0.75 / 0.20 & -- \\
+postgres & RF & syscall & all & 0.80 / 0.20 & -- & 0.60 / 0.50 & -- \\
+postgres & RF & unified & all & 0.75 / 0.15 & -- & 0.85 / 0.20 & -- \\
+postgres & RF & object & all & 0.78 / 0.15 & -- & 0.78 / 0.15 & -- \\
+qemu & LR & syscall & syscall & 0.93 / 0.05 & 0.57 / 0.10 & 0.62 / 0.05 & -- \\
+qemu & LR & unified & syscall & 0.88 / 0.05 & 0.88 / 0.05 & 0.90 / 0.15 & -- \\
+qemu & LR & object & syscall & 0.90 / 0.00 & 0.90 / 0.00 & 0.90 / 0.00 & -- \\
+qemu & LR & syscall & all & 0.90 / 0.10 & 0.65 / 0.35 & 0.72 / 0.30 & -- \\
+qemu & LR & unified & all & 0.88 / 0.10 & 0.82 / 0.20 & 0.85 / 0.10 & -- \\
+qemu & LR & object & all & 0.90 / 0.00 & 0.88 / 0.05 & 0.90 / 0.00 & -- \\
+qemu & RF & syscall & syscall & 0.90 / 0.05 & 0.50 / 0.00 & 0.50 / 0.00 & -- \\
+qemu & RF & unified & syscall & 0.88 / 0.10 & 0.78 / 0.00 & 0.57 / 0.65 & -- \\
+qemu & RF & object & syscall & 0.78 / 0.20 & 0.82 / 0.05 & 0.85 / 0.00 & -- \\
+qemu & RF & syscall & all & 0.85 / 0.20 & 0.65 / 0.45 & 0.68 / 0.40 & -- \\
+qemu & RF & unified & all & 0.82 / 0.15 & 0.78 / 0.15 & 0.88 / 0.15 & -- \\
+qemu & RF & object & all & 0.85 / 0.10 & 0.80 / 0.15 & 0.78 / 0.20 & -- \\
