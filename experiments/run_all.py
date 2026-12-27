@@ -42,6 +42,17 @@ def merge(files):
     return res
 
 
+def trained(file, kind, model, seeds):
+    """Does this result file hold everything of a "paired" or "public" step? Not asked of LID-DS, which can grow."""
+    if kind == "lidds" or not file.exists():
+        return False
+    res, seeds = json.loads(file.read_text()), range(1 if model == "SVM" else seeds)  # the SVM has no random part
+    if kind == "paired":
+        want = {(v, r, s) for v in VIEWS for r in ("syscall", "all") for s in seeds}
+        return want <= {(r["view"], r.get("train"), r["seed"]) for r in res["paired"] if r["model"] == model}
+    return {(d, s) for d in PUBLIC for s in seeds} <= {(r["dataset"], r["seed"]) for r in res["public"] if r["model"] == model}
+
+
 def readable(f):
     """Is this gzip file whole?"""
     try:
@@ -135,11 +146,17 @@ class Run:
             self.ready["public"].set()
 
     def lidds(self):
-        """Straight into the store: every finished scenario survives the session."""
+        """Straight into the store: every finished scenario survives the session. Archives that were downloaded by
+        hand into STORE/lidds_raw are used instead of the authors' page."""
+        raw = self.a.store / "lidds_raw"
+        by_hand, dst = ["--from", raw] if raw.is_dir() and any(raw.glob("*.zip")) else [], self.keep / "lidds2021.jsonl.gz"
         try:
             for _ in range(2):
-                if self.step("fetch_lidds", "experiments/lidds.py", "convert", "-o", self.keep / "lidds2021.jsonl.gz",
+                size = dst.stat().st_size if dst.exists() else 0
+                if self.step("fetch_lidds", "experiments/lidds.py", "convert", *by_hand, "-o", dst,
                              "--until", self.t0 + 0.6 * 3600 * self.a.hours):
+                    break
+                if not dst.exists() or dst.stat().st_size == size:  # nothing came: a second try would not help
                     break
             self.from_store("lidds2021.jsonl.gz")
         finally:
@@ -180,6 +197,9 @@ class Run:
             kind, m, seeds = job
             if kind == "windows":
                 self.models(m)
+                continue
+            if trained(self.deep / f"{m}.json", kind, m, seeds):
+                self.say(f"{m}_{kind}_{seeds}seeds: done before")
                 continue
             what = {"paired": ["--skip-public"], "public": ["--skip-paired", "--datasets", *PUBLIC],
                     "lidds": ["--skip-paired", "--datasets", "LIDDS21"]}[kind]
@@ -232,6 +252,8 @@ class Run:
         self.say(f"commit {self.commit}; results in {self.out}; nothing new starts after {self.a.hours} h")
         jobs = [self.public, self.casino, self.lidds, lambda: [self.classic("audit"), self.classic("evaluate")],
                 lambda: self.classic("scenarios"), *[lambda x=x: self.lane(x) for x in LANES]]
+        if self.a.data_only:
+            jobs = jobs[:3]
         stop = threading.Event()
         threading.Thread(target=self.beat, args=(stop,), daemon=True).start()
         threads = [threading.Thread(target=self.guard, args=(j,)) for j in jobs]
@@ -239,7 +261,8 @@ class Run:
             t.start()
         for t in threads:
             t.join()
-        self.windows()
+        if not self.a.data_only:
+            self.windows()
         stop.set()
         f = self.pack()
         self.say(f"finished. {f} ({f.stat().st_size / 1e6:.1f} MB)")
@@ -283,6 +306,7 @@ def main():
     p.add_argument("--hours", type=float, default=10)
     p.add_argument("--seeds", type=int, default=5, choices=[1, 3, 5])
     p.add_argument("--epochs", type=int, default=12)
+    p.add_argument("--data-only", action="store_true", help="only download and convert; needs no GPU")
     p.add_argument("--small", action="store_true", help="a test of the pipeline: without the 2026 dataset, 40 traces per class")
     p.add_argument("--train", nargs="+", help="paired recordings to train on (default: the laptop's)")
     p.add_argument("--test", nargs="+")

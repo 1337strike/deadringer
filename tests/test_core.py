@@ -527,51 +527,89 @@ def test_lidds_survives_broken_sessions(tmp_path, monkeypatch):
                 z.writestr(f"{s}/{split}/{stem}.zip", _recording(stem, bad, lines * 40))
     down = {"CVE-2.zip"}
 
-    def download(url, dst, size=0):
-        if url in down:
-            raise OSError("server away")
-        shutil.copyfile(tmp_path / url, dst)
-    monkeypatch.setattr(lidds, "listing", lambda: [(f"{s}.zip", 1, f"{s}.zip") for s in names])
-    monkeypatch.setattr(lidds, "download", download)
-    dst = tmp_path / "out.jsonl.gz"
+    class Source(lidds.Folder):
+        def fetch(self, todo, tmp, until=None):
+            for n, f in super().fetch(todo, tmp, until):
+                yield n, OSError("server away") if n in down else f
+    dst, source = tmp_path / "out.jsonl.gz", Source(tmp_path)
 
     def scenarios():
         return [json.loads(x)["scenario"] for x in gzip.open(dst, "rt")]
     with pytest.raises(SystemExit, match="CVE-2.zip"):
-        lidds.convert(dst, 1000, 5)
+        lidds.convert(dst, 1000, 5, source)
     assert scenarios() == ["CVE-1"] * 2 + ["CVE-3"] * 2
+    down |= {"CVE-1.zip", "CVE-3.zip"}
+    with pytest.raises(SystemExit, match="3 of 3"):  # a source that does not deliver is given up after two archives
+        lidds.convert(tmp_path / "none.jsonl.gz", 1000, 5, source)
     down.clear()
-    lidds.convert(dst, 1000, 5)
+    with pytest.raises(SystemExit, match="CVE-2.zip"):
+        lidds.convert(dst, 1000, 5, source, until=1)  # no time left
+    lidds.convert(dst, 1000, 5, source)
     assert sorted(scenarios()) == sorted(names * 2)
+    assert all((tmp_path / f"{s}.zip").exists() for s in names)  # archives in a folder are the user's
     row = json.loads(gzip.open(dst, "rt").readline())
     assert row["tokens"][:2] == ["openat", "pread64"] and row["tids"][:2] == [1301, 1302]
     dst.write_bytes(dst.read_bytes()[:-20])
     assert lidds.finished(dst) == {"CVE-1", "CVE-3"}
-    lidds.convert(dst, 1000, 5)
+    lidds.convert(dst, 1000, 5, source)
     assert sorted(scenarios()) == sorted(names * 2) and lidds.finished(dst) == set(names)
 
 
-def test_download_goes_on_after_a_broken_connection(tmp_path, monkeypatch):
-    import http.server, threading
+PAGE = """<!doctype html><body><p>Loading</p><script>
+const files = [["A-1.zip", "391.91 MB", "/A-1.zip"], ["A-12.zip", "1.26 GB", "/cut"], ["B.zip", "12.15 GB", "/stuck"]];
+setTimeout(() => {
+  document.body.innerHTML = '<table><tr><th>Name</th><th>Size</th></tr>' + files.map((f, i) =>
+    `<tr><td><span>${f[0]}</span></td><td>${f[1]}</td><td><button onclick="go(${i})">Download</button></td></tr>`).join("") + '</table>';
+}, 300);
+async function go(i) {  // as Proton does: the page fetches the file itself and hands it to the browser
+  const a = document.createElement("a");
+  a.download = files[i][0];
+  a.href = files[i][2] == "/stuck" ? "/stuck" : URL.createObjectURL(await (await fetch(files[i][2])).blob());
+  a.click();
+}</script>"""
+
+
+def test_lidds_from_the_public_page(tmp_path):
+    """The browser part, against a small copy of the page: names and sizes, a good, a cut off and a stuck download."""
+    import http.server, threading, zipfile
+    pytest.importorskip("playwright")
     from experiments import lidds
-    body, seen = bytes(range(256)) * 400, []
+    with zipfile.ZipFile(tmp_path / "ok.zip", "w") as z:
+        z.writestr("x", b"y" * 5000)
+    good, tries = (tmp_path / "ok.zip").read_bytes(), []
 
     class Server(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            start = int((self.headers.get("Range") or "bytes=0-")[6:-1])
-            seen.append(start)
-            self.send_response(206 if start else 200)
-            self.send_header("Content-Length", str(len(body) - start))
+            tries.append(self.path)
+            body = {"/": PAGE.encode(), "/A-1.zip": good, "/cut": good[:-30], "/stuck": b"z" * 100}.get(self.path, b"")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html" if self.path == "/" else "application/octet-stream")
+            self.send_header("Content-Length", str(10 ** 6 if self.path == "/stuck" else len(body)))
             self.end_headers()
-            self.wfile.write(body[start:start + 60000])  # never more than this: the connection breaks
+            self.wfile.write(body)
+            if self.path == "/stuck":
+                self.wfile.flush()
+                stop.wait(60)
 
         def log_message(self, *a):
             pass
-    s = http.server.HTTPServer(("127.0.0.1", 0), Server)
+    stop = threading.Event()
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Server)
     threading.Thread(target=s.serve_forever, daemon=True).start()
-    lidds.download(f"http://127.0.0.1:{s.server_port}/x", tmp_path / "x", len(body), wait=0)
+    p = lidds.Proton(f"http://127.0.0.1:{s.server_port}/", stall=6, tries=2, page_timeout=15)
+    try:
+        listed = p.listing()
+    except SystemExit as e:
+        if "no browser" in str(e):
+            pytest.skip("no Chromium")
+        raise
+    assert listed == [("A-1.zip", 391910000), ("A-12.zip", 1260000000), ("B.zip", 12150000000)]
+    got = dict(p.fetch(["A-1.zip", "A-12.zip", "B.zip"], tmp_path))
+    stop.set()
     s.shutdown()
-    assert (tmp_path / "x").read_bytes() == body and seen == [0, 60000]
+    assert got["A-1.zip"].read_bytes() == good
+    assert "not a whole archive" in str(got["A-12.zip"]) and "nothing arrived" in str(got["B.zip"])
+    assert tries.count("/cut") == 2 and not list(tmp_path.glob("part.*"))
 
 
 def test_deep_results_of_all_lanes_are_merged(tmp_path):
@@ -581,6 +619,14 @@ def test_deep_results_of_all_lanes_are_merged(tmp_path):
     pytest.importorskip("torch")
     from experiments.deep_models import MODELS
     assert sorted(m for x in LANES for m in x) == sorted(MODELS)
+    from experiments.run_all import PUBLIC, trained
+    f = tmp_path / "CNN.json.done"
+    rows = {"paired": [{"model": "CNN", "view": v, "train": r, "seed": s} for v in ("syscall", "unified", "object")
+                       for r in ("syscall", "all") for s in range(3)],
+            "public": [{"model": "CNN", "dataset": d, "seed": 0} for d in PUBLIC[1:]]}
+    f.write_text(json.dumps(rows))
+    assert trained(f, "paired", "CNN", 3) and not trained(f, "paired", "CNN", 5) and not trained(f, "paired", "GRU", 1)
+    assert not trained(f, "public", "CNN", 1) and not trained(f, "lidds", "CNN", 1) and not trained(tmp_path / "no", "paired", "CNN", 1)
     for m in "ab":
         (tmp_path / f"{m}.json").write_text(json.dumps({"paired": [m], "public": [m, m]}))
     assert merge(sorted(tmp_path.glob("*.json"))) == {"paired": ["a", "b"], "public": ["a", "a", "b", "b"]}

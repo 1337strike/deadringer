@@ -8,12 +8,19 @@ each recorded with sysdig in containers, with normal users and real exploits.
     "Dataset report: LID-DS 2021," in Critical Information Infrastructures Security
     (CRITIS 2022), LNCS 13723, Springer, 2023, doi: 10.1007/978-3-031-35190-7_6.
 
-It is downloaded from the authors' Nextcloud share named in the LID-DS wiki
-(https://github.com/LID-DS/LID-DS/wiki), one archive at a time, converted, and deleted,
-so the disk never holds more than one scenario.
+The authors publish it as 15 archives (87 GB) in a Proton Drive folder that the README of
+https://github.com/LID-DS/LID-DS links to; the university server named in older papers and in the
+wiki no longer answers. Proton decrypts files in the browser and has no plain download address, so
+this opens the public page in a Chromium without a window and presses "Download", as a visitor would:
 
+    pip install playwright && playwright install --with-deps chromium
     python experiments/lidds.py list
     python experiments/lidds.py convert -o ~/deadringer-data/lidds2021.jsonl.gz [--per-scenario 600]
+
+One archive is converted while the next one arrives, and each is deleted afterwards. To download by
+hand instead, put any of the archives in a folder; they are left alone there:
+
+    python experiments/lidds.py convert --from ~/Downloads/lidds
 
 A recording is a zip with <name>.sc (one system call event per line: timestamp, user id,
 process id, process name, thread id, system call, direction, arguments), <name>.json
@@ -23,92 +30,144 @@ recording's label, scenario and LID-DS split, like linuxhids26.py does.
 """
 
 import argparse
-import base64
+import asyncio
 import gzip
 import io
 import json
 import os
+import queue
 import random
 import re
 import shutil
 import sys
 import tarfile
 import tempfile
+import threading
 import time
-import urllib.request
 import zipfile
 import zlib
 from pathlib import Path, PurePosixPath
-from xml.etree import ElementTree
 
-HOST = "https://cloud.scadsai.uni-leipzig.de"
-SHARE = "cRswswLo2QfLNYL"  # LID-DS 2021, from the LID-DS wiki
+SHARE = "https://drive.proton.me/urls/BWKRGQK994#fCK9JKL93Sjm"  # LID-DS 2021, from the README of LID-DS/LID-DS
 ALIAS = {"pread": "pread64", "pwrite": "pwrite64", "fstatat": "newfstatat"}
 SPLITS = ("training", "validation", "test")
+UNITS = {"B": 1, "KB": 1e3, "MB": 1e6, "GB": 1e9}
 
 
-# ---------------------------------------------------------------- the share
+# ---------------------------------------------------------------- where the archives come from
 
-def _request(url, method="GET", body=None, headers=None):
-    h = {"Authorization": "Basic " + base64.b64encode(f"{SHARE}:".encode()).decode(),
-         "User-Agent": "deadringer (research; lidds.py)", **(headers or {})}
-    return urllib.request.Request(url, data=body, method=method, headers=h)
+class Folder:
+    """Archives that somebody downloaded by hand. They stay where they are."""
+
+    def __init__(self, folder):
+        self.folder = Path(folder)
+
+    def listing(self):
+        return sorted((f.name, f.stat().st_size) for f in self.folder.iterdir() if f.suffix == ".zip")
+
+    def fetch(self, names, tmp, until=None):
+        for n in names:
+            yield n, None if until and time.time() > until else self.folder / n
 
 
-def _dav_roots():
-    # Nextcloud 29+ serves public shares at public.php/dav/files/<token>; older ones at public.php/webdav
-    return [f"{HOST}/public.php/dav/files/{SHARE}", f"{HOST}/public.php/webdav"]
+class Proton:
+    """The authors' public Proton Drive folder, through a browser."""
 
+    def __init__(self, url=SHARE, stall=300, tries=3, page_timeout=90):
+        self.url, self.stall, self.tries, self.wait = url, stall, tries, 1000 * page_timeout
 
-def listing():
-    """Every file in the share with its size: [(path, bytes, url)]. Walks folders with PROPFIND."""
-    body = (b'<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:getcontentlength/>'
-            b'<d:resourcetype/></d:prop></d:propfind>')
-    last = None
-    for root in _dav_roots():
+    def listing(self):
+        return asyncio.run(self._listing())
+
+    async def _browser(self, p, tmp=None):
+        kw = {"downloads_path": str(tmp)} if tmp else {}
         try:
-            out, todo, seen = [], [""], set()
-            while todo:
-                rel = todo.pop()
-                url = root + "/" + urllib.request.quote(rel)
-                with urllib.request.urlopen(_request(url, "PROPFIND", body, {"Depth": "1"}), timeout=120) as r:
-                    tree = ElementTree.parse(r)
-                for resp in tree.getroot().iter("{DAV:}response"):
-                    href = urllib.request.unquote(resp.findtext("{DAV:}href"))
-                    path = href.split(SHARE, 1)[1] if SHARE in href else href.split("/webdav", 1)[1]
-                    path = path.strip("/")
-                    if path == rel.strip("/") or path in seen:
-                        continue
-                    seen.add(path)
-                    if resp.find(".//{DAV:}collection") is not None:
-                        todo.append(path)
-                    else:
-                        size = int(resp.findtext(".//{DAV:}getcontentlength") or 0)
-                        out.append((path, size, root + "/" + urllib.request.quote(path)))
-            return sorted(out)
-        except Exception as e:  # try the other address
-            last = e
-    raise SystemExit(f"could not list the LID-DS share at {HOST} ({last}). Is the host reachable from here?")
+            return await p.chromium.launch(channel="chromium", **kw)
+        except Exception as e:
+            raise SystemExit(f"no browser: run  playwright install --with-deps chromium  first ({str(e).splitlines()[0]})")
 
+    async def _open(self, browser):
+        page = await (await browser.new_context(accept_downloads=True, viewport={"width": 1400, "height": 1600})).new_page()
+        await page.goto(self.url, timeout=self.wait)
+        await page.get_by_role("row").filter(has_text=".zip").first.wait_for(timeout=self.wait)
+        await page.wait_for_timeout(2000)  # the names are decrypted one after the other
+        return page
 
-def download(url, dst, size=0, tries=6, wait=10):
-    """Fetch url into dst; after a broken connection, go on where it stopped if the server allows it."""
-    Path(dst).unlink(missing_ok=True)
-    for k in range(tries):
-        have = Path(dst).stat().st_size if Path(dst).exists() else 0
-        try:
-            with urllib.request.urlopen(_request(url, headers={"Range": f"bytes={have}-"} if have else None), timeout=120) as r:
-                with open(dst, "ab" if have and r.status == 206 else "wb") as f:
-                    shutil.copyfileobj(r, f, 1 << 22)
-            got = Path(dst).stat().st_size
-            if not size or got == size:
-                return
-            raise OSError(f"{got} of {size} bytes arrived")
-        except OSError as e:  # URLError, timeouts and resets are all OSError
-            if k == tries - 1:
-                raise
-            print(f"  connection lost ({e}); try {k + 2} of {tries}", flush=True)
-            time.sleep(wait * (k + 1))
+    async def _listing(self):
+        from playwright.async_api import async_playwright
+        async with async_playwright() as p:
+            browser = await self._browser(p)
+            try:
+                page = await self._open(browser)
+                found = {}
+                for row in await page.get_by_role("row").all():
+                    text = await row.inner_text()
+                    name, size = re.search(r"[\w.-]+\.zip", text), re.search(r"([\d.]+)\s*([KMG]?B)\b", text)
+                    if name:
+                        found[name[0]] = int(float(size[1]) * UNITS[size[2]]) if size else 0
+                return sorted(found.items())
+            except Exception as e:
+                raise SystemExit(f"could not read the LID-DS folder at {self.url} ({type(e).__name__}: {str(e).splitlines()[0]}). "
+                                 "Open it in a browser; if it works there, download the archives and use --from FOLDER.")
+            finally:
+                await browser.close()
+
+    def fetch(self, names, tmp, until=None):
+        """Yields (name, file), (name, None) when time is up, or (name, exception). At most one finished archive
+        waits while the caller works on the one before."""
+        q = queue.Queue(maxsize=1)
+
+        def work():
+            for n in names:
+                if until and time.time() > until:
+                    q.put((n, None))
+                    continue
+                try:
+                    q.put((n, asyncio.run(self._download(n, tmp))))
+                except BaseException as e:  # SystemExit too: the caller must hear of it
+                    q.put((n, e))
+            q.put(None)
+        threading.Thread(target=work, daemon=True).start()
+        while (x := q.get()) is not None:
+            yield x
+
+    async def _download(self, name, tmp):
+        from playwright.async_api import async_playwright
+        for k in range(self.tries):
+            part = Path(tempfile.mkdtemp(prefix="part.", dir=tmp))
+            async with async_playwright() as p:
+                browser = await self._browser(p, part)
+                page = None
+                try:
+                    page = await self._open(browser)
+                    row = page.get_by_role("row").filter(has=page.get_by_text(name, exact=True)).first
+                    t0 = time.time()
+                    async with page.expect_download(timeout=1000 * self.stall) as d:
+                        await row.get_by_role("button", name="Download").first.click()
+                    d = await d.value
+                    done, size, moved = asyncio.ensure_future(d.path()), 0, time.time()
+                    while not (await asyncio.wait({done}, timeout=5))[0]:
+                        now = sum(f.stat().st_size for f in part.rglob("*") if f.is_file())
+                        if now > size:
+                            size, moved = now, time.time()
+                        elif time.time() - moved > self.stall:
+                            await d.cancel()
+                            await asyncio.gather(done, return_exceptions=True)
+                            raise OSError(f"nothing arrived for {self.stall} s, after {size / 1e9:.2f} GB")
+                    out = Path(tmp) / name
+                    shutil.move(done.result(), out)
+                    if not zipfile.is_zipfile(out):  # its directory is at the end: a cut off file has none
+                        raise OSError(f"{out.stat().st_size / 1e9:.2f} GB arrived, not a whole archive")
+                    print(f"  got {name}: {out.stat().st_size / 1e9:.2f} GB, {out.stat().st_size / 1e6 / (time.time() - t0):.0f} MB/s", flush=True)
+                    return out
+                except Exception as e:
+                    says = " | ".join((await page.inner_text("body")).split("\n"))[-300:] if page and not page.is_closed() else ""
+                    print(f"  {name}, try {k + 1} of {self.tries}: {type(e).__name__}: {str(e).splitlines()[0]}\n  the page says: {says}", flush=True)
+                    if k == self.tries - 1:
+                        raise OSError(f"download failed {self.tries} times: {str(e).splitlines()[0]}") from e
+                finally:
+                    await browser.close()
+                    shutil.rmtree(part, ignore_errors=True)
 
 
 # ---------------------------------------------------------------- recordings (tested)
@@ -279,83 +338,55 @@ def append(member_file, dst):
         os.fsync(w.fileno())
 
 
-def convert(dst, keep, per_scenario, only=None, tmpdir=None, until=None):
+def convert(dst, keep, per_scenario, source, only=None, tmpdir=None, until=None):
     """Convert every scenario that dst lacks. One that fails is reported and does not stop the others."""
-    files = listing()
-    archives = [f for f in files if f[0].endswith((".zip", ".tar.gz", ".tgz"))]
-    if only:
-        archives = [f for f in archives if any(o.lower() in f[0].lower() for o in only)]
+    archives = [f for f in source.listing() if not only or any(o.lower() in f[0].lower() for o in only)]
     if not archives:
-        raise SystemExit("no archives in the LID-DS share; it holds: " + ", ".join(f[0] for f in files[:20]))
-    done = finished(dst)
-    known = {}
+        raise SystemExit("no .zip archives of LID-DS 2021 there")
+    done, known = finished(dst), set()
     if done:
         with gzip.open(dst, "rt") as f:
-            known = {r.get("archive"): r["scenario"] for r in map(json.loads, f)}
-    singles = [f for f in archives if where(f[0])[1]]  # a share of loose recordings, scenario/split/x.zip
-    archives = [f for f in archives if f not in singles]
-    by_scenario = {}
-    for f in singles:
-        by_scenario.setdefault(where(f[0])[0], []).append(f)
-    todo = [f for f in archives if scenario_name(f[0]) not in done and f[0] not in known]
-    todo_loose = {s: fs for s, fs in sorted(by_scenario.items()) if s not in done}
-    print(f"{len(archives)} archives and {len(singles)} loose recordings, {sum(s for _, s, _ in archives + singles) / 1e9:.1f} GB; "
-          f"to do: {len(todo) + len(todo_loose)} scenarios, "
-          f"{sum(f[1] for f in todo + sum(todo_loose.values(), [])) / 1e9:.1f} GB; done before: {sorted(done)}", flush=True)
-    tmp, t0, failed = Path(tempfile.mkdtemp(prefix="lidds.", dir=tmpdir)), time.time(), []
-
-    def late(name):
-        if until and time.time() > until:
-            failed.append(name)
-            return True
-
+            known = {json.loads(x).get("archive") for x in f}
+    # smallest first: the first results, and the first errors, come soon
+    todo = [n for n, _ in sorted(archives, key=lambda f: f[1]) if scenario_name(n) not in done and n not in known]
+    sizes = dict(archives)
+    print(f"{len(archives)} scenarios, {sum(sizes.values()) / 1e9:.1f} GB; to do: {len(todo)}, "
+          f"{sum(sizes[n] for n in todo) / 1e9:.1f} GB; done before: {sorted(done)}", flush=True)
+    tmp, t0, failed, lost = Path(tempfile.mkdtemp(prefix="lidds.", dir=tmpdir)), time.time(), [], 0
     try:
-        for path, size, url in todo:
-            if late(path):
-                continue
+        for name, file in source.fetch(todo, tmp, until):
+            lost = lost + 1 if isinstance(file, BaseException) else 0
+            if lost == 2:  # the source does not deliver: do not spend hours on the other thirteen
+                failed += todo[todo.index(name):]
+                print(f"{time.time() - t0:7.0f}s two downloads in a row failed ({file}): stopped", flush=True)
+                break
             try:
-                print(f"{time.time() - t0:7.0f}s download {path} ({size / 1e9:.2f} GB)", flush=True)
-                download(url, tmp / "a", size)
-                names, total, n, attacks = one_archive(tmp / "a", path, tmp / "member", keep, per_scenario)
+                if file is None:
+                    raise OSError("no time left")
+                if isinstance(file, BaseException):
+                    raise OSError(str(file))
+                _, total, n, attacks = one_archive(file, name, tmp / "member", keep, per_scenario)
                 append(tmp / "member", dst)
-                print(f"{time.time() - t0:7.0f}s {path}: {total} recordings, kept {n} ({attacks} attack)", flush=True)
-            except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile, tarfile.TarError) as e:
-                failed.append(path)
-                print(f"{time.time() - t0:7.0f}s {path} FAILED: {type(e).__name__}: {e}", flush=True)
-            (tmp / "a").unlink(missing_ok=True)
-        for scenario, fs in todo_loose.items():
-            if late(scenario):
-                continue
-            # the folder says what a recording is: attacks sit in test/normal_and_attack
-            keepers = pick([(f[0], int("attack" in f[0])) for f in fs], per_scenario)
-            n = attacks = 0
-            try:
-                with gzip.open(tmp / "member", "wt") as out:
-                    for path, size, url in fs:
-                        if path in keepers:
-                            download(url, tmp / "r.zip", size)
-                            row = recording_row((tmp / "r.zip").read_bytes(), PurePosixPath(path).stem, scenario, where(path)[1], keep)
-                            if row:
-                                out.write(json.dumps(row) + "\n")
-                                n, attacks = n + 1, attacks + row["label"]
-                append(tmp / "member", dst)
-                print(f"{time.time() - t0:7.0f}s {scenario}: {len(fs)} recordings, kept {n} ({attacks} attack)", flush=True)
-            except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile) as e:
-                failed.append(scenario)
-                print(f"{time.time() - t0:7.0f}s {scenario} FAILED: {type(e).__name__}: {e}", flush=True)
+                print(f"{time.time() - t0:7.0f}s {name}: {total} recordings, kept {n} ({attacks} attack)", flush=True)
+            except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile, tarfile.TarError, zlib.error) as e:
+                failed.append(name)
+                print(f"{time.time() - t0:7.0f}s {name} FAILED: {type(e).__name__}: {e}", flush=True)
+            if file is not None and not isinstance(file, BaseException) and Path(file).parent == tmp:
+                Path(file).unlink(missing_ok=True)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     if failed:
-        raise SystemExit(f"not converted ({len(failed)}): {', '.join(failed)}. Run this again to continue.")
-    print("LID-DS 2021 is complete.")
+        raise SystemExit(f"not converted ({len(failed)} of {len(archives)}): {', '.join(failed)}. Run this again to continue.")
+    print("LID-DS 2021 is complete." if len(archives) >= 15 or only else f"All {len(archives)} archives given are converted.")
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("list", help="list the share's files and sizes")
+    sub.add_parser("list", help="list the archives and their sizes")
     c = sub.add_parser("convert")
     c.add_argument("-o", "--out", type=Path, default=Path.home() / "deadringer-data" / "lidds2021.jsonl.gz")
+    c.add_argument("--from", dest="folder", type=Path, help="a folder with archives downloaded by hand")
     c.add_argument("--keep", type=int, default=50000, help="system call entries kept per recording")
     c.add_argument("--per-scenario", type=int, default=600, help="normal recordings kept per scenario (all attacks)")
     c.add_argument("--only", nargs="*", help="only archives whose path contains one of these words")
@@ -363,13 +394,13 @@ def main():
     c.add_argument("--until", type=float, help="start no new scenario after this time (seconds since 1970)")
     a = p.parse_args()
     if a.cmd == "list":
-        files = listing()
-        for path, size, _ in files:
+        files = Proton().listing()
+        for path, size in files:
             print(f"{size / 1e9:8.2f} GB  {path}")
-        print(f"{len(files)} files, {sum(s for _, s, _ in files) / 1e9:.1f} GB")
+        print(f"{len(files)} files, {sum(s for _, s in files) / 1e9:.1f} GB")
     else:
         a.out.parent.mkdir(parents=True, exist_ok=True)
-        convert(a.out, a.keep, a.per_scenario, a.only, a.tmp, a.until)
+        convert(a.out, a.keep, a.per_scenario, Folder(a.folder) if a.folder else Proton(), a.only, a.tmp, a.until)
 
 
 if __name__ == "__main__":

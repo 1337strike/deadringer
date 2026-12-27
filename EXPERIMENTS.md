@@ -148,13 +148,20 @@ python experiments/rules.py --train data/laptop_train.jsonl.gz --test data/lapto
 LID-DS 2021 (Leipzig University; Grimmer et al., "Dataset report: LID-DS 2021", CRITIS
 2022, LNCS 13723, doi 10.1007/978-3-031-35190-7_6) is the best-known modern system-call
 dataset for Linux: 15 container scenarios of real vulnerable services and real exploits.
-In Colab, `LIDDS = True` downloads it from the authors' share and converts it scenario by
-scenario; all attack recordings and up to 600 normal ones per scenario are kept. By hand:
+The authors moved it to a public Proton Drive folder in May 2025 (15 archives, 87 GB; the link is in the
+README of [LID-DS/LID-DS](https://github.com/LID-DS/LID-DS)). Both Colab notebooks download it from there through a
+browser without a window and convert it scenario by scenario; all attack recordings and up to 600 normal ones per
+scenario are kept. By hand:
 
 ```bash
+pip install playwright && playwright install --with-deps chromium
 python experiments/lidds.py list
 python experiments/lidds.py convert -o ~/deadringer-data/lidds2021.jsonl.gz
+python experiments/lidds.py convert --from ~/Downloads/lidds     # archives that you downloaded yourself
 ```
+
+`run_all.py` looks for such archives in `STORE/lidds_raw`. A converted file made elsewhere can simply be put at
+`STORE/data/lidds2021.jsonl.gz`.
 
 The audit, the io_uring rewrite and the deep models then include it as `LIDDS21`, the main public dataset.
 

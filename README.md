@@ -118,7 +118,7 @@ Each script runs on every path, so every episode has lookalikes on the other pat
 
 | Role | Dataset | Year | Tool | Traces | Duplicates, benign / attack | Attacks also benign | Length-only accuracy |
 |---|---|---|---|---|---|---|---|
-| main | LID-DS 2021 ([Grimmer et al., CRITIS 2022](https://doi.org/10.1007/978-3-031-35190-7_6)), Leipzig University | 2021 | Sysdig | not in `docs/results` yet: made in Colab (`LIDDS = True`) | | | |
+| main | LID-DS 2021 ([Grimmer et al., CRITIS 2022](https://doi.org/10.1007/978-3-031-35190-7_6)), Leipzig University | 2021 | Sysdig | not in `docs/results` yet: made in Colab | | | |
 | support | WordPress containers ([Frasão et al., ISCC 2024](https://doi.org/10.1109/ISCC61673.2024.10733595)) | 2024 | Sysdig | 200 | 0% / 1% | 0% | 0.86 |
 | support | Linux HIDS dataset ([arXiv:2610.01250](https://arxiv.org/abs/2610.01250)) | 2026 | Sysdig | 1,618 captures, 122 M calls | 0% / 0% | 0% | 0.69 |
 | classic | DongTing ([Duan et al., JSS 2023](https://doi.org/10.1016/j.jss.2023.111745)) | 2022 | strace | 14,903 | 52% / 71% | 44% | 0.87 |
@@ -425,7 +425,7 @@ Linux HIDS dataset 2026 ([repository](https://github.com/TYLkhjy/A-Linux-HIDS-da
 FHIDS ([repository](https://github.com/yaozhiweics/syscall-dataset-1)), WordPress
 containers ([repository](https://github.com/Carmofrasao/hids-docker)), DongTing with its
 copies of PLAID and ADFA-LD ([Zenodo 6627050](https://doi.org/10.5281/zenodo.6627050)), LID-DS 2021
-([wiki with the download](https://github.com/LID-DS/LID-DS/wiki)), CasinoLimit
+([repository with the download](https://github.com/LID-DS/LID-DS)), CasinoLimit
 ([Zenodo 17256954](https://doi.org/10.5281/zenodo.17256954), CC BY 4.0), and
 Linux-based IoT malware ([Zenodo 25375611](https://zenodo.org/records/25375611)).
 
