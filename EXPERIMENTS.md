@@ -179,6 +179,13 @@ recording the process, for each I/O path, with bootstrap intervals.
 
 ## E4. Public datasets (Colab)
 
+**In one go:** upload `notebooks/deadringer_run_all.ipynb` to Colab, choose an A100, Run all. It covers E4, E5 and the
+sequence models of E6b, resumes after a disconnect, and leaves `deadringer-results.zip` on Drive. Locally:
+`python experiments/run_all.py --store DIR --hours 10`. From the zip, `public_*.json`, `*_scenarios.json` and
+`casinolimit_exposure.json` go to `docs/results/`; `deep_models.json` and `watch_eval_deep_*` to `docs/results/laptop/`.
+
+**Section by section:**
+
 Open `notebooks/deadringer_colab.ipynb` and run sections 1-9; every dataset is switched on.
 On a laptop instead:
 

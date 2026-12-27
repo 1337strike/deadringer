@@ -512,3 +512,78 @@ def test_casinolimit_counts_an_event_once(tmp_path):
     assert row["calls"] == {"execve": 1, "socket": 2, "openat": 1} and stats["found"] == stats["events"] == 4
     assert [(a["techniques"], a["calls"]) for a in row["actions"]] == [(["T1", "T2"], {"execve": 1, "socket": 1}),
                                                                        (["T3"], {"openat": 1, "socket": 2})]
+
+
+def test_lidds_survives_broken_sessions(tmp_path, monkeypatch):
+    """A scenario that fails does not stop the others, a second run adds only what is missing, and a file cut
+    off in the middle loses the last scenario only."""
+    import gzip, shutil, zipfile
+    from experiments import lidds
+    lines = ["1631609 33 1300 apache2 1301 openat > a", "1631610 33 1300 Main Thread 1302 pread > fd=3 size=10"]
+    names = ["CVE-1", "CVE-2", "CVE-3"]
+    for s in names:
+        with zipfile.ZipFile(tmp_path / f"{s}.zip", "w") as z:
+            for split, stem, bad in (("training", "n1", False), ("test/normal_and_attack", "a1", True)):
+                z.writestr(f"{s}/{split}/{stem}.zip", _recording(stem, bad, lines * 40))
+    down = {"CVE-2.zip"}
+
+    def download(url, dst, size=0):
+        if url in down:
+            raise OSError("server away")
+        shutil.copyfile(tmp_path / url, dst)
+    monkeypatch.setattr(lidds, "listing", lambda: [(f"{s}.zip", 1, f"{s}.zip") for s in names])
+    monkeypatch.setattr(lidds, "download", download)
+    dst = tmp_path / "out.jsonl.gz"
+
+    def scenarios():
+        return [json.loads(x)["scenario"] for x in gzip.open(dst, "rt")]
+    with pytest.raises(SystemExit, match="CVE-2.zip"):
+        lidds.convert(dst, 1000, 5)
+    assert scenarios() == ["CVE-1"] * 2 + ["CVE-3"] * 2
+    down.clear()
+    lidds.convert(dst, 1000, 5)
+    assert sorted(scenarios()) == sorted(names * 2)
+    row = json.loads(gzip.open(dst, "rt").readline())
+    assert row["tokens"][:2] == ["openat", "pread64"] and row["tids"][:2] == [1301, 1302]
+    dst.write_bytes(dst.read_bytes()[:-20])
+    assert lidds.finished(dst) == {"CVE-1", "CVE-3"}
+    lidds.convert(dst, 1000, 5)
+    assert sorted(scenarios()) == sorted(names * 2) and lidds.finished(dst) == set(names)
+
+
+def test_download_goes_on_after_a_broken_connection(tmp_path, monkeypatch):
+    import http.server, threading
+    from experiments import lidds
+    body, seen = bytes(range(256)) * 400, []
+
+    class Server(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            start = int((self.headers.get("Range") or "bytes=0-")[6:-1])
+            seen.append(start)
+            self.send_response(206 if start else 200)
+            self.send_header("Content-Length", str(len(body) - start))
+            self.end_headers()
+            self.wfile.write(body[start:start + 60000])  # never more than this: the connection breaks
+
+        def log_message(self, *a):
+            pass
+    s = http.server.HTTPServer(("127.0.0.1", 0), Server)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    lidds.download(f"http://127.0.0.1:{s.server_port}/x", tmp_path / "x", len(body), wait=0)
+    s.shutdown()
+    assert (tmp_path / "x").read_bytes() == body and seen == [0, 60000]
+
+
+def test_deep_results_of_all_lanes_are_merged(tmp_path):
+    from experiments.run_all import LANES, complete, merge, readable
+    three = [Path(f"cnn-{v}.joblib") for v in ("object", "syscall", "unified")]
+    assert complete([*three, Path("bert-object.joblib")]) == three
+    pytest.importorskip("torch")
+    from experiments.deep_models import MODELS
+    assert sorted(m for x in LANES for m in x) == sorted(MODELS)
+    for m in "ab":
+        (tmp_path / f"{m}.json").write_text(json.dumps({"paired": [m], "public": [m, m]}))
+    assert merge(sorted(tmp_path.glob("*.json"))) == {"paired": ["a", "b"], "public": ["a", "a", "b", "b"]}
+    import gzip
+    (tmp_path / "x.gz").write_bytes(gzip.compress(b"x" * 999)[:-9])
+    assert not readable(tmp_path / "x.gz")

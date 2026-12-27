@@ -55,7 +55,8 @@ def fetch(cache, big=False, lidds=False):
         subprocess.run(["git", "-C", str(d), "checkout", "-q", commit], check=True)
     for name, url in ZENODO.items():
         if not (cache / name).exists():
-            urllib.request.urlretrieve(url, cache / name)
+            urllib.request.urlretrieve(url, cache / (name + ".part"))
+            (cache / (name + ".part")).rename(cache / name)  # a half download never looks like a whole one
     if not (cache / "npz" / "npz" / "Adfa.npz").exists():  # unpacking to Drive again is slow
         with zipfile.ZipFile(cache / "npz.zip") as z:
             z.extractall(cache / "npz")
@@ -64,8 +65,9 @@ def fetch(cache, big=False, lidds=False):
         if not d.exists():
             subprocess.run(["git", "clone", "-q", "--depth", "1", LINUXHIDS26[0], str(d)], check=True)
         here = Path(__file__).parent
-        subprocess.run([sys.executable, str(here / "linuxhids26.py"), str(d), "-o", str(cache / "linuxhids26.jsonl.gz")],
+        subprocess.run([sys.executable, str(here / "linuxhids26.py"), str(d), "-o", str(cache / "part.linuxhids26.jsonl.gz")],
                        check=True)
+        (cache / "part.linuxhids26.jsonl.gz").rename(cache / "linuxhids26.jsonl.gz")
     if lidds:  # resumes by scenario, so a run that stopped carries on
         here = Path(__file__).parent
         r = subprocess.run([sys.executable, str(here / "lidds.py"), "convert", "-o", str(cache / "lidds2021.jsonl.gz")])
@@ -142,7 +144,7 @@ def load_linuxhids26(cache, per_thread=500, keep=20000):
             for tid, x in zip(r["tids"], r["tokens"]):
                 c = threads.setdefault(tid, [])
                 if len(c) < per_thread:
-                    c.append(x)
+                    c.append(sys.intern(x))  # one copy of each name: these are 100 M calls
             t = [x for c in threads.values() for x in c][:keep]
             stem = program(Path(r["file"]).stem)
             yield t, r["label"], f"{r['scenario']}/{stem}"
@@ -163,7 +165,7 @@ def load_lidds21(cache, per_thread=500, keep=20000):
             for tid, x in zip(r["tids"], r["tokens"]):
                 c = threads.setdefault(tid, [])
                 if len(c) < per_thread:
-                    c.append(x)
+                    c.append(sys.intern(x))
             yield [x for c in threads.values() for x in c][:keep], r["label"], r["scenario"]
 
 

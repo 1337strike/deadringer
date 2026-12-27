@@ -30,6 +30,13 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 PAD, UNK, CLS, MASK, FIRST = 0, 1, 2, 3, 4  # token ids; real tokens start at FIRST
 
 
+def _autocast(kind):
+    """bfloat16 on GPUs that have it. Not float16: without loss scaling its small gradients vanish. Recurrent
+    networks stay in float32, which their fast GPU kernels support everywhere."""
+    on = DEVICE == "cuda" and kind not in ("GRU", "LSTM", "DeepLog") and torch.cuda.is_bf16_supported(including_emulation=False)
+    return torch.autocast(DEVICE, dtype=torch.bfloat16, enabled=on)
+
+
 def _pool(h, pad):
     return h.masked_fill(pad[..., None], -1e4).amax(1)
 
@@ -110,7 +117,7 @@ class Deep:
                 swap = pick & (u >= 0.8) & (u < 0.9)
                 inp[swap] = torch.randint(FIRST, vocab, (int(swap.sum()),), device=DEVICE)
                 opt.zero_grad()
-                with torch.autocast(DEVICE, enabled=DEVICE == "cuda"):
+                with _autocast(self.kind):
                     h, _ = self.net.encode(inp)
                     loss = nn.functional.cross_entropy(self.net.mlm(h[pick]).float(), x[pick])
                 loss.backward()
@@ -135,7 +142,7 @@ class Deep:
             self.net.train()
             for k, x in self._batches(seqs, rng.permutation(tr)):
                 opt.zero_grad()
-                with torch.autocast(DEVICE, enabled=DEVICE == "cuda"):
+                with _autocast(self.kind):
                     loss = loss_fn(self.net(x).float(), target[k].to(DEVICE))
                 loss.backward()
                 nn.utils.clip_grad_norm_(self.net.parameters(), 1.0)
@@ -221,7 +228,7 @@ class DeepLog(Deep):
             self.net.train()
             for _, x in self._batches(seqs, rng.permutation(len(seqs))):
                 opt.zero_grad()
-                with torch.autocast(DEVICE, enabled=DEVICE == "cuda"):
+                with _autocast(self.kind):
                     loss = self._surprise(x).mean()
                 loss.backward()
                 nn.utils.clip_grad_norm_(self.net.parameters(), 1.0)

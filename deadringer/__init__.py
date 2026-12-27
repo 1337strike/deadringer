@@ -1,3 +1,3 @@
 """deadringer: host intrusion detection that sees through io_uring."""
 
-__version__ = "0.12.0"
+__version__ = "0.13.0"
