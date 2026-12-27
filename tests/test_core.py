@@ -352,3 +352,37 @@ def test_overhead_is_the_paired_loss():
     m, (lo, hi) = loss([100, 200, 400], [50, 100, 200])
     assert m == lo == hi == 0.5
     assert iops('note: x\n{"jobs": [{"read": {"iops": 12.5}}]}') == 12.5
+
+
+def _recording(name, exploit, lines):
+    import io, zipfile
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        z.writestr(f"{name}.sc", "\n".join(lines) + "\n")
+        z.writestr(f"{name}.json", str({"exploit": exploit, "exploit_name": "x" if exploit else ""}).replace("True", "true").replace("False", "false"))
+        z.writestr(f"{name}.pcap", b"")
+    return b.getvalue()
+
+
+def test_lidds_recordings_are_read(tmp_path):
+    import gzip, io, zipfile
+    from experiments.lidds import parse_sc, pick, recording_label, recording_row, recordings, scenario_name, where
+    lines = ["1631609 33 1300 apache2 1301 openat > dirfd=-100 name=/etc/passwd",
+             "1631610 33 1300 apache2 1301 openat < fd=3",
+             "1631611 33 1300 apache2 1302 pread > fd=3 size=10",
+             "garbage"]
+    assert parse_sc(lines, 10) == (["openat", "pread64"], [1301, 1302])
+    rec_a, rec_n = _recording("a1", True, lines), _recording("n1", False, lines[:2])
+    assert recording_label(rec_a) == (1, "x") and recording_label(rec_n) == (0, "")
+    row = recording_row(rec_a, "a1", "CVE-2017-7529", "test", 10)
+    assert row["label"] == 1 and row["tokens"] == ["openat", "pread64"] and row["file"] == "CVE-2017-7529/test/a1"
+    arc = tmp_path / "CVE-2017-7529.zip"
+    with zipfile.ZipFile(arc, "w") as z:
+        z.writestr("CVE-2017-7529/training/n1.zip", rec_n)
+        z.writestr("CVE-2017-7529/test/normal_and_attack/a1.zip", rec_a)
+    got = dict(recordings(arc, "CVE-2017-7529.zip"))
+    assert set(got) == {"CVE-2017-7529/training/n1.zip", "CVE-2017-7529/test/normal_and_attack/a1.zip"}
+    assert where("CVE-2017-7529/test/normal_and_attack/a1.zip") == ("CVE-2017-7529", "test")
+    assert where("training/n1.zip") == ("", "training") and scenario_name("x/Juice-Shop.tar.gz") == "Juice-Shop"
+    kept = pick([("n1", 0), ("n2", 0), ("n3", 0), ("a1", 1)], 2)
+    assert "a1" in kept and len(kept) == 3

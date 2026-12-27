@@ -113,6 +113,21 @@ python experiments/rules.py --train data/laptop_train.jsonl.gz --test data/lapto
      --programs data/laptop_real2.jsonl.gz -o results/rules_real2.json
 ```
 
+### Public data: LID-DS 2021
+
+LID-DS 2021 (Leipzig University; Grimmer et al., "Dataset report: LID-DS 2021", CRITIS
+2022, LNCS 13723, doi 10.1007/978-3-031-35190-7_6) is the best-known modern system-call
+dataset for Linux: 15 container scenarios of real vulnerable services and real exploits.
+In Colab, `LIDDS = True` downloads it from the authors' share and converts it scenario by
+scenario; all attack recordings and up to 600 normal ones per scenario are kept. By hand:
+
+```bash
+python experiments/lidds.py list
+python experiments/lidds.py convert -o ~/deadringer-data/lidds2021.jsonl.gz
+```
+
+The audit, the io_uring rewrite and the deep models then include it as `LIDDS21`.
+
 ## E3. Sensor overhead (laptop only)
 
 Timing from the VM means nothing. On the laptop, plugged in, other programs closed:
