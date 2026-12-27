@@ -1,6 +1,6 @@
 """Public system call datasets: fetch, audit, and move their I/O to io_uring.
 
-    python experiments/public_data.py fetch    --cache ~/deadringer-data [--big]
+    python experiments/public_data.py fetch    --cache ~/deadringer-data [--big] [--lidds]
     python experiments/public_data.py audit    --cache ~/deadringer-data
     python experiments/public_data.py validate                 # is the rewrite faithful?
     python experiments/public_data.py evaluate --cache ~/deadringer-data
@@ -35,11 +35,13 @@ LINUXHIDS26 = ("https://github.com/TYLkhjy/A-Linux-HIDS-dataset", "d08272ec06cf8
 INFO = {"FHIDS": "2023, eBPF, six services", "WORDPRESS": "2024, sysdig, ten vulnerable plugins",
         "LINUXHIDS26": "2026, sysdig, 15 desktop scenarios, CVE and malware attacks",
         "ADFA": "2013, auditd, the classic benchmark (via DongTing)",
-        "DONGTING": "2022, strace, kernel bug triggers", "PLAID": "2021, strace, distributed in DongTing"}
+        "DONGTING": "2022, strace, kernel bug triggers", "PLAID": "2021, strace, distributed in DongTing",
+        "LIDDS21": "2021 (report 2023), sysdig, 15 container scenarios with real exploits, Leipzig University"}
 
 
-def fetch(cache, big=False):
-    """big: also the 2026 dataset (4.4 GB download, about 10 minutes to convert)."""
+def fetch(cache, big=False, lidds=False):
+    """big: also the 2026 dataset (4.4 GB download, about 10 minutes to convert).
+    lidds: also LID-DS 2021, from its authors' share, one scenario at a time (lidds.py)."""
     cache.mkdir(parents=True, exist_ok=True)
     for name, (url, commit) in GIT.items():
         d = cache / name
@@ -49,8 +51,9 @@ def fetch(cache, big=False):
     for name, url in ZENODO.items():
         if not (cache / name).exists():
             urllib.request.urlretrieve(url, cache / name)
-    with zipfile.ZipFile(cache / "npz.zip") as z:
-        z.extractall(cache / "npz")
+    if not (cache / "npz" / "npz" / "Adfa.npz").exists():  # unpacking to Drive again is slow
+        with zipfile.ZipFile(cache / "npz.zip") as z:
+            z.extractall(cache / "npz")
     if big and not (cache / "linuxhids26.jsonl.gz").exists():
         d = cache / "LINUXHIDS26"
         if not d.exists():
@@ -58,6 +61,11 @@ def fetch(cache, big=False):
         here = Path(__file__).parent
         subprocess.run([sys.executable, str(here / "linuxhids26.py"), str(d), "-o", str(cache / "linuxhids26.jsonl.gz")],
                        check=True)
+    if lidds:  # resumes by scenario, so a run that stopped carries on
+        here = Path(__file__).parent
+        r = subprocess.run([sys.executable, str(here / "lidds.py"), "convert", "-o", str(cache / "lidds2021.jsonl.gz")])
+        if r.returncode:  # the other datasets are still usable
+            print("LID-DS 2021 was not fetched completely; what was converted is kept. Run the cell again to continue.")
 
 
 # ------------------------------------------------------------------ loaders
@@ -135,10 +143,27 @@ def load_linuxhids26(cache, per_thread=500, keep=20000):
             yield t, r["label"], f"{r['scenario']}/{stem}"
 
 
+def load_lidds21(cache, per_thread=500, keep=20000):
+    """LID-DS 2021, converted by lidds.py: threads one after another, each with its first
+    per_thread calls, as for the 2026 dataset. Group: scenario and recording."""
+    f = cache / "lidds2021.jsonl.gz"
+    if not f.exists():
+        return
+    with gzip.open(f, "rt") as h:
+        for line in h:
+            r = json.loads(line)
+            threads = {}
+            for tid, x in zip(r["tids"], r["tokens"]):
+                c = threads.setdefault(tid, [])
+                if len(c) < per_thread:
+                    c.append(x)
+            yield [x for c in threads.values() for x in c][:keep], r["label"], r["scenario"]
+
+
 LOADERS = {"FHIDS": load_fhids, "WORDPRESS": load_wordpress, "DONGTING": load_dongting, "PLAID": load_plaid,
-           "ADFA": load_adfa, "LINUXHIDS26": load_linuxhids26}
+           "ADFA": load_adfa, "LINUXHIDS26": load_linuxhids26, "LIDDS21": load_lidds21}
 BY_GROUP = {"LINUXHIDS26"}  # many captures of one program: keep each program on one side of a split
-LIMIT = {"LINUXHIDS26": 20000}  # calls per trace given to the detectors; 4000 elsewhere
+LIMIT = {"LINUXHIDS26": 20000, "LIDDS21": 20000}  # calls per trace given to the detectors; 4000 elsewhere
 
 
 def load(name, cache):
@@ -425,10 +450,11 @@ if __name__ == "__main__":
     ap.add_argument("--pairs", default="data/pilot.jsonl.gz", help="validate: paired recordings (default: the VM's)")
     ap.add_argument("--real", default="data/real.jsonl.gz", help="validate: recordings of real programs (default: the VM's)")
     ap.add_argument("--big", action="store_true", help="fetch: also the 2026 dataset (4.4 GB)")
+    ap.add_argument("--lidds", action="store_true", help="fetch: also LID-DS 2021 (large; converted scenario by scenario)")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     if a.cmd == "fetch":
-        fetch(a.cache, a.big)
+        fetch(a.cache, a.big, a.lidds)
     elif a.cmd == "audit":
         audit(a.cache, a.out / "public_audit.json")
     elif a.cmd == "validate":
