@@ -68,6 +68,7 @@ Experiment scripts:
 | Script | What it does |
 |---|---|
 | `experiments/real_programs.py` | record, analyse and evaluate fio, qemu-img and PostgreSQL 18 on both I/O paths, optionally with scripts beside them |
+| `experiments/cross_machine.py` | train on one machine, test on the other; and the same with an attack family that training never held |
 | `experiments/public_data.py` | fetch, audit, rewrite, validate, evaluate seven public datasets |
 | `experiments/linuxhids26.py` | stream-convert the 2026 dataset (70 GB unpacked) to compact traces |
 | `experiments/malware_exposure.py` | stream the 2021-2025 Linux malware traces and measure what could move to `io_uring` |
@@ -190,6 +191,35 @@ the last number for `mmap` says that mappings are visible, not that they are tol
 | O_DIRECT reads, psync / io_uring | 0.5% / 1.2% | 2.8% / 2.4% |
 
 The first column is paid by every process on the machine while the sensor is loaded.
+
+### Another machine, and attacks never seen
+
+[`docs/results/cross_machine.json`](docs/results/cross_machine.json), from `experiments/cross_machine.py`. The laptop (bare
+metal, kernel 7.3) and the VM (Ubuntu, kernel 7.0) recorded different scripts of the same generator.
+
+**The result does not depend on the machine.** Random Forest, trained on the syscall path of one, accuracy on the other:
+
+| Trained on, tested on | View | syscall | uring | uringq | sqpoll |
+|---|---|---|---|---|---|
+| laptop, VM | `syscall` | 0.940 | 0.500 | 0.500 | 0.500 |
+| VM, laptop | `syscall` | 0.938 | 0.500 | 0.500 | 0.500 |
+| laptop, VM | `unified` | 0.941 | 0.941 | 0.513 | 0.513 |
+| VM, laptop | `unified` | 0.940 | 0.940 | 0.505 | 0.509 |
+| laptop, VM | `object` | 0.904 | 0.904 | 0.901 | 0.902 |
+| VM, laptop | `object` | 0.911 | 0.909 | 0.910 | 0.907 |
+
+**It does depend on having seen the kind of attack.** With one attack family left out of training, the same detectors
+catch this share of its scripts on the other machine's syscall path (at 0-8% false alarms):
+
+| View | sweep | rewrite | wipe | beacon | exfil |
+|---|---|---|---|---|---|
+| `syscall` | 0.06 | 0.19 | 0.37 | 0.01 | 0.00 |
+| `unified` | 0.07 | 0.27 | 0.30 | 0.01 | 0.00 |
+| `object` | 0.98 | 0.40 | 0.38 | 0.05 | 0.02 |
+
+The object view gives the same numbers on every path, and is far better on sweeps, but **no view recognises an unknown
+exfiltration or beacon**. High recall of the other two views on `uringq` and `sqpoll` in the result file is not
+detection: they flag most benign scripts there as well.
 
 ## Reference results from the VM
 
@@ -382,7 +412,10 @@ pickles: load only your own.
 - The rewrite of public traces is checked against real recordings but is still a model
   of what a monitor would see.
 - **The sensor is expensive on cached I/O**, also for processes that it does not record.
-- x86-64 only, and one laptop: another machine has not been tried, apart from the emulated VM.
+- **Attacks of a kind that training never held are mostly missed**, in every view; see "Another machine, and attacks
+  never seen". The detectors recognise known behaviour on a new I/O path, not new behaviour.
+- x86-64 only, and two machines: one laptop and an emulated VM, with the same script generator. Falco and Tetragon
+  were tried on the laptop only.
 
 ## Data sources
 

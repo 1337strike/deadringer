@@ -12,6 +12,7 @@ exists:
                                   and not detectors
     public.tex                    the public datasets: duplicates, attacks that escape after the move, false positives after it
     exposure.tex                  share of calls with an io_uring operation: malware traces, and pentesters' audited actions
+    machines.tex, unseen.tex      trained on one machine, tested on the other; and with an unseen attack family
     rules.tex                     rules and products
     adaptive.tex                  the adaptive attacker, pooled and per family
     overhead.tex                  loss of fio throughput with the sensor idle and recording
@@ -170,6 +171,36 @@ def exposure_table(malware, casino):
     return rows(out)
 
 
+def machine_table(res):
+    """Trained on the syscall path of one machine, tested on every path of the other. Accuracy."""
+    names, out = {"laptop": "laptop", "vm": "VM"}, []
+    for det in ("LR", "RF"):
+        for view in ("syscall", "unified", "object"):
+            for a, b in (("laptop", "vm"), ("vm", "laptop")):
+                c = {r["test"]: r["accuracy"] for r in res["rows"] if (r["trained_on"], r["tested_on"], r["train"], r["view"], r["detector"])
+                     == (a, b, "syscall", view, det)}
+                out.append([det, view, f"{names[a]} $\\to$ {names[b]}", *(f"{c[p]:.2f}" for p in PATHS)])
+    return rows(out)
+
+
+def unseen_table(res):
+    """An attack family that training never held, on the other machine: caught / benign flagged, over both directions
+    and all families (lowest family in brackets)."""
+    out = []
+    for det in ("LR", "RF"):
+        for view in ("syscall", "unified", "object"):
+            cells = []
+            for p in PATHS:
+                rs = [r for r in res["unseen"] if (r["detector"], r["view"], r["test"]) == (det, view, p)]
+                fam = {}
+                for r in rs:
+                    fam.setdefault(r["family"], []).append(r["recall"])
+                low = min(float(np.mean(v)) for v in fam.values())
+                cells.append(f"{np.mean([r['recall'] for r in rs]):.2f} ({low:.2f}) / {np.mean([r['fpr'] for r in rs]):.2f}")
+            out.append([det, view, *cells])
+    return rows(out)
+
+
 def span(values, f="{:.2f}"):
     lo, hi = f.format(min(values)), f.format(max(values))
     return lo if lo == hi else f"{lo} to {hi}"
@@ -251,6 +282,9 @@ def main():
     malware, casino = read(a.public / "malware_exposure.json"), read(a.public / "casinolimit_exposure.json")
     if malware or casino:
         put("exposure.tex", exposure_table(malware, casino))
+    if r := read(a.public / "cross_machine.json"):
+        put("machines.tex", machine_table(r))
+        put("unseen.tex", unseen_table(r))
     rules, products = read(a.results / "rules.json"), read(a.results / "products.json")
     if rules or products:
         put("rules.tex", rules_table(rules, products))
