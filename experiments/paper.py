@@ -13,6 +13,7 @@ exists:
     public.tex                    the public datasets: duplicates, attacks that escape after the move, false positives after it
     rules.tex                     rules and products
     adaptive.tex                  the adaptive attacker, pooled and per family
+    overhead.tex                  loss of fio throughput with the sensor idle and recording
 
 A missing file is named and skipped; nothing is filled in from elsewhere. The .tex files hold table rows only.
 """
@@ -181,6 +182,15 @@ def adaptive_table(res):
     return rows(out)
 
 
+def overhead_table(res):
+    out = []
+    for r in res["rows"]:
+        if "loss" in r:
+            out.append([r["engine"], r["cache"], r["condition"], f"{100 * r['loss']:.1f}\\%",
+                        f"[{100 * r['ci'][0]:.1f}, {100 * r['ci'][1]:.1f}]"])
+    return rows(out)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--results", type=Path, default=Path("docs/results/laptop"), help="results of the recordings")
@@ -226,6 +236,8 @@ def main():
     for name in ("adaptive", "adaptive_dir", "mmap_blind", "mmap_seen", "truncate_blind", "truncate_seen"):
         if r := read(a.results / name / "adaptive.json", needed=name.startswith("adaptive")):
             put(f"{name}.tex", adaptive_table(r))
+    if r := read(a.results / "overhead_fio.json"):
+        put("overhead.tex", overhead_table(r))
     for f in missing:
         print(f"missing, skipped: {f}")
 

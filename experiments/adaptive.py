@@ -177,11 +177,11 @@ def score(data, models, out, fpr, retrain, train_files):
         for lv in levels:
             r = next((r for r in rows if r["model"] == name and r["path"] == "all" and r["level"] == lv), None)
             if r:
-                print(f"  {name:<26}{lv:<7}" + "  ".join(f"{a} {v:.2f}" for a, v in r["families"].items()))
+                print(f"  {name:<26}{lv:<9}" + "  ".join(f"{a} {v:.2f}" for a, v in r["families"].items()))
     print("\nAUC by family, all paths (* same code as a benign behaviour: only the rest of the script can differ)")
     for r in rows:
         if r["path"] == "all":
-            print(f"  {r['model']:<26}{r['level']:<7}" + "  ".join(
+            print(f"  {r['model']:<26}{r['level']:<9}" + "  ".join(
                 f"{a}{'*' if a in TWINS and r['level'] in ('mimic', 'both') else ''} {v['auc']:.2f}"
                 f" [{v['ci'][0]:.2f}, {v['ci'][1]:.2f}]" for a, v in r["family_auc"].items()))
     print(f"\nwritten to {out}/")
