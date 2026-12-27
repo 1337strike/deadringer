@@ -27,7 +27,7 @@ E9. The sections below say what each step does.
 
 Do not switch branches while it runs: it stops when the code changes under it.
 
-After the results are in, tag the commit that the paper cites as `v0.14.0`. The tags `v0.9.0` and `v0.10.0`
+After the results are in, tag the commit that the paper cites as `v0.14.1`. The tags `v0.9.0` and `v0.10.0`
 do not contain `laptop.sh`, `paper.py` or the results.
 
 ## Which command gives which result of the paper
@@ -37,13 +37,13 @@ do not contain `laptop.sh`, `paper.py` or the results.
 | Fig. 2 (LR, RF), refits, McNemar, unseen families | E1 `deadringer evaluate` | `results/laptop/` |
 | Fig. 2 (other detectors) | E5 `deep_models.py` | `results/deep_models.json` |
 | Real programs | E2, E2b `real_programs.py` | `results/laptop_real*.json`, `results/real2_*.json` |
-| Fig. 3, live windows | E6b `watch_eval.py`, models of E6 | `results/watch_eval/` |
-| Table II and the public datasets | E4 `public_data.py` | `docs/results/` |
-| Ablation: hooks, grouping, order | E1c `ablation.py` | `docs/results/laptop/ablation.json` |
+| Table III, live windows | E6b `watch_eval.py`, models of E6 | `results/watch_eval*/` |
+| Table I and the public datasets | E4 `public_data.py` (`retrain` for the third value) | `docs/results/` |
+| Table II, ablation: hooks, grouping, order | E1c `ablation.py` | `docs/results/laptop/ablation.json` |
 | Other machine; unseen attack family | E1b `cross_machine.py` | `docs/results/cross_machine.json` |
 | Exposure: malware, human pentesters | E4 `malware_exposure.py`, `casinolimit.py` | `docs/results/*_exposure.json` |
-| Table III, rules and products | E7 `rules.py`, E7b `products.py` | `results/rules.json`, `results/products.json` |
-| Table IV, adaptive attacker | E8, E8b `adaptive.py` | `results/adaptive*/` |
+| Rules and products | E7 `rules.py`, E7b `products.py` | `results/rules.json`, `results/products.json` |
+| Table IV, adaptive attacker | E8, E8b, E8c `adaptive.py` | `results/adaptive*/` |
 | All tables and figures | `experiments/paper.py` | `docs/results/laptop/paper/` |
 | Overhead | E3 `deadringer bench`, `overhead.py` | `results/overhead*.json` |
 
@@ -232,7 +232,7 @@ are audited only; `--audit-only-too` brings them back. Leaving them out does not
 `public_data.py retrain` asks whether training on moved traces brings the detection back: same sample, folds and detectors
 as `evaluate`, trained on the original traces, on the moved ones, or on both. It needs no GPU;
 [`notebooks/deadringer_retrain.ipynb`](notebooks/deadringer_retrain.ipynb) runs it in Colab with the converted datasets that
-the big notebook left on Drive.
+the big notebook left on Drive. The result is [`docs/results/public_retrain.json`](docs/results/public_retrain.json).
 
 ### Attack-only data: exposure, not detection
 
@@ -485,13 +485,13 @@ It needs new recordings, so rebuild the sensor and record a training set and a n
 make sensor
 sudo .venv/bin/python -m deadringer collect -n 1000 --first-seed 70001 -o data/laptop_train_dir.jsonl.gz
 sudo .venv/bin/python experiments/adaptive.py record --first-seed 920001 --train-seed 970001 -o data/laptop_adaptive_dir.jsonl.gz
-for v in object objdir; do python -m deadringer train data/laptop_train_dir.jsonl.gz --detector RF --view $v --paths all -o models/rf-$v-dir.joblib; done
-python experiments/adaptive.py score data/laptop_adaptive_dir.jsonl.gz -m models/rf-object-dir.joblib models/rf-objdir-dir.joblib \
-     --retrain --train-data data/laptop_train_dir.jsonl.gz -o results/adaptive_dir
+for v in unified object objdir; do python -m deadringer train data/laptop_train_dir.jsonl.gz --detector RF --view $v --paths all -o models/rf-$v-dir.joblib; done
+python experiments/adaptive.py score data/laptop_adaptive_dir.jsonl.gz -m models/rf-{unified,object,objdir}-dir.joblib \
+     --against rf-unified-dir --retrain --train-data data/laptop_train_dir.jsonl.gz -o results/adaptive_dir
 ```
 
-Both models learn from the same recordings, so the difference is the directory class
-alone. Expect it to help where the attack's target differs from the benign behaviour it
+The models learn from the same recordings, so between `object` and `objdir` the difference is the directory
+class alone. `--against` tests the AUC of every other model against the unified view (bootstrap over seeds, Holm). Expect it to help where the attack's target differs from the benign behaviour it
 copies, and not where target and shape are both shared: a rewrite done as an atomic save
 of user files, an exfiltration done as a sync. Those cannot be told apart from behaviour.
 
@@ -509,6 +509,9 @@ sudo .venv/bin/python experiments/adaptive.py record --levels none mmap --first-
      -o data/laptop_mmap_blind.jsonl.gz                                                          # root
 python experiments/adaptive.py score data/laptop_mmap_blind.jsonl.gz -m models/rf-object.joblib -o results/mmap_blind
 ```
+
+The unified view needs no new hook, because it sees the `mmap` and `ftruncate` calls. Whether it uses them is another
+question: score the same recordings with `models/all/rf-unified.joblib --retrain` (`mmap_unified`, `truncate_unified`).
 
 Then with the hooks on file mappings and truncation (below). They add tokens, so they need their own training set:
 

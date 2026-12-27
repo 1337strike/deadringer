@@ -107,18 +107,22 @@ for r in syscall all; do
     score $OUT/watch_eval_$r/summary.json $D/laptop_watch_main.jsonl.gz -- experiments/watch_eval.py score \
         $D/laptop_watch_main.jsonl.gz -m models/$r/*.joblib --fpr 0.05 -o $OUT/watch_eval_$r
 done
+score $OUT/watch_eval_all_script/summary.json $D/laptop_watch_main.jsonl.gz -- experiments/watch_eval.py score \
+    $D/laptop_watch_main.jsonl.gz -m models/all/*.joblib --fpr 0.05 --calibrate-on script -o $OUT/watch_eval_all_script
 
 # ---- adaptive attackers
 score $OUT/adaptive/adaptive.json $D/laptop_adaptive.jsonl.gz $T -- experiments/adaptive.py score $D/laptop_adaptive.jsonl.gz \
     -m models/all/rf-object.joblib --retrain --train-data "${R[@]}" -o $OUT/adaptive
-for v in object objdir; do train models/dir/rf-$v.joblib RF $v all $D/laptop_train_dir.jsonl.gz; done
+for v in unified object objdir; do train models/dir/rf-$v.joblib RF $v all $D/laptop_train_dir.jsonl.gz; done
 score $OUT/adaptive_dir/adaptive.json $D/laptop_adaptive_dir.jsonl.gz $D/laptop_train_dir.jsonl.gz -- experiments/adaptive.py score \
-    $D/laptop_adaptive_dir.jsonl.gz -m models/dir/rf-object.joblib models/dir/rf-objdir.joblib --retrain \
+    $D/laptop_adaptive_dir.jsonl.gz -m models/dir/rf-{unified,object,objdir}.joblib --retrain --against rf-unified \
     --train-data $D/laptop_train_dir.jsonl.gz -o $OUT/adaptive_dir
 train models/hooks/rf-object.joblib RF object syscall $D/laptop_train_hooks.jsonl.gz
 for a in mmap truncate; do
     score $OUT/${a}_blind/adaptive.json $D/laptop_${a}_blind.jsonl.gz $T -- experiments/adaptive.py score \
         $D/laptop_${a}_blind.jsonl.gz -m models/syscall/rf-object.joblib -o $OUT/${a}_blind
+    score $OUT/${a}_unified/adaptive.json $D/laptop_${a}_blind.jsonl.gz $T -- experiments/adaptive.py score \
+        $D/laptop_${a}_blind.jsonl.gz -m models/all/rf-unified.joblib --retrain --train-data "${R[@]}" -o $OUT/${a}_unified
     score $OUT/${a}_seen/adaptive.json $D/laptop_${a}_seen.jsonl.gz $D/laptop_train_hooks.jsonl.gz -- experiments/adaptive.py score \
         $D/laptop_${a}_seen.jsonl.gz -m models/hooks/rf-object.joblib --retrain --train-data $D/laptop_train_hooks.jsonl.gz -o $OUT/${a}_seen
 done

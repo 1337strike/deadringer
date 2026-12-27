@@ -19,7 +19,8 @@ so that they are not penalised for an artefact.
 
     whole     accuracy per path on whole scripts, both training regimes, on the laptop and on the VM
     windows   AUC in the live windows of E6b, same training data and frozen before the windows
-    tests     exact McNemar, object view against each variant, Holm-adjusted over all of them
+    tests     exact McNemar, object view against each variant, Holm-adjusted over all of them; in the windows the
+              difference in AUC, object view against each variant and the plain hooks against the unified view
 """
 
 import argparse
@@ -114,9 +115,12 @@ def windows(train, wins, min_events=50):
         print(name, "windows: done", flush=True)
     deltas = [delta_auc(scored, f"{d}/{r}/object", f"{d}/{r}/{v}")[0]
               for d in ("LR", "RF") for r in ("syscall", "all") for v in VARIANTS if v != "object"]
-    for x, q in zip(deltas, holm([x["p"] for x in deltas])):
-        x["p_holm"] = q
-    return out, deltas
+    hooks = [delta_auc(scored, f"{d}/{r}/{v}", f"{d}/{r}/unified")[0]
+             for d in ("LR", "RF") for r in ("syscall", "all") for v in ("lsm-flat", "lsm-object")]
+    for family in (deltas, hooks):
+        for x, q in zip(family, holm([x["p"] for x in family])):
+            x["p_holm"] = q
+    return out, deltas, hooks
 
 
 def report(res):
@@ -134,6 +138,11 @@ def report(res):
             print(f"{r['train']:<9}{r['detector']:<4}{r['variant']:<16}{r['auc']:.3f} [{r['auc_ci'][0]:.2f}, {r['auc_ci'][1]:.2f}]")
 
 
+    print("\nhooks against the unified view in live windows, difference in AUC")
+    for r in res["delta_auc_hooks_unified"]:
+        print(f"{r['a']:<24}{r['delta_auc']:+.3f} [{r['ci'][0]:+.2f}, {r['ci'][1]:+.2f}]  Holm p {r['p_holm']:.3g}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--train", default="data/laptop_train.jsonl.gz")
@@ -145,9 +154,9 @@ def main():
     a = p.parse_args()
     train = load(a.train)[1]
     rows, tests = whole(train, {t.split("=")[0]: load(t.split("=")[1])[1] for t in a.test})
-    win, deltas = windows(train + [e for f in a.more_train for e in load(f)[1]], load(a.windows)[1])
+    win, deltas, hooks = windows(train + [e for f in a.more_train for e in load(f)[1]], load(a.windows)[1])
     res = {"variants": {k: {"ngrams": v[1]} for k, v in VARIANTS.items()}, "whole": rows, "tests": tests, "windows": win,
-           "delta_auc": deltas}
+           "delta_auc": deltas, "delta_auc_hooks_unified": hooks}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(res, indent=1))
     report(res)

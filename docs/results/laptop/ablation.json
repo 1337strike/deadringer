@@ -6834,5 +6834,119 @@
    "p": 0.0,
    "p_holm": 0.0
   }
+ ],
+ "delta_auc_hooks_unified": [
+  {
+   "a": "LR/syscall/lsm-flat",
+   "b": "LR/syscall/unified",
+   "path": "all",
+   "scripts": 36,
+   "windows": 432,
+   "delta_auc": 0.004350994513031559,
+   "ci": [
+    -0.050204129721477225,
+    0.058441558441558406
+   ],
+   "p": 0.873,
+   "p_holm": 1.0
+  },
+  {
+   "a": "LR/syscall/lsm-object",
+   "b": "LR/syscall/unified",
+   "path": "all",
+   "scripts": 36,
+   "windows": 432,
+   "delta_auc": -0.0016289437585733646,
+   "ci": [
+    -0.10983601006191947,
+    0.0869312025784465
+   ],
+   "p": 0.961,
+   "p_holm": 1.0
+  },
+  {
+   "a": "LR/all/lsm-flat",
+   "b": "LR/all/unified",
+   "path": "all",
+   "scripts": 36,
+   "windows": 432,
+   "delta_auc": -0.0051011659807955745,
+   "ci": [
+    -0.05756238699318803,
+    0.04993910361329324
+   ],
+   "p": 0.854,
+   "p_holm": 1.0
+  },
+  {
+   "a": "LR/all/lsm-object",
+   "b": "LR/all/unified",
+   "path": "all",
+   "scripts": 36,
+   "windows": 432,
+   "delta_auc": -0.07396690672153627,
+   "ci": [
+    -0.1865671221139971,
+    0.020276834239130428
+   ],
+   "p": 0.121,
+   "p_holm": 0.856
+  },
+  {
+   "a": "RF/syscall/lsm-flat",
+   "b": "RF/syscall/unified",
+   "path": "all",
+   "scripts": 36,
+   "windows": 432,
+   "delta_auc": 0.04290980795610433,
+   "ci": [
+    -0.03448216469944985,
+    0.11618133231149418
+   ],
+   "p": 0.28,
+   "p_holm": 1.0
+  },
+  {
+   "a": "RF/syscall/lsm-object",
+   "b": "RF/syscall/unified",
+   "path": "all",
+   "scripts": 36,
+   "windows": 432,
+   "delta_auc": 0.04967206790123457,
+   "ci": [
+    -0.045974539716220904,
+    0.13296039094650208
+   ],
+   "p": 0.282,
+   "p_holm": 1.0
+  },
+  {
+   "a": "RF/all/lsm-flat",
+   "b": "RF/all/unified",
+   "path": "all",
+   "scripts": 36,
+   "windows": 432,
+   "delta_auc": -0.04535322359396432,
+   "ci": [
+    -0.1179760061919505,
+    0.008189762570730508
+   ],
+   "p": 0.107,
+   "p_holm": 0.856
+  },
+  {
+   "a": "RF/all/lsm-object",
+   "b": "RF/all/unified",
+   "path": "all",
+   "scripts": 36,
+   "windows": 432,
+   "delta_auc": -0.028410065157750353,
+   "ci": [
+    -0.10326802248677248,
+    0.03336256992669742
+   ],
+   "p": 0.389,
+   "p_holm": 1.0
+  }
  ]
 }
