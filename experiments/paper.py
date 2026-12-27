@@ -8,6 +8,7 @@ exists:
     accuracy.tex, accuracy.pdf    detectors x views x paths, trained on the syscall path and on every path
     families.tex                  recall on attack families left out of training
     windows_*.tex, windows_*.pdf  AUC in live windows, one file per training regime
+    windows_deep*.tex             the same for the sequence models, with the plain cut and with folded repetitions
     programs.tex, programs2.tex   real programs: the same detector in every view, so that views are compared
                                   and not detectors
     public.tex                    the public datasets: duplicates, attacks that escape after the move, false positives after it
@@ -273,6 +274,10 @@ def main():
                 print(f"WARNING: watch_eval_{regime} compares models with different training data: {s['unmatched_pairs']}")
             put(f"windows_{regime}.tex", window_table(s))
             window_figure(s, a.out / f"windows_{regime}.pdf")
+    for x in ("", "_fold"):  # sequence models; "_fold": repetitions folded before the input is cut
+        for regime in ("syscall", "all"):
+            if s := read(a.results / f"watch_eval_deep{x}_{regime}/summary.json", needed=False):
+                put(f"windows_deep{x}_{regime}.tex", window_table(s))
     for name, f in (("programs", "real_mixed_eval.json"), ("programs2", "real2_mixed_eval.json")):
         if r := read(a.results / f):
             put(f"{name}.tex", program_table(r))

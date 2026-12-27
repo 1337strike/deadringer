@@ -1,0 +1,1046 @@
+[
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "Bruteforce_CWE-307",
+  "label": 0,
+  "n": 583,
+  "original": 0.00686106346483705,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "Bruteforce_CWE-307",
+  "label": 1,
+  "n": 139,
+  "original": 0.920863309352518,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2012-2122",
+  "label": 0,
+  "n": 586,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2012-2122",
+  "label": 1,
+  "n": 116,
+  "original": 1.0,
+  "all": 1.0
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2014-0160",
+  "label": 0,
+  "n": 1,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2017-12635_6",
+  "label": 0,
+  "n": 600,
+  "original": 0.22333333333333333,
+  "all": 0.37
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2017-12635_6",
+  "label": 1,
+  "n": 119,
+  "original": 0.5966386554621849,
+  "all": 0.6386554621848739
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2017-7529",
+  "label": 0,
+  "n": 594,
+  "original": 0.06565656565656566,
+  "all": 0.9983164983164983
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2017-7529",
+  "label": 1,
+  "n": 102,
+  "original": 0.43137254901960786,
+  "all": 1.0
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2018-3760",
+  "label": 0,
+  "n": 588,
+  "original": 0.1649659863945578,
+  "all": 0.06462585034013606
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2018-3760",
+  "label": 1,
+  "n": 122,
+  "original": 0.7295081967213115,
+  "all": 0.36065573770491804
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2019-5418",
+  "label": 0,
+  "n": 587,
+  "original": 0.19080068143100512,
+  "all": 0.06132879045996593
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2019-5418",
+  "label": 1,
+  "n": 120,
+  "original": 0.675,
+  "all": 0.26666666666666666
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2020-13942",
+  "label": 0,
+  "n": 600,
+  "original": 0.2733333333333333,
+  "all": 0.71
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2020-13942",
+  "label": 1,
+  "n": 118,
+  "original": 0.6101694915254238,
+  "all": 0.864406779661017
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2020-23839",
+  "label": 0,
+  "n": 581,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2020-23839",
+  "label": 1,
+  "n": 120,
+  "original": 1.0,
+  "all": 0.5833333333333334
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2020-9484",
+  "label": 0,
+  "n": 600,
+  "original": 0.03166666666666667,
+  "all": 0.5166666666666667
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CVE-2020-9484",
+  "label": 1,
+  "n": 120,
+  "original": 0.6916666666666667,
+  "all": 0.875
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CWE-89-SQL-injection",
+  "label": 0,
+  "n": 600,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "CWE-89-SQL-injection",
+  "label": 1,
+  "n": 120,
+  "original": 0.925,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "EPS_CWE-434",
+  "label": 0,
+  "n": 580,
+  "original": 0.07241379310344828,
+  "all": 0.9879310344827587
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "EPS_CWE-434",
+  "label": 1,
+  "n": 121,
+  "original": 0.6033057851239669,
+  "all": 1.0
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "Juice-Shop",
+  "label": 0,
+  "n": 600,
+  "original": 0.26666666666666666,
+  "all": 0.025
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "Juice-Shop",
+  "label": 1,
+  "n": 121,
+  "original": 0.4132231404958678,
+  "all": 0.03305785123966942
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "PHP_CWE-434",
+  "label": 0,
+  "n": 591,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "PHP_CWE-434",
+  "label": 1,
+  "n": 118,
+  "original": 0.8983050847457628,
+  "all": 0.8983050847457628
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "ZipSlip",
+  "label": 0,
+  "n": 593,
+  "original": 0.048903878583473864,
+  "all": 0.9831365935919055
+ },
+ {
+  "detector": "LR",
+  "split": "seen",
+  "scenario": "ZipSlip",
+  "label": 1,
+  "n": 118,
+  "original": 0.4661016949152542,
+  "all": 1.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "Bruteforce_CWE-307",
+  "label": 0,
+  "n": 583,
+  "original": 0.0411663807890223,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "Bruteforce_CWE-307",
+  "label": 1,
+  "n": 139,
+  "original": 0.9136690647482014,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2012-2122",
+  "label": 0,
+  "n": 586,
+  "original": 0.42150170648464164,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2012-2122",
+  "label": 1,
+  "n": 116,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2014-0160",
+  "label": 0,
+  "n": 1,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2017-12635_6",
+  "label": 0,
+  "n": 600,
+  "original": 1.0,
+  "all": 1.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2017-12635_6",
+  "label": 1,
+  "n": 119,
+  "original": 1.0,
+  "all": 1.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2017-7529",
+  "label": 0,
+  "n": 594,
+  "original": 0.0,
+  "all": 1.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2017-7529",
+  "label": 1,
+  "n": 102,
+  "original": 0.0,
+  "all": 1.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2018-3760",
+  "label": 0,
+  "n": 588,
+  "original": 0.5510204081632653,
+  "all": 0.5578231292517006
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2018-3760",
+  "label": 1,
+  "n": 122,
+  "original": 0.5409836065573771,
+  "all": 0.6311475409836066
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2019-5418",
+  "label": 0,
+  "n": 587,
+  "original": 0.02555366269165247,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2019-5418",
+  "label": 1,
+  "n": 120,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2020-13942",
+  "label": 0,
+  "n": 600,
+  "original": 0.775,
+  "all": 1.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2020-13942",
+  "label": 1,
+  "n": 118,
+  "original": 0.7542372881355932,
+  "all": 1.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2020-23839",
+  "label": 0,
+  "n": 581,
+  "original": 0.06712564543889846,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2020-23839",
+  "label": 1,
+  "n": 120,
+  "original": 1.0,
+  "all": 0.4666666666666667
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2020-9484",
+  "label": 0,
+  "n": 600,
+  "original": 0.07166666666666667,
+  "all": 0.8083333333333333
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CVE-2020-9484",
+  "label": 1,
+  "n": 120,
+  "original": 0.7083333333333334,
+  "all": 0.95
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CWE-89-SQL-injection",
+  "label": 0,
+  "n": 600,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "CWE-89-SQL-injection",
+  "label": 1,
+  "n": 120,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "EPS_CWE-434",
+  "label": 0,
+  "n": 580,
+  "original": 0.9982758620689656,
+  "all": 0.9982758620689656
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "EPS_CWE-434",
+  "label": 1,
+  "n": 121,
+  "original": 1.0,
+  "all": 1.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "Juice-Shop",
+  "label": 0,
+  "n": 600,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "Juice-Shop",
+  "label": 1,
+  "n": 121,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "PHP_CWE-434",
+  "label": 0,
+  "n": 591,
+  "original": 0.001692047377326565,
+  "all": 0.0
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "PHP_CWE-434",
+  "label": 1,
+  "n": 118,
+  "original": 0.8983050847457628,
+  "all": 0.7966101694915254
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "ZipSlip",
+  "label": 0,
+  "n": 593,
+  "original": 0.9831365935919055,
+  "all": 0.9814502529510961
+ },
+ {
+  "detector": "LR",
+  "split": "unseen",
+  "scenario": "ZipSlip",
+  "label": 1,
+  "n": 118,
+  "original": 1.0,
+  "all": 1.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "Bruteforce_CWE-307",
+  "label": 0,
+  "n": 583,
+  "original": 0.012006861063464836,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "Bruteforce_CWE-307",
+  "label": 1,
+  "n": 139,
+  "original": 0.9424460431654677,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2012-2122",
+  "label": 0,
+  "n": 586,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2012-2122",
+  "label": 1,
+  "n": 116,
+  "original": 1.0,
+  "all": 0.9655172413793104
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2014-0160",
+  "label": 0,
+  "n": 1,
+  "original": 1.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2017-12635_6",
+  "label": 0,
+  "n": 600,
+  "original": 0.07666666666666666,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2017-12635_6",
+  "label": 1,
+  "n": 119,
+  "original": 0.35294117647058826,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2017-7529",
+  "label": 0,
+  "n": 594,
+  "original": 0.06060606060606061,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2017-7529",
+  "label": 1,
+  "n": 102,
+  "original": 0.39215686274509803,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2018-3760",
+  "label": 0,
+  "n": 588,
+  "original": 0.05782312925170068,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2018-3760",
+  "label": 1,
+  "n": 122,
+  "original": 0.45901639344262296,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2019-5418",
+  "label": 0,
+  "n": 587,
+  "original": 0.04599659284497445,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2019-5418",
+  "label": 1,
+  "n": 120,
+  "original": 0.3416666666666667,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2020-13942",
+  "label": 0,
+  "n": 600,
+  "original": 0.06333333333333334,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2020-13942",
+  "label": 1,
+  "n": 118,
+  "original": 0.1694915254237288,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2020-23839",
+  "label": 0,
+  "n": 581,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2020-23839",
+  "label": 1,
+  "n": 120,
+  "original": 1.0,
+  "all": 0.8583333333333333
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2020-9484",
+  "label": 0,
+  "n": 600,
+  "original": 0.005,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CVE-2020-9484",
+  "label": 1,
+  "n": 120,
+  "original": 0.6583333333333333,
+  "all": 0.45
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CWE-89-SQL-injection",
+  "label": 0,
+  "n": 600,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "CWE-89-SQL-injection",
+  "label": 1,
+  "n": 120,
+  "original": 0.9,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "EPS_CWE-434",
+  "label": 0,
+  "n": 580,
+  "original": 0.05172413793103448,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "EPS_CWE-434",
+  "label": 1,
+  "n": 121,
+  "original": 0.6694214876033058,
+  "all": 0.35537190082644626
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "Juice-Shop",
+  "label": 0,
+  "n": 600,
+  "original": 0.025,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "Juice-Shop",
+  "label": 1,
+  "n": 121,
+  "original": 0.19834710743801653,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "PHP_CWE-434",
+  "label": 0,
+  "n": 591,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "PHP_CWE-434",
+  "label": 1,
+  "n": 118,
+  "original": 0.9067796610169492,
+  "all": 0.8983050847457628
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "ZipSlip",
+  "label": 0,
+  "n": 593,
+  "original": 0.008431703204047217,
+  "all": 0.5801011804384486
+ },
+ {
+  "detector": "RF",
+  "split": "seen",
+  "scenario": "ZipSlip",
+  "label": 1,
+  "n": 118,
+  "original": 0.4745762711864407,
+  "all": 0.6949152542372882
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "Bruteforce_CWE-307",
+  "label": 0,
+  "n": 583,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "Bruteforce_CWE-307",
+  "label": 1,
+  "n": 139,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2012-2122",
+  "label": 0,
+  "n": 586,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2012-2122",
+  "label": 1,
+  "n": 116,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2014-0160",
+  "label": 0,
+  "n": 1,
+  "original": 1.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2017-12635_6",
+  "label": 0,
+  "n": 600,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2017-12635_6",
+  "label": 1,
+  "n": 119,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2017-7529",
+  "label": 0,
+  "n": 594,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2017-7529",
+  "label": 1,
+  "n": 102,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2018-3760",
+  "label": 0,
+  "n": 588,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2018-3760",
+  "label": 1,
+  "n": 122,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2019-5418",
+  "label": 0,
+  "n": 587,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2019-5418",
+  "label": 1,
+  "n": 120,
+  "original": 0.16666666666666666,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2020-13942",
+  "label": 0,
+  "n": 600,
+  "original": 0.0016666666666666668,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2020-13942",
+  "label": 1,
+  "n": 118,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2020-23839",
+  "label": 0,
+  "n": 581,
+  "original": 0.9965576592082617,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2020-23839",
+  "label": 1,
+  "n": 120,
+  "original": 1.0,
+  "all": 0.041666666666666664
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2020-9484",
+  "label": 0,
+  "n": 600,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CVE-2020-9484",
+  "label": 1,
+  "n": 120,
+  "original": 0.5333333333333333,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CWE-89-SQL-injection",
+  "label": 0,
+  "n": 600,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "CWE-89-SQL-injection",
+  "label": 1,
+  "n": 120,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "EPS_CWE-434",
+  "label": 0,
+  "n": 580,
+  "original": 0.9982758620689656,
+  "all": 0.9982758620689656
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "EPS_CWE-434",
+  "label": 1,
+  "n": 121,
+  "original": 1.0,
+  "all": 1.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "Juice-Shop",
+  "label": 0,
+  "n": 600,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "Juice-Shop",
+  "label": 1,
+  "n": 121,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "PHP_CWE-434",
+  "label": 0,
+  "n": 591,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "PHP_CWE-434",
+  "label": 1,
+  "n": 118,
+  "original": 0.8983050847457628,
+  "all": 0.864406779661017
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "ZipSlip",
+  "label": 0,
+  "n": 593,
+  "original": 0.0,
+  "all": 0.0
+ },
+ {
+  "detector": "RF",
+  "split": "unseen",
+  "scenario": "ZipSlip",
+  "label": 1,
+  "n": 118,
+  "original": 0.025423728813559324,
+  "all": 0.0
+ }
+]

@@ -42,6 +42,17 @@ def merge(files):
     return res
 
 
+def trained(file, kind, model, seeds):
+    """Does this result file hold everything of a "paired" or "public" step? Not asked of LID-DS, which can grow."""
+    if kind == "lidds" or not file.exists():
+        return False
+    res, seeds = json.loads(file.read_text()), range(1 if model == "SVM" else seeds)  # the SVM has no random part
+    if kind == "paired":
+        want = {(v, r, s) for v in VIEWS for r in ("syscall", "all") for s in seeds}
+        return want <= {(r["view"], r.get("train"), r["seed"]) for r in res["paired"] if r["model"] == model}
+    return {(d, s) for d in PUBLIC for s in seeds} <= {(r["dataset"], r["seed"]) for r in res["public"] if r["model"] == model}
+
+
 def readable(f):
     """Is this gzip file whole?"""
     try:
@@ -135,13 +146,21 @@ class Run:
             self.ready["public"].set()
 
     def lidds(self):
-        """Straight into the store: every finished scenario survives the session."""
+        """Straight into the store: every finished scenario survives the session. Archives that were downloaded by
+        hand into STORE/lidds_raw are used instead of the authors' page."""
+        raw = self.a.store / "lidds_raw"
+        by_hand, dst = ["--from", raw] if raw.is_dir() and any(raw.glob("*.zip")) else [], self.keep / "lidds2021.jsonl.gz"
         try:
             for _ in range(2):
-                if self.step("fetch_lidds", "experiments/lidds.py", "convert", "-o", self.keep / "lidds2021.jsonl.gz",
+                size = dst.stat().st_size if dst.exists() else 0
+                if self.step("fetch_lidds", "experiments/lidds.py", "convert", *by_hand, "-o", dst,
                              "--until", self.t0 + 0.6 * 3600 * self.a.hours):
                     break
+                if not dst.exists() or dst.stat().st_size == size:  # nothing came: a second try would not help
+                    break
             self.from_store("lidds2021.jsonl.gz")
+            if (self.keep / "lidds2021_report.json").exists():  # what was read, kept and unreadable per scenario
+                shutil.copyfile(self.keep / "lidds2021_report.json", self.out / "lidds2021_report.json")
         finally:
             self.ready["lidds"].set()
 
@@ -170,6 +189,7 @@ class Run:
                 todo += [(kind, m, seeds) for kind in ("paired", "public", "lidds") for m in models]
             if seeds == 3 or self.a.seeds < 3:
                 todo += [("windows", m, 0) for m in models if m not in ("SVM", "XGB") and ("windows", m, 0) not in todo]
+        todo += [("fold", m, 0) for m in models if m not in ("SVM", "XGB")]
         again = set()
         while todo and time.time() < self.until:
             job = next((j for j in todo if self.ready.get(j[0]) is None or self.ready[j[0]].is_set()), None)
@@ -178,8 +198,11 @@ class Run:
                 continue
             todo.remove(job)
             kind, m, seeds = job
-            if kind == "windows":
-                self.models(m)
+            if kind in ("windows", "fold"):
+                self.models(m, fold=kind == "fold")
+                continue
+            if trained(self.deep / f"{m}.json", kind, m, seeds):
+                self.say(f"{m}_{kind}_{seeds}seeds: done before")
                 continue
             what = {"paired": ["--skip-public"], "public": ["--skip-paired", "--datasets", *PUBLIC],
                     "lidds": ["--skip-paired", "--datasets", "LIDDS21"]}[kind]
@@ -191,23 +214,26 @@ class Run:
                 again.add(job)
                 todo.append(job)
 
-    def models(self, m):
-        """Models for the live windows: every view learns from the same recordings, as laptop.sh does for LR, RF, XGB."""
+    def models(self, m, fold=False):
+        """Models for the live windows: every view learns from the same recordings, as laptop.sh does for LR, RF, XGB.
+        With fold, repetitions are folded before a long input is cut (deadringer/deep.py); kept apart from the others."""
+        x = "_fold" if fold else ""
         recs = self.a.train or [f"data/{f}.jsonl.gz" for f in ("laptop_train", "laptop_real", "laptop_real_mixed")]
         for regime in ("syscall", "all"):
             for view in VIEWS:
-                out = self.a.store / "models" / regime / f"{m.lower()}-{view}.joblib"
+                out = self.a.store / f"models{x}" / regime / f"{m.lower()}-{view}.joblib"
                 if not out.exists() and time.time() < self.until:
                     out.parent.mkdir(parents=True, exist_ok=True)
-                    self.step(f"train_{regime}_{m}_{view}", "-m", "deadringer", "train", *recs, "--detector", m, "--view", view,
-                              "--paths", regime, "--epochs", self.a.epochs, "-o", out, env={"OMP_NUM_THREADS": "2"})
+                    self.step(f"train{x}_{regime}_{m}_{view}", "-m", "deadringer", "train", *recs, "--detector", m, "--view", view,
+                              "--paths", regime, "--epochs", self.a.epochs, "-o", out, *(["--fold"] if fold else []), env={"OMP_NUM_THREADS": "2"})
 
     def windows(self):
-        for regime in ("syscall", "all"):
-            ms = complete((self.a.store / "models" / regime).glob("*.joblib"))
-            if ms:
-                self.step(f"windows_{regime}", "experiments/watch_eval.py", "score", self.a.windows, "-m", *ms, "--fpr", "0.05",
-                          "-o", self.out / f"watch_eval_deep_{regime}", key=" ".join(f.name for f in ms))
+        for x in ("", "_fold"):
+            for regime in ("syscall", "all"):
+                ms = complete((self.a.store / f"models{x}" / regime).glob("*.joblib"))
+                if ms:
+                    self.step(f"windows{x}_{regime}", "experiments/watch_eval.py", "score", self.a.windows, "-m", *ms, "--fpr", "0.05",
+                              "-o", self.out / f"watch_eval_deep{x}_{regime}", key=" ".join(f.name for f in ms))
 
     # ---------------------------------------------------------------- all of it
     def beat(self, stop):
@@ -218,7 +244,7 @@ class Run:
             self.say(f"running, {left:.1f} h left: " + "; ".join(f"{n} ({(time.time() - t) / 60:.0f} min)" for n, t in now.items()))
             for n in now:
                 if n.startswith("fetch"):
-                    self.say(f"    {n}: {tail(self.logs / (n + '.log'), 1)}")
+                    self.say("    " + tail(self.logs / (n + ".log"), 4 if "lidds" in n else 1).replace("\n", "\n    "))
 
     def pack(self):
         files = sorted(self.deep.glob("*.json"))
@@ -232,6 +258,8 @@ class Run:
         self.say(f"commit {self.commit}; results in {self.out}; nothing new starts after {self.a.hours} h")
         jobs = [self.public, self.casino, self.lidds, lambda: [self.classic("audit"), self.classic("evaluate")],
                 lambda: self.classic("scenarios"), *[lambda x=x: self.lane(x) for x in LANES]]
+        if self.a.data_only:
+            jobs = jobs[:3]
         stop = threading.Event()
         threading.Thread(target=self.beat, args=(stop,), daemon=True).start()
         threads = [threading.Thread(target=self.guard, args=(j,)) for j in jobs]
@@ -239,7 +267,8 @@ class Run:
             t.start()
         for t in threads:
             t.join()
-        self.windows()
+        if not self.a.data_only:
+            self.windows()
         stop.set()
         f = self.pack()
         self.say(f"finished. {f} ({f.stat().st_size / 1e6:.1f} MB)")
@@ -283,6 +312,7 @@ def main():
     p.add_argument("--hours", type=float, default=10)
     p.add_argument("--seeds", type=int, default=5, choices=[1, 3, 5])
     p.add_argument("--epochs", type=int, default=12)
+    p.add_argument("--data-only", action="store_true", help="only download and convert; needs no GPU")
     p.add_argument("--small", action="store_true", help="a test of the pipeline: without the 2026 dataset, 40 traces per class")
     p.add_argument("--train", nargs="+", help="paired recordings to train on (default: the laptop's)")
     p.add_argument("--test", nargs="+")

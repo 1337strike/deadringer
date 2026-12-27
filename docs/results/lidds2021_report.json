@@ -1,0 +1,86 @@
+{
+ "CVE-2012-2122.zip": {
+  "recordings": 1152,
+  "kept": 720,
+  "attacks": 120,
+  "unreadable": []
+ },
+ "Bruteforce_CWE-307.zip": {
+  "recordings": 1177,
+  "kept": 739,
+  "attacks": 139,
+  "unreadable": []
+ },
+ "CVE-2020-23839.zip": {
+  "recordings": 1147,
+  "kept": 720,
+  "attacks": 120,
+  "unreadable": []
+ },
+ "CWE-89-SQL-injection.zip": {
+  "recordings": 1150,
+  "kept": 720,
+  "attacks": 120,
+  "unreadable": []
+ },
+ "PHP_CWE-434.zip": {
+  "recordings": 1147,
+  "kept": 718,
+  "attacks": 118,
+  "unreadable": []
+ },
+ "CVE-2018-3760.zip": {
+  "recordings": 1129,
+  "kept": 722,
+  "attacks": 122,
+  "unreadable": []
+ },
+ "CVE-2020-9484.zip": {
+  "recordings": 1149,
+  "kept": 720,
+  "attacks": 120,
+  "unreadable": []
+ },
+ "CVE-2017-7529.zip": {
+  "recordings": 1110,
+  "kept": 719,
+  "attacks": 119,
+  "unreadable": []
+ },
+ "CVE-2019-5418.zip": {
+  "recordings": 1150,
+  "kept": 720,
+  "attacks": 120,
+  "unreadable": []
+ },
+ "Juice-Shop.zip": {
+  "recordings": 1151,
+  "kept": 721,
+  "attacks": 121,
+  "unreadable": []
+ },
+ "ZipSlip.zip": {
+  "recordings": 1147,
+  "kept": 718,
+  "attacks": 118,
+  "unreadable": []
+ },
+ "EPS_CWE-434.zip": {
+  "recordings": 1150,
+  "kept": 721,
+  "attacks": 121,
+  "unreadable": []
+ },
+ "CVE-2017-12635_6.zip": {
+  "recordings": 1138,
+  "kept": 719,
+  "attacks": 119,
+  "unreadable": []
+ },
+ "CVE-2020-13942.zip": {
+  "recordings": 1145,
+  "kept": 718,
+  "attacks": 118,
+  "unreadable": []
+ }
+}

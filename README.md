@@ -118,7 +118,7 @@ Each script runs on every path, so every episode has lookalikes on the other pat
 
 | Role | Dataset | Year | Tool | Traces | Duplicates, benign / attack | Attacks also benign | Length-only accuracy |
 |---|---|---|---|---|---|---|---|
-| main | LID-DS 2021 ([Grimmer et al., CRITIS 2022](https://doi.org/10.1007/978-3-031-35190-7_6)), Leipzig University | 2021 | Sysdig | not in `docs/results` yet: made in Colab (`LIDDS = True`) | | | |
+| main | LID-DS 2021 ([Grimmer et al., CRITIS 2022](https://doi.org/10.1007/978-3-031-35190-7_6)), Leipzig University | 2021 | Sysdig | 10,096 kept from 14 of 15 scenarios* | 1% / 1% | 0% | 0.71 |
 | support | WordPress containers ([Frasão et al., ISCC 2024](https://doi.org/10.1109/ISCC61673.2024.10733595)) | 2024 | Sysdig | 200 | 0% / 1% | 0% | 0.86 |
 | support | Linux HIDS dataset ([arXiv:2610.01250](https://arxiv.org/abs/2610.01250)) | 2026 | Sysdig | 1,618 captures, 122 M calls | 0% / 0% | 0% | 0.69 |
 | classic | DongTing ([Duan et al., JSS 2023](https://doi.org/10.1016/j.jss.2023.111745)) | 2022 | strace | 14,903 | 52% / 71% | 44% | 0.87 |
@@ -127,6 +127,8 @@ Each script runs on every path, so every episode has lookalikes on the other pat
 | audited only | PLAID ([Ring et al., DTRAP 2021](https://doi.org/10.1145/3461462); copy in DongTing) | 2021 | strace | 39,323 | 86% / 82% | 51% | 0.85 |
 
 - **Main:** LID-DS 2021, the established modern dataset: a university group, a peer-reviewed report, 15 scenarios with real exploits.
+  *All attack recordings and up to 600 normal ones per scenario are kept. CVE-2014-0160 is still missing: its archive was
+  misread, which left one normal recording of it in these results. The converter now reads it; the next run includes it.
 - **Support:** recent, with caveats. WordPress has only 200 traces; the 2026 dataset is a preprint.
 - **Classic:** old (ADFA-LD is from 2013), kept so that results can be compared with earlier work, not as evidence about today's systems.
 - **Audited only:** the audit's findings about them are results, but no detector is judged on them unless you pass
@@ -194,6 +196,33 @@ the last number for `mmap` says that mappings are visible, not that they are tol
 
 The first column is paid by every process on the machine while the sensor is loaded.
 
+### Sequence models
+
+Mean accuracy over five seeds on whole scripts ([`deep_models.json`](docs/results/laptop/deep_models.json), all detectors in
+[`accuracy.tex`](docs/results/laptop/paper/accuracy.tex)). Trained on the syscall path only:
+
+| | `syscall` view: syscall / uringq | `unified`: syscall / uringq | `object`: syscall / uringq |
+|---|---|---|---|
+| CNN | 0.944 / 0.506 | 0.945 / 0.507 | 0.934 / 0.931 |
+| GRU | 0.954 / 0.511 | 0.949 / 0.519 | 0.932 / 0.924 |
+| LSTM | 0.951 / 0.500 | 0.945 / 0.563 | 0.918 / 0.917 |
+| Transformer | 0.831 / 0.500 | 0.777 / 0.759 | 0.869 / 0.868 |
+| BERT | 0.833 / 0.500 | 0.784 / 0.773 | 0.868 / 0.866 |
+| DeepLog | 0.817 / 0.500 | 0.808 / 0.500 | 0.743 / 0.743 |
+
+A larger model does not help: on the syscall view every one of them ends at chance. The object view keeps what it has.
+**With every path in training, GRU and LSTM on the unified view are the best detectors here** (0.950 and 0.952 on
+`uringq`, against 0.938 and 0.936 on the object view).
+
+**In live windows the object view fails with these models**: AUC 0.51-0.60 over all paths, near chance, while CNN,
+GRU and LSTM on the unified view reach 0.93-0.98 when trained on every path. The cause is the input length, not the view.
+Sequence models read at most 1,024 tokens, a window beside fio holds about 23,000 in the object view, and what is left after
+the cut is mostly fio's own file. A Random Forest given the same cut input falls from 0.885 to 0.585. `train --fold` folds
+repetitions before the cut. On the development recording (other seeds) that lifts a CNN on the object view from 0.65 to
+0.98; on the test recording the
+object view rises to 0.65-0.85 with every path in training, and to 0.68-0.82 with the syscall path only. It then beats
+the unified view for DeepLog, and trails it for CNN and LSTM (0.78 and 0.79 against 0.96 and 0.98).
+
 ### Another machine, and attacks never seen
 
 [`docs/results/cross_machine.json`](docs/results/cross_machine.json), from `experiments/cross_machine.py`. The laptop (bare
@@ -227,7 +256,6 @@ detection: they flag most benign scripts there as well.
 
 These come from recordings made in an emulated VM: a second kernel and machine, and a reference for your own
 runs (see [`EXPERIMENTS.md`](EXPERIMENTS.md)).
-GRU and Transformer results come from the Colab notebook.
 
 ### 1. Detectors go blind when the I/O path changes
 
@@ -284,21 +312,32 @@ path. `python -m deadringer explore` draws both
   LR and RF balanced accuracy by at most 0.05 on every dataset judged so far: these labels are
   carried by other calls, so these datasets cannot show an `io_uring` evasion by
   themselves.
+- **On LID-DS 2021, the main dataset, detectors lose much of what they caught** when the I/O of each recording is
+  moved to `io_uring`: of the attacks that Random Forest detected, 54% go unnoticed, for LR 32%. XGBoost falls from 75%
+  to 23% of all attacks. SQPOLL gives about the same (54%, 38%, 23%). Read this with three limits: the
+  detectors are modest to begin with (balanced accuracy 0.79 and 0.81, 12-14% false alarms); LR also raises its false
+  alarms from 12% to 40%; and deleting the movable calls and retraining costs nothing (0.80), so the move makes traces
+  unfamiliar rather than removing the evidence. This is a simulated move; LID-DS holds no `io_uring` recordings.
+- Left out of training, a LID-DS scenario is hardly recognised: LR catches 56% of its attacks at 33% false alarms,
+  Random Forest 26% at 20% (mean over scenarios, unmoved traces). The same limit as for unseen attack families above.
 - On the 2026 dataset, moving the I/O of each capture to `io_uring` lets 62% of the
   attacks that LR detected go unnoticed (remote code execution: 100% detected before,
-  3% after; malware: 100% and 18%). Random Forest holds. This is the exception, not the
-  rule: under SQPOLL the same detector loses 11%, and on the other datasets LR loses
+  3% after; malware: 100% and 18%). Random Forest holds. Under SQPOLL
+  the same detector loses 11%, and on the three older or smaller datasets LR loses
   at most 3%. Share of detected attacks that go unnoticed after the move:
 
   | Dataset | LR, `io_uring` | LR, SQPOLL | RF, `io_uring` | RF, SQPOLL |
   |---|---|---|---|---|
+  | LID-DS 2021 | 32% | 38% | 54% | 54% |
   | Linux HIDS 2026 | 62% | 11% | 3% | 9% |
   | ADFA-LD | 1% | 3% | 22% | 17% |
   | DongTing | 0% | 0% | 1% | 2% |
   | WordPress | 0% | 0% | 0% | 0% |
 
   On WordPress nothing escapes because nearly every benign trace is flagged as well (95-100%).
-- LID-DS 2021, the main dataset, is not in these results yet. Its loader is; the numbers come from Colab.
+- Most sequence models lose attacks on the 2026 dataset too. Share of all attacks caught before / after / after with
+  SQPOLL: GRU 0.91 / 0.18 / 0.88, LSTM 0.92 / 0.19 / 0.92, BERT 0.87 / 0.35 / 0.91, Transformer 0.87 / 0.31 / 0.94,
+  SVM 0.86 / 0.25 / 0.72, CNN 0.95 / 0.77 / 0.93, XGBoost 0.91 / 0.89 / 0.78.
 - FHIDS and PLAID are audited only (see [Data](#data)): every kept attack trace of PLAID also occurs in
   FHIDS, as do 36% of its benign traces. PLAID and ADFA-LD come from the copies in DongTing's archive.
 - The rewrite is close to real recordings for our own scripts on `uring` (n-gram overlap 0.98)
@@ -309,8 +348,8 @@ path. `python -m deadringer explore` draws both
 - Its look-alike benign scenarios (sudoedit, SQL use, login, semtimedop) are flagged at
   67-100% while desktop scenarios are at 0%: the detectors separate the environment of
   the captures, not the behaviour.
-- Trained on one dataset and tested on another, balanced accuracy is 0.45-0.60 and
-  mostly 0.5: chance (four judged datasets, LR and RF).
+- Trained on one dataset and tested on another, balanced accuracy is 0.36-0.60 and
+  mostly 0.5: chance (five judged datasets, LR and RF).
 
 ### 3. Rules on LSM hooks
 
@@ -425,7 +464,7 @@ Linux HIDS dataset 2026 ([repository](https://github.com/TYLkhjy/A-Linux-HIDS-da
 FHIDS ([repository](https://github.com/yaozhiweics/syscall-dataset-1)), WordPress
 containers ([repository](https://github.com/Carmofrasao/hids-docker)), DongTing with its
 copies of PLAID and ADFA-LD ([Zenodo 6627050](https://doi.org/10.5281/zenodo.6627050)), LID-DS 2021
-([wiki with the download](https://github.com/LID-DS/LID-DS/wiki)), CasinoLimit
+([repository with the download](https://github.com/LID-DS/LID-DS)), CasinoLimit
 ([Zenodo 17256954](https://doi.org/10.5281/zenodo.17256954), CC BY 4.0), and
 Linux-based IoT malware ([Zenodo 25375611](https://zenodo.org/records/25375611)).
 
