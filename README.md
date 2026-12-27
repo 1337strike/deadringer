@@ -21,7 +21,7 @@ What is in it:
   variation?
 - **Deployment**: `train` saves a model, `detect` scores one program, `watch` scores a
   running process every few seconds, `calibrate` sets its alarm threshold from normal work on the host.
-- **Experiments**: real programs (fio, qemu-img, PostgreSQL 18), six public datasets
+- **Experiments**: real programs (fio, qemu-img, PostgreSQL 18), seven public datasets
   from 2013 to 2026 with an audit, and 2021-2025 Linux malware traces.
 - **A Colab notebook** for everything heavy: [`notebooks/deadringer_colab.ipynb`](notebooks/deadringer_colab.ipynb).
 
@@ -67,7 +67,7 @@ Experiment scripts:
 | Script | What it does |
 |---|---|
 | `experiments/real_programs.py` | record, analyse and evaluate fio, qemu-img and PostgreSQL 18 on both I/O paths, optionally with scripts beside them |
-| `experiments/public_data.py` | fetch, audit, rewrite, validate, evaluate six public datasets |
+| `experiments/public_data.py` | fetch, audit, rewrite, validate, evaluate seven public datasets |
 | `experiments/linuxhids26.py` | stream-convert the 2026 dataset (70 GB unpacked) to compact traces |
 | `experiments/malware_exposure.py` | stream the 2021-2025 Linux malware traces and measure what could move to `io_uring` |
 | `experiments/deep_models.py` | CNN, GRU, LSTM, Transformer, BERT, DeepLog, SVM and XGBoost on everything above (GPU) |
@@ -102,11 +102,12 @@ be recomputed from it. `./laptop.sh` records what is missing, trains, scores and
 | Dataset | Year | Tool | Traces | Duplicates, benign / attack | Attacks also benign | Length-only accuracy |
 |---|---|---|---|---|---|---|
 | Linux HIDS dataset ([arXiv:2610.01250](https://arxiv.org/abs/2610.01250)) | 2026 | Sysdig | 1,618 captures, 122 M calls | 0% / 0% | 0% | 0.69 |
-| WordPress containers | 2024 | Sysdig | 200 | 0% / 1% | 0% | 0.86 |
-| FHIDS | 2023 | eBPF | 14,154 | 83% / 77% | 39% | 0.88 |
-| DongTing | 2022 | strace | 14,903 | 52% / 71% | 44% | 0.87 |
+| LID-DS 2021 ([Grimmer et al., CRITIS 2022](https://doi.org/10.1007/978-3-031-35190-7_6)), Leipzig University | 2021 | Sysdig | run `public_data.py audit` after fetching with `--lidds` | | | |
+| WordPress containers ([Frasão et al., ISCC 2024](https://doi.org/10.1109/ISCC61673.2024.10733595)) | 2024 | Sysdig | 200 | 0% / 1% | 0% | 0.86 |
+| FHIDS (GitHub only, no paper found) | 2023 | eBPF | 14,154 | 83% / 77% | 39% | 0.88 |
+| DongTing ([Duan et al., JSS 2023](https://doi.org/10.1016/j.jss.2023.111745)) | 2022 | strace | 14,903 | 52% / 71% | 44% | 0.87 |
 | PLAID (copy in DongTing) | 2021 | strace | 39,323 | 86% / 82% | 51% | 0.85 |
-| ADFA-LD (copy in DongTing) | 2013 | auditd | 5,951 | 40% / 2% | 1% | 0.73 |
+| ADFA-LD ([Creech and Hu, WCNC 2013](https://doi.org/10.1109/WCNC.2013.6555301); copy in DongTing) | 2013 | auditd | 5,951 | 40% / 2% | 1% | 0.73 |
 | Linux IoT malware (exposure only) | 2021-2025 | strace | 26,588 of 47,248 records | | | |
 
 "Attacks also benign": attack traces equal to a benign trace after collapsing repeated
@@ -285,8 +286,8 @@ pickles: load only your own.
   `file_permission` hook. `collect --mmap` adds the hook on `mmap_file`, and `adaptive.py
   --levels none mmap` the attack that needs it. The same holds for truncation: `--truncate` adds
   `file_truncate` and `path_truncate` (Linux 6.2 or later), and `--levels none truncate` the wipe that needs
-  them (6.9 or later on the `io_uring` paths). These hooks compile, but they have not been run on a
-  live kernel yet, and no recording made with them is shipped.
+  them (6.9 or later on the `io_uring` paths). Both sets of hooks have recorded on a laptop
+  with kernel 7.3; no recording made with them is shipped yet.
 - **Two mimicking attacks are the benign behaviour.** At level `mimic`, the exfiltration runs the
   code of the sync and the beacon that of the fetch, so no behavioural detector can separate
   those segments. Read the AUC per family, which `adaptive.py score` prints, not only the pooled one.

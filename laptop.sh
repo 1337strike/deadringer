@@ -14,6 +14,14 @@ OUT=docs/results/laptop
 D=data
 mkdir -p "$OUT" models/syscall models/all models/dir models/hooks
 
+# The run takes long, and a branch switched meanwhile would mix two versions of the code.
+code() { cat laptop.sh deadringer/*.py experiments/*.py src/*.c src/*.h src/bpf/*.c Makefile | sha256sum; }
+CODE=$(code)
+same_code() {
+    [ "$(code)" = "$CODE" ] && return
+    echo "The code changed while this was running (another branch?). Check out the right one and start again."
+    exit 1
+}
 say() { printf '\n== %s\n' "$*"; }
 have() { [ -s "$1" ]; }
 # record FILE COMMAND...   run COMMAND as root unless FILE exists; the last argument pair is "-o FILE"
@@ -21,6 +29,7 @@ record() {
     local f=$1; shift
     if have "$f"; then return; fi
     if [ "$MODE" = score ]; then echo "missing, not recorded: $f"; return; fi
+    same_code
     say "record $f"
     sudo "$PY" "$@" -o "$f.part.gz"
     sudo chown "$(id -u):$(id -g)" "$f.part.gz"
@@ -33,6 +42,7 @@ score() {
     while [ "$1" != -- ]; do need+=("$1"); shift; done; shift
     if have "$r"; then return; fi
     for f in "${need[@]}"; do have "$f" || { echo "skipped $r: no $f"; return; }; done
+    same_code
     say "$r"
     "$PY" "$@"
 }
@@ -40,6 +50,7 @@ train() { # MODEL DETECTOR VIEW PATHS DATA...
     local m=$1 d=$2 v=$3 p=$4 f; shift 4
     if have "$m"; then return; fi
     for f in "$@"; do have "$f" || { echo "skipped $m: no $f"; return; }; done
+    same_code
     "$PY" -m deadringer train "$@" --detector "$d" --view "$v" --paths "$p" -o "$m" | tail -1
 }
 
@@ -62,7 +73,8 @@ record $D/laptop_mmap_seen.jsonl.gz experiments/adaptive.py record --levels none
 record $D/laptop_truncate_blind.jsonl.gz experiments/adaptive.py record --levels none truncate --first-seed 940001 --train-seed 990001
 record $D/laptop_truncate_seen.jsonl.gz experiments/adaptive.py record --levels none truncate --mmap --truncate --first-seed 940001 --train-seed 990001
 if ! have $OUT/overhead_fio.json && [ "$MODE" != score ]; then
-    say "overhead: leave the machine alone for about 20 minutes"
+    say "overhead: leave the machine alone for about 15 minutes"
+    same_code
     sudo "$PY" experiments/overhead.py --dir "$HOME" -o $OUT/overhead_fio.json
     sudo "$PY" -m deadringer bench --repeats 15 -o $OUT/overhead.json
     sudo chown -R "$(id -u):$(id -g)" $OUT
@@ -111,6 +123,7 @@ for a in mmap truncate; do
         $D/laptop_${a}_seen.jsonl.gz -m models/hooks/rf-object.joblib --retrain --train-data $D/laptop_train_hooks.jsonl.gz -o $OUT/${a}_seen
 done
 
+same_code
 say "tables and figures"
 "$PY" experiments/paper.py --results $OUT --public docs/results -o $OUT/paper
 

@@ -33,7 +33,7 @@ from deadringer.collect import ATTACKS, PATHS  # noqa: E402
 DETECTORS = ["LR", "RF", "SVM", "XGB", "CNN", "GRU", "LSTM", "Transformer", "BERT", "DeepLog", "STIDE", "IForest"]
 VIEWS = ["syscall", "unified", "object"]
 NAMES = {"FHIDS": "FHIDS", "WORDPRESS": "WordPress", "DONGTING": "DongTing", "PLAID": "PLAID", "ADFA": "ADFA-LD",
-         "LINUXHIDS26": "Linux HIDS"}
+         "LINUXHIDS26": "Linux HIDS", "LIDDS21": "LID-DS 2021"}
 
 
 def rows(cells):
@@ -145,7 +145,7 @@ def public_table(audit, ev):
     100%, nothing "escapes" only because the detector flags everything."""
     e = {(r["dataset"], r["detector"], r["variant"]): r["evaded"] for r in ev["own"]}
     fpr = {(r["dataset"], r["detector"]): r["fpr"] for r in ev["own"] if r["variant"] == "all"}
-    return rows([[NAMES[d["dataset"]], f"{d['benign']:,}", f"{d['attack']:,}", pct(d["dup_benign"]), pct(d["dup_attack"]),
+    return rows([[NAMES.get(d["dataset"], d["dataset"]), f"{d['benign']:,}", f"{d['attack']:,}", pct(d["dup_benign"]), pct(d["dup_attack"]),
                   pct(d["conflict"])] + [pct(e.get((d["dataset"], det, v))) for det in ("LR", "RF") for v in ("all", "all-sqpoll")]
                  + [pct(fpr.get((d["dataset"], det))) for det in ("LR", "RF")]
                  for d in audit["datasets"]])

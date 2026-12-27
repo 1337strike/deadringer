@@ -25,7 +25,10 @@ interrupted run continues. Results go to `docs/results/laptop/`, tables and figu
 programs installed), the sequence models (E5, Colab: put `deep_models.json` into `docs/results/laptop/`) and
 E9. The sections below say what each step does.
 
-After the results are in, tag the commit that the paper cites: `v0.9.0` has none of this.
+Do not switch branches while it runs: it stops when the code changes under it.
+
+After the results are in, tag the commit that the paper cites as `v0.11.0`. The tags `v0.9.0` and `v0.10.0`
+do not contain `laptop.sh`, `paper.py` or the results.
 
 ## Which command gives which result of the paper
 
@@ -128,6 +131,21 @@ python experiments/real_programs.py evaluate data/laptop_real2_mixed.jsonl.gz --
 python experiments/rules.py --train data/laptop_train.jsonl.gz --test data/laptop_test.jsonl.gz \
      --programs data/laptop_real2.jsonl.gz -o results/rules_real2.json
 ```
+
+### Public data: LID-DS 2021
+
+LID-DS 2021 (Leipzig University; Grimmer et al., "Dataset report: LID-DS 2021", CRITIS
+2022, LNCS 13723, doi 10.1007/978-3-031-35190-7_6) is the best-known modern system-call
+dataset for Linux: 15 container scenarios of real vulnerable services and real exploits.
+In Colab, `LIDDS = True` downloads it from the authors' share and converts it scenario by
+scenario; all attack recordings and up to 600 normal ones per scenario are kept. By hand:
+
+```bash
+python experiments/lidds.py list
+python experiments/lidds.py convert -o ~/deadringer-data/lidds2021.jsonl.gz
+```
+
+The audit, the io_uring rewrite and the deep models then include it as `LIDDS21`.
 
 ## E3. Sensor overhead (laptop only)
 
