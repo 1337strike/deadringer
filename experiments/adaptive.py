@@ -133,21 +133,54 @@ def judge(name, scores, eps, fpr):
     return out
 
 
+def compare(scores, base, eps, n=2000, rng_seed=42):
+    """AUC of each model minus that of the model named base, on the same recordings, per level, all paths together.
+    A refitted model ("+adaptive") is compared with the refitted base. The bootstrap resamples seeds, so the scripts of
+    one seed stay together on every path; two-sided p, Holm-adjusted over all comparisons."""
+    from deadringer.evaluate import holm
+    out = []
+    for name, s in scores.items():
+        refit = name.endswith("+adaptive")
+        b = base + "+adaptive" * refit
+        if name == b:
+            continue
+        for lv in ALL_LEVELS:
+            ix = [i for i, e in enumerate(eps) if e_label(e) == 0 or e["level"] == lv]
+            y = np.array([e_label(eps[i]) for i in ix])
+            if not y.any():
+                continue
+            sa, sb, seeds = np.asarray(s)[ix], np.asarray(scores[b])[ix], np.array([eps[i]["seed"] for i in ix])
+            uniq, rng, v = np.unique(seeds), np.random.default_rng(rng_seed), []
+            rows = {u: np.flatnonzero(seeds == u) for u in uniq}
+            for _ in range(n):
+                k = np.concatenate([rows[u] for u in rng.choice(uniq, len(uniq))])
+                v.append(auc(y[k], sa[k]) - auc(y[k], sb[k]))
+            v = np.array(v)
+            out.append({"a": name, "b": b, "level": lv, "delta_auc": auc(y, sa) - auc(y, sb),
+                        "ci": [float(x) for x in np.quantile(v, [0.025, 0.975])],
+                        "p": float(min(1.0, 2 * max(1 / n, min((v <= 0).mean(), (v >= 0).mean()))))})
+    for r, q in zip(out, holm([r["p"] for r in out])):
+        r["p_holm"] = q
+    return out
+
+
 def e_label(e):
     return e["label"]
 
 
-def score(data, models, out, fpr, retrain, train_files):
+def score(data, models, out, fpr, retrain, train_files, against=None):
     from deadringer.collect import load
     from deadringer.model import load as load_model
     from deadringer.model import score as score_model
     from deadringer.model import train as train_model
     meta, eps = load(data)
     test = [e for e in eps if e["stage"] == "test"]
-    rows = []
+    rows, scores = [], {}
+    if against and against not in [Path(f).stem for f in models]:
+        raise SystemExit(f"--against {against}: name one of the models, without .joblib")
     for f in models:
         m = load_model(f)
-        s = score_model(m, test, 1.0)[0]
+        s = scores[Path(f).stem] = list(score_model(m, test, 1.0)[0])
         rows += judge(Path(f).stem, list(s), test, fpr)
         if retrain:
             if not train_files:
@@ -156,11 +189,13 @@ def score(data, models, out, fpr, retrain, train_files):
             from deadringer.collect import load as load_data
             base = [e for t in train_files for e in load_data(t)[1]]
             m2 = train_model(base + extra, m["view"], m["name"], m["paths"])
-            s2 = score_model(m2, test, 1.0)[0]
+            s2 = scores[Path(f).stem + "+adaptive"] = list(score_model(m2, test, 1.0)[0])
             rows += judge(Path(f).stem + "+adaptive", list(s2), test, fpr)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "adaptive.json").write_text(json.dumps({"recording": meta, "fpr": fpr, "rows": rows}, indent=1))
+    deltas = compare(scores, against, test) if against else []
+    res = {"recording": meta, "fpr": fpr, "rows": rows, **({"against": against, "delta_auc": deltas} if against else {})}
+    (out / "adaptive.json").write_text(json.dumps(res, indent=1))
     plot(rows, out)
     print(f"\nAUC against benign scripts of the same seeds [95% CI], and detection at {fpr:.0%} false alarms")
     levels = [lv for lv in ALL_LEVELS if any(r["level"] == lv for r in rows)]
@@ -184,6 +219,9 @@ def score(data, models, out, fpr, retrain, train_files):
             print(f"  {r['model']:<26}{r['level']:<9}" + "  ".join(
                 f"{a}{'*' if a in TWINS and r['level'] in ('mimic', 'both') else ''} {v['auc']:.2f}"
                 f" [{v['ci'][0]:.2f}, {v['ci'][1]:.2f}]" for a, v in r["family_auc"].items()))
+    for r in deltas:
+        print(f"  {r['a']:<26}{r['level']:<9}AUC {r['delta_auc']:+.3f} [{r['ci'][0]:+.3f}, {r['ci'][1]:+.3f}] against {r['b']},"
+              f" Holm p {r['p_holm']:.3g}")
     print(f"\nwritten to {out}/")
 
 
@@ -232,12 +270,13 @@ def main():
     c.add_argument("--fpr", type=float, default=0.05)
     c.add_argument("--retrain", action="store_true", help="also refit each model with adaptive training attacks")
     c.add_argument("--train-data", nargs="*", default=[], help="the recordings the models were trained on")
+    c.add_argument("--against", help="also test the AUC of every other model against this one (its file name without .joblib)")
     c.add_argument("-o", "--out", default="results/adaptive")
     a = p.parse_args()
     if a.cmd == "record":
         record(a.out, a.n, a.n_train, a.first_seed, a.train_seed, a.paths, a.levels, a.mmap, a.truncate)
     else:
-        score(a.data, a.models, a.out, a.fpr, a.retrain, a.train_data)
+        score(a.data, a.models, a.out, a.fpr, a.retrain, a.train_data, a.against)
 
 
 if __name__ == "__main__":

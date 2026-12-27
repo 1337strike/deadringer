@@ -187,6 +187,21 @@ when every path is in training.
 A hook alone does not help: the detector has to have seen such attacks. No benign script here maps files, so
 the last number for `mmap` says that mappings are visible, not that they are told apart from benign ones.
 
+The unified view sees both calls without a new hook, but the RF trained on every path does not use them until it has seen such
+attacks: 0.70 for `mmap` and 0.11 for `ftruncate` as trained, 1.00 for both after retraining (`mmap_unified`, `truncate_unified`).
+
+**Mimicry.** AUC of the RF, trained and tested on every path (`adaptive_dir`); the second number after retraining on such attacks:
+
+| Attack | `unified` | `object` | `objdir` |
+|---|---|---|---|
+| as in training | 0.96 / 0.95 | 0.97 / 0.97 | 0.98 / 0.98 |
+| slow | 0.90 / 0.90 | 0.87 / 0.89 | 0.93 / 0.94 |
+| mimic | 0.56 / 0.61 | 0.60 / 0.69 | 0.71 / 0.82 |
+| both | 0.53 / 0.60 | 0.54 / 0.62 | 0.64 / 0.75 |
+
+Copying benign behaviour defeats the unified view as well. The object view is not significantly better than it at any level;
+the directory classes are, at `mimic` before and after retraining (Holm p = 0.016).
+
 **Cost.** Loss of fio throughput, median of 15 rounds:
 
 | | loaded, fio not recorded | fio recorded |
@@ -240,7 +255,8 @@ things at once: its events come from LSM hooks, and they are grouped by kernel o
 - **On whole scripts it takes both.** Hooks alone bring back about two thirds of what queued requests cost; grouping them by object brings
   back the rest. With one request in flight, grouping changes nothing (RF) or costs a little (LR). The VM shows the same steps.
 - **Throwing the order away is no substitute**: 1-grams give the same accuracy on every path, but a low one.
-- **In live windows grouping brings no gain.** Hooks in time order do as well as grouped ones, and with every path in training LR is
+- **In live windows grouping brings no gain.** Hooks in time order do as well as grouped ones, neither differs significantly from
+  the unified view, and with every path in training LR is
   significantly better on them than on the object view. Do not choose the object view for live windows.
 
 ### Another machine, and attacks never seen
@@ -336,11 +352,15 @@ path. `python -m deadringer explore` draws both
   moved to `io_uring`: of the attacks that Random Forest detected, 62% go unnoticed, for LR 44%. XGBoost falls from 81%
   to 25% of all attacks. SQPOLL gives 62%, 53% and 22%. Read this with three limits: the detectors are modest to begin
   with (balanced accuracy 0.81-0.84, 11-13% false alarms); LR also raises its false alarms from 11% to 28%; and
-  deleting the movable calls and retraining costs little (0.81 to 0.79 for LR, 0.82 to 0.81 for Random Forest), so the
-  move makes traces unfamiliar rather than removing the evidence. This is a simulated move; LID-DS holds no `io_uring`
+  retraining brings it back (next point), so the move makes traces unfamiliar rather than removing the evidence. This is a simulated move; LID-DS holds no `io_uring`
   recordings. It also moves the I/O of the whole recorded program, which here is the victim's service: read it as a
   monitored service that migrates to `io_uring`, not as an attacker who evades. (Of 1,390 attacks that Random Forest had
   detected it loses 860, 62%, and gains 56 others, so its recall falls from 78% to 33%.)
+- **Retraining repairs most of it** ([`public_retrain.json`](docs/results/public_retrain.json), `public_data.py retrain`). Trained and
+  tested on moved traces, Random Forest detects 77% of the LID-DS attacks (78% before the move, 33% without retraining) and LR 71%
+  (73%, 54%), at 15% and 13% false alarms (13% and 11% before). Under SQPOLL it is 76% and 71%. Training on original and
+  moved traces together serves both: 78% and 77% for Random Forest. LR is back at 92% on the 2026 dataset, Random Forest at 92% on ADFA-LD, and
+  the false alarms on WordPress fall from at least 96% to at most 10%. The retraining data are rewritten traces too.
 - The sequence models lose accuracy there too, balanced from 0.74-0.79 to 0.63-0.68: they catch fewer attacks (73-76%
   before, 58-70% after), and CNN, GRU and LSTM also flag about twice as many benign recordings (GRU 21% to 39%).
   DeepLog is weak before the move (0.63) and flags nearly everything after it.

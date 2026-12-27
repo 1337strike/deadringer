@@ -332,6 +332,15 @@ def test_adaptive_scores_every_family_on_its_own():
     assert r["family_auc"]["wipe"]["n"] == 10
 
 
+def test_adaptive_compares_every_model_with_the_unified_view():
+    from experiments.adaptive import compare
+    eps = [{"seed": i, "path": "uring", "label": y, "level": "mimic" if y else "none"} for i in range(20) for y in (0, 1)]
+    good, blind = [float(e["label"]) for e in eps], [0.5] * 40
+    r = compare({"u": blind, "o": good, "u+adaptive": good, "o+adaptive": good}, "u", eps)
+    assert [(x["a"], x["b"], x["level"]) for x in r] == [("o", "u", "mimic"), ("o+adaptive", "u+adaptive", "mimic")]
+    assert r[0]["delta_auc"] == 0.5 and r[0]["p_holm"] < 0.01 and r[1]["delta_auc"] == 0 and r[1]["p_holm"] == 1
+
+
 def test_window_models_are_compared_on_equal_training_data():
     from experiments.watch_eval import model_pairs, unmatched
     pairs = model_pairs(["rf-object", "rf-syscall", "rf-unified", "lr-object"])
@@ -700,3 +709,24 @@ def test_ablation_variants_split_the_object_view():
     assert whole[len(part):] == ["open_failed", "|", "|", "op:open", "op:open", "op:open", "op:read"]
     assert VARIANTS["lsm-flat"][0](ep) == ["file_open", "file_open", "file_read", "file_write"]  # time order, not grouped
     assert part[:2] == ["file_open", "file_read"]  # grouped
+
+
+def test_retraining_on_moved_traces(tmp_path, monkeypatch):
+    """The label sits in a call that io_uring cannot move, so training on moved traces must bring detection back."""
+    import json
+    import random
+    from experiments import public_data as pd
+    rng = random.Random(0)
+    rows = []
+    for i in range(240):
+        t = rng.choices(["openat", "read", "write", "close", "futex", "brk"], k=60)
+        if i % 2:
+            t[rng.randrange(60)] = "ptrace"
+        rows.append((t, i % 2, "s"))
+    monkeypatch.setattr(pd, "LOADERS", {"LIDDS21": lambda cache: rows})
+    pd.retrain(tmp_path, tmp_path / "r.json", 2000)
+    r = {(x["detector"], x["rewrite"], x["trained_on"], x["tested_on"]): x for x in json.loads((tmp_path / "r.json").read_text())}
+    assert len(r) == 2 * 2 * 6
+    assert r["LR", "all", "original", "original"]["lost"] == 0
+    assert r["LR", "all", "moved", "moved"]["ba"] > 0.9 and r["LR", "all", "both", "original"]["ba"] > 0.9
+    assert all(0 <= x["twin"] <= 1 for x in r.values())

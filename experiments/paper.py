@@ -13,6 +13,7 @@ exists:
                                   and not detectors
     public.tex                    the public datasets: duplicates, attacks that escape after the move, false positives after it
     public_change.tex             the same, as recall and false-positive rate before and after the move
+    public_retrain.tex            recall and false-positive rate before the move / after it / after it, trained on moved traces
     ablation.tex                  LSM hooks against grouping by object: accuracy on whole scripts, AUC in live windows
     exposure.tex                  share of calls with an io_uring operation: malware traces, and pentesters' audited actions
     machines.tex, unseen.tex      trained on one machine, tested on the other; and with an unseen attack family
@@ -172,6 +173,15 @@ def public_change_table(audit, ev):
     return rows(out)
 
 
+def public_retrain_table(res):
+    """Trained and tested on original traces / trained on original, tested on moved / trained and tested on moved."""
+    e = {(r["dataset"], r["detector"], r["trained_on"], r["tested_on"]): r for r in res if r["rewrite"] == "all"}
+    steps = (("original", "original"), ("original", "moved"), ("moved", "moved"))
+    return rows([[NAMES.get(n, n)] + ["/".join(f"{100 * e[n, det, a, b][x]:.0f}" for a, b in steps)
+                                      for det in ("LR", "RF") for x in ("recall", "fpr")]
+                 for n in dict.fromkeys(r["dataset"] for r in res)])
+
+
 def ablation_table(res):
     """Trained on the syscall path only; per detector: accuracy on syscall and uringq, AUC of the windows of all paths."""
     acc = {(r["variant"], r["detector"], r["test"]): r["accuracy"] for r in res["whole"]
@@ -294,8 +304,8 @@ def main():
         put("ablation.tex", ablation_table(r))
     if s := read(a.results / "paired/summary.json"):
         put("families.tex", family_table(s))
-    for regime in ("syscall", "all"):
-        if s := read(a.results / f"watch_eval_{regime}/summary.json"):
+    for regime in ("syscall", "all", "all_script"):  # all_script: threshold set on windows that hold a script
+        if s := read(a.results / f"watch_eval_{regime}/summary.json", needed=regime != "all_script"):
             if s.get("unmatched_pairs"):
                 print(f"WARNING: watch_eval_{regime} compares models with different training data: {s['unmatched_pairs']}")
             put(f"windows_{regime}.tex", window_table(s))
@@ -311,6 +321,8 @@ def main():
     if audit and ev:
         put("public.tex", public_table(audit, ev))
         put("public_change.tex", public_change_table(audit, ev))
+    if r := read(a.public / "public_retrain.json"):
+        put("public_retrain.tex", public_retrain_table(r))
     malware, casino = read(a.public / "malware_exposure.json"), read(a.public / "casinolimit_exposure.json")
     if malware or casino:
         put("exposure.tex", exposure_table(malware, casino))
@@ -320,7 +332,8 @@ def main():
     rules, products = read(a.results / "rules.json"), read(a.results / "products.json")
     if rules or products:
         put("rules.tex", rules_table(rules, products))
-    for name in ("adaptive", "adaptive_dir", "mmap_blind", "mmap_seen", "truncate_blind", "truncate_seen"):
+    for name in ("adaptive", "adaptive_dir", "mmap_blind", "mmap_seen", "mmap_unified",
+                 "truncate_blind", "truncate_seen", "truncate_unified"):
         if r := read(a.results / name / "adaptive.json", needed=name.startswith("adaptive")):
             put(f"{name}.tex", adaptive_table(r))
     if r := read(a.results / "overhead_fio.json"):

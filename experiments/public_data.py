@@ -5,6 +5,7 @@
     python experiments/public_data.py validate                 # is the rewrite faithful?
     python experiments/public_data.py evaluate --cache ~/deadringer-data
     python experiments/public_data.py scenarios --cache ~/deadringer-data   # LID-DS 2021 and the 2026 dataset
+    python experiments/public_data.py retrain   --cache ~/deadringer-data   # LID-DS 2021: train on moved traces, too
 
 Every dataset has a role (ROLE): LID-DS 2021 carries the argument, WordPress and the 2026
 dataset support it, ADFA-LD and DongTing allow comparison with earlier work. FHIDS and
@@ -359,9 +360,9 @@ def validate(pilot, real, out):
 
 
 # ------------------------------------------------------------------ evaluation
-def evaluate(cache, out, cap, audit_only_too=False):
-    from deadringer.detectors import DETECTORS
-    from deadringer.evaluate import metrics
+def sample(cache, cap):
+    """The cleaned datasets, at most cap traces per class. All present datasets are drawn from one generator, so the
+    sample of one is the same in evaluate and retrain only if the same datasets are in the cache."""
     data = {n: clean(list(f(cache))) for n, f in LOADERS.items()}
     data = {n: rows for n, rows in data.items() if rows}
     rng = np.random.default_rng(42)
@@ -371,6 +372,13 @@ def evaluate(cache, out, cap, audit_only_too=False):
             i = [k for k, r in enumerate(rows) if r[1] == c]
             keep += sorted(rng.permutation(i)[:cap])
         data[n] = [(r[0][:LIMIT.get(n, 4000)], r[1], r[2]) for r in (rows[k] for k in keep)]
+    return data
+
+
+def evaluate(cache, out, cap, audit_only_too=False):
+    from deadringer.detectors import DETECTORS
+    from deadringer.evaluate import metrics
+    data = sample(cache, cap)
     # Only now: the samples are drawn from one generator, so leaving a dataset out must not change the others'.
     data = {n: data[n] for n in by_role(data) if judged(n, audit_only_too)}
     own, cross, no_io = [], [], []
@@ -415,6 +423,53 @@ def evaluate(cache, out, cap, audit_only_too=False):
     res = {"cap": cap, "own": own, "cross": cross, "without_io_calls": no_io}
     Path(out).write_text(json.dumps(res, indent=1))
     report(res, audit_only_too)
+
+
+def retrain(cache, out, cap, names=("LIDDS21",), detectors=("LR", "RF")):
+    """Does training on moved traces bring the detection back? Same sample, folds and detectors as evaluate.
+
+    trained on   original (as in evaluate) | moved: the same training traces after the rewrite | both: the two together
+    tested on    original | moved
+
+    Two different traces can become equal by the move. "twin" is the share of moved test traces with an equal one (after
+    collapsing repeats) in the training folds, and the "no_twin" numbers leave those out, so that recognising a trace
+    is not taken for detecting an attack."""
+    from deadringer.detectors import DETECTORS
+    from deadringer.evaluate import metrics
+    data, res = sample(cache, cap), []
+    for n in names:
+        if n not in data:
+            sys.exit(f"{n} is not in {cache}")
+        y, folds = grouped_folds(data[n], by_group=n in BY_GROUP)
+        X = [r[0] for r in data[n]]
+        for how in ("all", "all-sqpoll"):
+            M = [rewrite(t, how) for t in X]
+            fam, twin = [family(t) for t in M], np.zeros(len(y), bool)
+            for tr, te in folds:
+                known = {fam[i] for i in tr}
+                twin[te] = [fam[i] in known for i in te]
+            for det in detectors:
+                pred = {(a, b): np.zeros(len(y), int) for a in ("original", "moved", "both") for b in ("original", "moved")}
+                for tr, te in folds:
+                    for a, sets in (("original", [X]), ("moved", [M]), ("both", [X, M])):
+                        d = DETECTORS[det]()
+                        d.clf.set_params(class_weight="balanced")
+                        d.fit([Z[i] for Z in sets for i in tr], np.concatenate([y[tr]] * len(sets)))
+                        for b, Z in (("original", X), ("moved", M)):
+                            pred[a, b][te] = d.predict([Z[i] for i in te])
+                hit = (y == 1) & (pred["original", "original"] == 1)
+                for (a, b), p in pred.items():
+                    res.append({"dataset": n, "detector": det, "rewrite": how, "trained_on": a, "tested_on": b,
+                                **metrics(y, p), "ba": balanced(y, p), "lost": float((p[hit] == 0).mean()),
+                                "twin": float(twin.mean()), "ba_no_twin": balanced(y[~twin], p[~twin]),
+                                "recall_no_twin": float(p[~twin & (y == 1)].mean()) if (~twin & (y == 1)).any() else None,
+                                "fpr_no_twin": float(p[~twin & (y == 0)].mean()) if (~twin & (y == 0)).any() else None})
+                Path(out).write_text(json.dumps(res, indent=1))  # after every detector: a broken session keeps the rest
+                print(f"\n{n}, {det}, {how}: {twin.mean():.1%} of the moved traces have a twin in training\n"
+                      f"{'trained on':<11}{'tested on':<11}{'recall':>8}{'FPR':>8}{'bal.acc':>9}{'lost':>8}{'bal.acc without twins':>23}")
+                for x in res[-6:]:
+                    print(f"{x['trained_on']:<11}{x['tested_on']:<11}{x['recall']:>8.3f}{x['fpr']:>8.3f}{x['ba']:>9.3f}"
+                          f"{x['lost']:>8.1%}{x['ba_no_twin'] or float('nan'):>23.3f}", flush=True)
 
 
 def scenarios(cache, out, name="LINUXHIDS26"):
@@ -484,7 +539,7 @@ def report(res, audit_only_too=False):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["fetch", "audit", "validate", "evaluate", "report", "scenarios"])
+    ap.add_argument("cmd", choices=["fetch", "audit", "validate", "evaluate", "report", "scenarios", "retrain"])
     ap.add_argument("--cache", type=Path, default=Path.home() / "deadringer-data")
     ap.add_argument("--out", type=Path, default=Path("docs/results"))
     ap.add_argument("--cap", type=int, default=2000, help="traces per class and dataset")
@@ -492,6 +547,7 @@ if __name__ == "__main__":
     ap.add_argument("--real", default="data/real.jsonl.gz", help="validate: recordings of real programs (default: the VM's)")
     ap.add_argument("--big", action="store_true", help="fetch: also the 2026 dataset (4.4 GB)")
     ap.add_argument("--lidds", action="store_true", help="fetch: also LID-DS 2021 (large; converted scenario by scenario)")
+    ap.add_argument("--datasets", nargs="+", default=["LIDDS21"], help="retrain: which datasets")
     ap.add_argument("--audit-only-too", action="store_true",
                     help="evaluate, report: also judge detectors on FHIDS and PLAID, which are otherwise only audited")
     a = ap.parse_args()
@@ -505,6 +561,8 @@ if __name__ == "__main__":
     elif a.cmd == "scenarios":
         for name, file in (("LIDDS21", "lidds21_scenarios.json"), ("LINUXHIDS26", "linuxhids26_scenarios.json")):
             scenarios(a.cache, a.out / file, name)
+    elif a.cmd == "retrain":
+        retrain(a.cache, a.out / "public_retrain.json", a.cap, a.datasets)
     elif a.cmd == "report":
         report(json.loads((a.out / "public_evaluation.json").read_text()), a.audit_only_too)
     else:
