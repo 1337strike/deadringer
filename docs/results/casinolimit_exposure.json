@@ -1,0 +1,854 @@
+{
+ "instances": 114,
+ "actions": 8274,
+ "techniques": 66,
+ "audited_calls": 4896255,
+ "calls_movable": {
+  "all": 0.889907694758545,
+  "n": 114,
+  "median": 0.8987023555063054,
+  "q1": 0.7564167513615814,
+  "q3": 0.9828019343753465
+ },
+ "actions_gone": {
+  "all": 0.2135605511240029,
+  "n": 114,
+  "median": 0.2314207650273224,
+  "q1": 0.14464285714285713,
+  "q3": 0.31790465631929044
+ },
+ "without_socket": {
+  "calls_movable": {
+   "all": 0.35592897020273656,
+   "n": 114,
+   "median": 0.4196604786526332,
+   "q1": 0.16862229626134062,
+   "q3": 0.7580744581033992
+  },
+  "actions_gone": {
+   "all": 0.14672467971960357,
+   "n": 114,
+   "median": 0.15599746139200338,
+   "q1": 0.07702220459952419,
+   "q3": 0.25
+  }
+ },
+ "actions_exec": {
+  "all": 0.7518733381677544,
+  "n": 114,
+  "median": 0.7274535809018567,
+  "q1": 0.6578638497652582,
+  "q3": 0.8241750358680057
+ },
+ "calls": [
+  {
+   "call": "socket",
+   "n": 2614496,
+   "movable": true
+  },
+  {
+   "call": "openat",
+   "n": 1623062,
+   "movable": true
+  },
+  {
+   "call": "execve",
+   "n": 477226,
+   "movable": false
+  },
+  {
+   "call": "rmdir",
+   "n": 33577,
+   "movable": true
+  },
+  {
+   "call": "rename",
+   "n": 28032,
+   "movable": true
+  },
+  {
+   "call": "read",
+   "n": 22682,
+   "movable": true
+  },
+  {
+   "call": "connect",
+   "n": 17412,
+   "movable": true
+  },
+  {
+   "call": "nanosleep",
+   "n": 16238,
+   "movable": false
+  },
+  {
+   "call": "unlink",
+   "n": 10147,
+   "movable": true
+  },
+  {
+   "call": "futex",
+   "n": 7973,
+   "movable": false
+  },
+  {
+   "call": "fchmod",
+   "n": 7903,
+   "movable": false
+  },
+  {
+   "call": "fchown",
+   "n": 7685,
+   "movable": false
+  },
+  {
+   "call": "socketcall",
+   "n": 6661,
+   "movable": false
+  },
+  {
+   "call": "epoll_wait",
+   "n": 4926,
+   "movable": false
+  },
+  {
+   "call": "write",
+   "n": 3287,
+   "movable": true
+  },
+  {
+   "call": "getrandom",
+   "n": 2896,
+   "movable": false
+  },
+  {
+   "call": "chmod",
+   "n": 2304,
+   "movable": false
+  },
+  {
+   "call": "unlinkat",
+   "n": 1807,
+   "movable": true
+  },
+  {
+   "call": "getxattr",
+   "n": 1535,
+   "movable": true
+  },
+  {
+   "call": "epoll_ctl",
+   "n": 1238,
+   "movable": false
+  },
+  {
+   "call": "rt_sigaction",
+   "n": 783,
+   "movable": false
+  },
+  {
+   "call": "chown",
+   "n": 660,
+   "movable": false
+  },
+  {
+   "call": "lchown",
+   "n": 612,
+   "movable": false
+  },
+  {
+   "call": "close",
+   "n": 589,
+   "movable": true
+  },
+  {
+   "call": "sendto",
+   "n": 520,
+   "movable": true
+  },
+  {
+   "call": "sched_yield",
+   "n": 509,
+   "movable": false
+  },
+  {
+   "call": "mount",
+   "n": 457,
+   "movable": false
+  },
+  {
+   "call": "lgetxattr",
+   "n": 159,
+   "movable": false
+  },
+  {
+   "call": "fchownat",
+   "n": 153,
+   "movable": false
+  },
+  {
+   "call": "fchmodat",
+   "n": 145,
+   "movable": false
+  },
+  {
+   "call": "rt_sigprocmask",
+   "n": 102,
+   "movable": false
+  },
+  {
+   "call": "mmap2",
+   "n": 80,
+   "movable": false
+  },
+  {
+   "call": "umount2",
+   "n": 60,
+   "movable": false
+  },
+  {
+   "call": "sigaltstack",
+   "n": 58,
+   "movable": false
+  },
+  {
+   "call": "gettid",
+   "n": 50,
+   "movable": false
+  },
+  {
+   "call": "set_thread_area",
+   "n": 33,
+   "movable": false
+  },
+  {
+   "call": "clone",
+   "n": 28,
+   "movable": false
+  },
+  {
+   "call": "setxattr",
+   "n": 20,
+   "movable": true
+  },
+  {
+   "call": "fsetxattr",
+   "n": 18,
+   "movable": true
+  },
+  {
+   "call": "fcntl64",
+   "n": 18,
+   "movable": false
+  },
+  {
+   "call": "mkdir",
+   "n": 11,
+   "movable": true
+  },
+  {
+   "call": "open",
+   "n": 8,
+   "movable": true
+  },
+  {
+   "call": "pipe2",
+   "n": 8,
+   "movable": false
+  },
+  {
+   "call": "madvise",
+   "n": 7,
+   "movable": false
+  },
+  {
+   "call": "sched_getaffinity",
+   "n": 7,
+   "movable": false
+  },
+  {
+   "call": "renameat",
+   "n": 6,
+   "movable": true
+  },
+  {
+   "call": "mknodat",
+   "n": 6,
+   "movable": false
+  },
+  {
+   "call": "uname",
+   "n": 6,
+   "movable": false
+  },
+  {
+   "call": "brk",
+   "n": 6,
+   "movable": false
+  },
+  {
+   "call": "readlinkat",
+   "n": 5,
+   "movable": false
+  },
+  {
+   "call": "epoll_create1",
+   "n": 5,
+   "movable": false
+  },
+  {
+   "call": "set_tid_address",
+   "n": 4,
+   "movable": false
+  },
+  {
+   "call": "exit_group",
+   "n": 4,
+   "movable": false
+  },
+  {
+   "call": "fstatat64",
+   "n": 4,
+   "movable": false
+  },
+  {
+   "call": "getuid32",
+   "n": 3,
+   "movable": false
+  },
+  {
+   "call": "getpid",
+   "n": 3,
+   "movable": false
+  },
+  {
+   "call": "link",
+   "n": 2,
+   "movable": true
+  },
+  {
+   "call": "symlinkat",
+   "n": 2,
+   "movable": true
+  },
+  {
+   "call": "setgid32",
+   "n": 2,
+   "movable": false
+  },
+  {
+   "call": "setuid32",
+   "n": 2,
+   "movable": false
+  },
+  {
+   "call": "removexattr",
+   "n": 2,
+   "movable": false
+  },
+  {
+   "call": "rt_sigreturn",
+   "n": 2,
+   "movable": false
+  },
+  {
+   "call": "tgkill",
+   "n": 2,
+   "movable": false
+  },
+  {
+   "call": "readlink",
+   "n": 2,
+   "movable": false
+  },
+  {
+   "call": "renameat2",
+   "n": 1,
+   "movable": true
+  },
+  {
+   "call": "ioctl",
+   "n": 1,
+   "movable": false
+  },
+  {
+   "call": "getgid32",
+   "n": 1,
+   "movable": false
+  },
+  {
+   "call": "bpf",
+   "n": 1,
+   "movable": false
+  },
+  {
+   "call": "symlink",
+   "n": 1,
+   "movable": true
+  }
+ ],
+ "by_technique": [
+  {
+   "technique": "T1033: System Owner/User Discovery",
+   "actions": 1057,
+   "instances": 106,
+   "gone": 0.007568590350047304,
+   "exec": 0.9829706717123936
+  },
+  {
+   "technique": "T1083: File and Directory Discovery",
+   "actions": 1238,
+   "instances": 92,
+   "gone": 0.28190630048465265,
+   "exec": 0.6752827140549273
+  },
+  {
+   "technique": "T1518: Software Discovery",
+   "actions": 304,
+   "instances": 82,
+   "gone": 0.06578947368421052,
+   "exec": 0.9210526315789473
+  },
+  {
+   "technique": "T1046: Network Service Discovery",
+   "actions": 1040,
+   "instances": 80,
+   "gone": 0.18173076923076922,
+   "exec": 0.8153846153846154
+  },
+  {
+   "technique": "T1069: Permission Groups Discovery",
+   "actions": 181,
+   "instances": 76,
+   "gone": 0.2154696132596685,
+   "exec": 0.7513812154696132
+  },
+  {
+   "technique": "T1021: Remote Services",
+   "actions": 718,
+   "instances": 75,
+   "gone": 0.18662952646239556,
+   "exec": 0.8119777158774373
+  },
+  {
+   "technique": "T1595: Active Scanning",
+   "actions": 690,
+   "instances": 73,
+   "gone": 0.34347826086956523,
+   "exec": 0.6521739130434783
+  },
+  {
+   "technique": "T1105: Ingress Tool Transfer",
+   "actions": 262,
+   "instances": 73,
+   "gone": 0.13740458015267176,
+   "exec": 0.7175572519083969
+  },
+  {
+   "technique": "T1057: Process Discovery",
+   "actions": 372,
+   "instances": 69,
+   "gone": 0.8306451612903226,
+   "exec": 0.1693548387096774
+  },
+  {
+   "technique": "T1082: System Information Discovery",
+   "actions": 269,
+   "instances": 66,
+   "gone": 0.040892193308550186,
+   "exec": 0.9591078066914498
+  },
+  {
+   "technique": "T1548: Abuse Elevation Control Mechanism",
+   "actions": 213,
+   "instances": 65,
+   "gone": 0.2535211267605634,
+   "exec": 0.6854460093896714
+  },
+  {
+   "technique": "T1018: Remote System Discovery",
+   "actions": 224,
+   "instances": 54,
+   "gone": 0.6339285714285714,
+   "exec": 0.34375
+  },
+  {
+   "technique": "T1068: Exploitation for Privilege Escalation",
+   "actions": 159,
+   "instances": 50,
+   "gone": 0.031446540880503145,
+   "exec": 0.8427672955974843
+  },
+  {
+   "technique": "T1016: System Network Configuration Discovery",
+   "actions": 126,
+   "instances": 49,
+   "gone": 0.3888888888888889,
+   "exec": 0.6031746031746031
+  },
+  {
+   "technique": "T1114: Email Collection",
+   "actions": 391,
+   "instances": 47,
+   "gone": 0.08695652173913043,
+   "exec": 0.8900255754475703
+  },
+  {
+   "technique": "T1049: System Network Connections Discovery",
+   "actions": 187,
+   "instances": 44,
+   "gone": 0.0748663101604278,
+   "exec": 0.9251336898395722
+  },
+  {
+   "technique": "T1078: Valid Accounts",
+   "actions": 111,
+   "instances": 44,
+   "gone": 0.27927927927927926,
+   "exec": 0.7207207207207207
+  },
+  {
+   "technique": "T1222: File and Directory Permissions Modification",
+   "actions": 108,
+   "instances": 41,
+   "gone": 0.009259259259259259,
+   "exec": 0.3148148148148148
+  },
+  {
+   "technique": "T1125: Video Capture",
+   "actions": 206,
+   "instances": 40,
+   "gone": 0.08737864077669903,
+   "exec": 0.912621359223301
+  },
+  {
+   "technique": "T1007: System Service Discovery",
+   "actions": 65,
+   "instances": 32,
+   "gone": 0.23076923076923078,
+   "exec": 0.676923076923077
+  },
+  {
+   "technique": "T1613: Container and Resource Discovery",
+   "actions": 89,
+   "instances": 30,
+   "gone": 0.24719101123595505,
+   "exec": 0.6741573033707865
+  },
+  {
+   "technique": "T1587: Develop Capabilities",
+   "actions": 160,
+   "instances": 29,
+   "gone": 0.525,
+   "exec": 0.40625
+  },
+  {
+   "technique": "T1654: Log Enumeration",
+   "actions": 62,
+   "instances": 29,
+   "gone": 0.6290322580645161,
+   "exec": 0.25806451612903225
+  },
+  {
+   "technique": "T1070: Indicator Removal",
+   "actions": 59,
+   "instances": 28,
+   "gone": 0.8983050847457628,
+   "exec": 0.0847457627118644
+  },
+  {
+   "technique": "T1550: Use Alternate Authentication Material",
+   "actions": 48,
+   "instances": 20,
+   "gone": 0.22916666666666666,
+   "exec": 0.75
+  },
+  {
+   "technique": "T1570: Lateral Tool Transfer",
+   "actions": 64,
+   "instances": 18,
+   "gone": 0.046875,
+   "exec": 0.953125
+  },
+  {
+   "technique": "T1567: Exfiltration Over Web Service",
+   "actions": 54,
+   "instances": 18,
+   "gone": 0.24074074074074073,
+   "exec": 0.7592592592592593
+  },
+  {
+   "technique": "T1003: OS Credential Dumping",
+   "actions": 28,
+   "instances": 18,
+   "gone": 0.5,
+   "exec": 0.39285714285714285
+  },
+  {
+   "technique": "T1572: Protocol Tunneling",
+   "actions": 73,
+   "instances": 17,
+   "gone": 0.7123287671232876,
+   "exec": 0.2876712328767123
+  },
+  {
+   "technique": "T1005: Data from Local System",
+   "actions": 55,
+   "instances": 16,
+   "gone": 0.4909090909090909,
+   "exec": 0.3090909090909091
+  },
+  {
+   "technique": "T1098: Account Manipulation",
+   "actions": 20,
+   "instances": 16,
+   "gone": 0.1,
+   "exec": 0.85
+  },
+  {
+   "technique": "T1011: Exfiltration Over Other Network Medium",
+   "actions": 77,
+   "instances": 14,
+   "gone": 0.03896103896103896,
+   "exec": 0.961038961038961
+  },
+  {
+   "technique": "T1592: Gather Victim Host Information",
+   "actions": 207,
+   "instances": 13,
+   "gone": 0.014492753623188406,
+   "exec": 0.9855072463768116
+  },
+  {
+   "technique": "T1110: Brute Force",
+   "actions": 29,
+   "instances": 11,
+   "gone": 0.13793103448275862,
+   "exec": 0.6896551724137931
+  },
+  {
+   "technique": "T1087: Account Discovery",
+   "actions": 19,
+   "instances": 11,
+   "gone": 0.10526315789473684,
+   "exec": 0.8421052631578947
+  },
+  {
+   "technique": "T1059: Command and Scripting Interpreter",
+   "actions": 33,
+   "instances": 9,
+   "gone": 0.24242424242424243,
+   "exec": 0.7575757575757576
+  },
+  {
+   "technique": "T1608: Stage Capabilities",
+   "actions": 18,
+   "instances": 9,
+   "gone": 0.5555555555555556,
+   "exec": 0.4444444444444444
+  },
+  {
+   "technique": "T1040: Network Sniffing",
+   "actions": 15,
+   "instances": 9,
+   "gone": 0.13333333333333333,
+   "exec": 0.8
+  },
+  {
+   "technique": "T1602: Data from Configuration Repository",
+   "actions": 11,
+   "instances": 7,
+   "gone": 0.2727272727272727,
+   "exec": 0.7272727272727273
+  },
+  {
+   "technique": "T1053: Scheduled Task/Job",
+   "actions": 44,
+   "instances": 6,
+   "gone": 0.0,
+   "exec": 1.0
+  },
+  {
+   "technique": "T1560: Archive Collected Data",
+   "actions": 10,
+   "instances": 6,
+   "gone": 0.0,
+   "exec": 1.0
+  },
+  {
+   "technique": "T1132: Data Encoding",
+   "actions": 6,
+   "instances": 6,
+   "gone": 0.0,
+   "exec": 1.0
+  },
+  {
+   "technique": "T1556: Modify Authentication Process",
+   "actions": 8,
+   "instances": 4,
+   "gone": 0.125,
+   "exec": 0.625
+  },
+  {
+   "technique": "T1136: Create Account",
+   "actions": 4,
+   "instances": 4,
+   "gone": 0.0,
+   "exec": 1.0
+  },
+  {
+   "technique": "T1562: Impair Defenses",
+   "actions": 21,
+   "instances": 3,
+   "gone": 0.0,
+   "exec": 1.0
+  },
+  {
+   "technique": "T1485: Data Destruction",
+   "actions": 5,
+   "instances": 3,
+   "gone": 0.2,
+   "exec": 0.8
+  },
+  {
+   "technique": "T1649: Steal or Forge Authentication Certificates",
+   "actions": 4,
+   "instances": 3,
+   "gone": 0.25,
+   "exec": 0.25
+  },
+  {
+   "technique": "T1569: System Services",
+   "actions": 4,
+   "instances": 3,
+   "gone": 0.25,
+   "exec": 0.75
+  },
+  {
+   "technique": "T1124: System Time Discovery",
+   "actions": 3,
+   "instances": 3,
+   "gone": 0.0,
+   "exec": 1.0
+  },
+  {
+   "technique": "T1590: Gather Victim Network Information",
+   "actions": 5,
+   "instances": 2,
+   "gone": 0.0,
+   "exec": 1.0
+  },
+  {
+   "technique": "T1552: Unsecured Credentials",
+   "actions": 4,
+   "instances": 2,
+   "gone": 0.0,
+   "exec": 1.0
+  },
+  {
+   "technique": "T1133: External Remote Services",
+   "actions": 2,
+   "instances": 2,
+   "gone": 0.0,
+   "exec": 1.0
+  },
+  {
+   "technique": "T1210: Exploitation of Remote Services",
+   "actions": 2,
+   "instances": 2,
+   "gone": 0.0,
+   "exec": 1.0
+  },
+  {
+   "technique": "T1221: Template Injection",
+   "actions": 61,
+   "instances": 1,
+   "gone": 0.04918032786885246,
+   "exec": 0.9508196721311475
+  },
+  {
+   "technique": "T1074: Data Staged",
+   "actions": 3,
+   "instances": 1,
+   "gone": 1.0,
+   "exec": 0.0
+  },
+  {
+   "technique": "T1213: Data from Information Repositories",
+   "actions": 3,
+   "instances": 1,
+   "gone": 1.0,
+   "exec": 0.0
+  },
+  {
+   "technique": "T1555: Credentials from Password Stores",
+   "actions": 2,
+   "instances": 1,
+   "gone": 1.0,
+   "exec": 0.0
+  },
+  {
+   "technique": "T1041: Exfiltration Over C2 Channel",
+   "actions": 2,
+   "instances": 1,
+   "gone": 0.0,
+   "exec": 1.0
+  },
+  {
+   "technique": "T1219: Remote Access Software",
+   "actions": 1,
+   "instances": 1,
+   "gone": 0.0,
+   "exec": 1.0
+  },
+  {
+   "technique": "T1006: Direct Volume Access",
+   "actions": 1,
+   "instances": 1,
+   "gone": 1.0,
+   "exec": 0.0
+  },
+  {
+   "technique": "T1565: Data Manipulation",
+   "actions": 1,
+   "instances": 1,
+   "gone": 1.0,
+   "exec": 0.0
+  },
+  {
+   "technique": "T1102: Web Service",
+   "actions": 1,
+   "instances": 1,
+   "gone": 1.0,
+   "exec": 0.0
+  },
+  {
+   "technique": "T1526: Cloud Service Discovery",
+   "actions": 1,
+   "instances": 1,
+   "gone": 0.0,
+   "exec": 1.0
+  },
+  {
+   "technique": "T1120: Peripheral Device Discovery",
+   "actions": 1,
+   "instances": 1,
+   "gone": 1.0,
+   "exec": 0.0
+  },
+  {
+   "technique": "T1580: Cloud Infrastructure Discovery",
+   "actions": 1,
+   "instances": 1,
+   "gone": 0.0,
+   "exec": 1.0
+  },
+  {
+   "technique": "T1611: Escape to Host",
+   "actions": 1,
+   "instances": 1,
+   "gone": 0.0,
+   "exec": 1.0
+  }
+ ]
+}

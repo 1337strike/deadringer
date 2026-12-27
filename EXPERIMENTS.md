@@ -39,6 +39,7 @@ do not contain `laptop.sh`, `paper.py` or the results.
 | Real programs | E2, E2b `real_programs.py` | `results/laptop_real*.json`, `results/real2_*.json` |
 | Fig. 3, live windows | E6b `watch_eval.py`, models of E6 | `results/watch_eval/` |
 | Table II and the public datasets | E4 `public_data.py` | `docs/results/` |
+| Exposure: malware, human pentesters | E4 `malware_exposure.py`, `casinolimit.py` | `docs/results/*_exposure.json` |
 | Table III, rules and products | E7 `rules.py`, E7b `products.py` | `results/rules.json`, `results/products.json` |
 | Table IV, adaptive attacker | E8, E8b `adaptive.py` | `results/adaptive*/` |
 | All tables and figures | `experiments/paper.py` | `docs/results/laptop/paper/` |
@@ -145,7 +146,7 @@ python experiments/lidds.py list
 python experiments/lidds.py convert -o ~/deadringer-data/lidds2021.jsonl.gz
 ```
 
-The audit, the io_uring rewrite and the deep models then include it as `LIDDS21`.
+The audit, the io_uring rewrite and the deep models then include it as `LIDDS21`, the main public dataset.
 
 ## E3. Sensor overhead (laptop only)
 
@@ -168,25 +169,41 @@ recording the process, for each I/O path, with bootstrap intervals.
 
 ## E4. Public datasets (Colab)
 
-Open `notebooks/deadringer_colab.ipynb`, set `BIG_PUBLIC = True`, run sections 1-9.
+Open `notebooks/deadringer_colab.ipynb` and run sections 1-9; every dataset is switched on.
 On a laptop instead:
 
 ```bash
-python experiments/public_data.py fetch --big      # 4.4 GB for the 2026 dataset
+python experiments/public_data.py fetch --big --lidds      # 4.4 GB for the 2026 dataset; LID-DS 2021 scenario by scenario
 python experiments/public_data.py audit
 python experiments/public_data.py validate --pairs data/laptop_test.jsonl.gz --real data/laptop_real.jsonl.gz
 python experiments/public_data.py evaluate
+python experiments/public_data.py scenarios
 ```
 
-| Dataset | Year | Recorded with | Traces |
-|---|---|---|---|
-| Linux HIDS dataset (arXiv:2610.01250) | 2026 | Sysdig | 1,618 captures, 122 M calls |
-| WordPress containers (ISCC 2024) | 2024 | Sysdig | 200 |
-| FHIDS | 2023 | eBPF | 14,154 |
-| DongTing | 2022 | strace | 14,903 |
-| PLAID (copy in DongTing) | 2021 | strace | 39,323 |
-| ADFA-LD (copy in DongTing) | 2013 | auditd | 5,951 |
-| Linux IoT malware, x86-64 part (exposure only) | 2021-2025 | strace | from 47,248 records |
+| Role | Dataset | Year | Recorded with | Traces |
+|---|---|---|---|---|
+| main | LID-DS 2021 (CRITIS 2022) | 2021 | Sysdig | see the audit |
+| support | WordPress containers (ISCC 2024) | 2024 | Sysdig | 200 |
+| support | Linux HIDS dataset (arXiv:2610.01250) | 2026 | Sysdig | 1,618 captures, 122 M calls |
+| classic | DongTing | 2022 | strace | 14,903 |
+| classic | ADFA-LD (copy in DongTing) | 2013 | auditd | 5,951 |
+| audited only | FHIDS (no paper found) | 2023 | eBPF | 14,154 |
+| audited only | PLAID (copy in DongTing) | 2021 | strace | 39,323 |
+
+`ROLE` in `experiments/public_data.py` sets this. `evaluate`, `report` and `deep_models.py` leave out the datasets that
+are audited only; `--audit-only-too` brings them back. Leaving them out does not change the numbers of the others.
+`public_data.py scenarios` gives alarm rates per scenario, and for LID-DS 2021 also with the scenario left out of training.
+
+### Attack-only data: exposure, not detection
+
+```bash
+python experiments/casinolimit.py fetch         # CasinoLimit, 1.7 GB from Zenodo, checksums verified
+python experiments/casinolimit.py analyse
+python experiments/malware_exposure.py fetch --minutes 120     # Linux IoT malware, streams 23 GB
+python experiments/malware_exposure.py analyse
+```
+
+Neither source has benign activity: never train or test a detector on them.
 
 The audit reports duplicates, attack traces that also occur as benign, overlap between
 datasets, and how well trace length alone predicts the label. `evaluate` moves each

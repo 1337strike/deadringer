@@ -27,7 +27,8 @@ from deadringer.deep import DEEP, DEVICE  # noqa: E402
 from deadringer.detectors import LinearSVM, xgboost  # noqa: E402
 from deadringer.evaluate import metrics  # noqa: E402
 from deadringer.ops import MAIN_VIEWS, VIEWS  # noqa: E402
-from experiments.public_data import BY_GROUP, LOADERS, REWRITES, balanced, clean, grouped_folds, rewrite  # noqa: E402
+from experiments.public_data import (BY_GROUP, LOADERS, REWRITES, balanced, by_role, clean, grouped_folds,  # noqa: E402
+                                     judged, rewrite)
 
 
 MODELS = {**DEEP, "SVM": lambda seed=0, **kw: LinearSVM(), "XGB": lambda seed=0, **kw: xgboost(seed)}
@@ -66,6 +67,7 @@ def main():
     ap.add_argument("--test", nargs="+", default=None, help="paired recordings to test on")
     ap.add_argument("--skip-paired", action="store_true")
     ap.add_argument("--skip-public", action="store_true")
+    ap.add_argument("--audit-only-too", action="store_true", help="also FHIDS and PLAID, which are otherwise only audited")
     a = ap.parse_args()
     a.out.parent.mkdir(parents=True, exist_ok=True)
     res = json.loads(a.out.read_text()) if a.out.exists() else {"paired": [], "public": []}
@@ -103,8 +105,8 @@ def main():
     if a.skip_public:
         return
     print(f"\npublic datasets: balanced accuracy\n{'':<32}" + "".join(f"{v:>13}" for v in ("original", *REWRITES)))
-    for name, loader in LOADERS.items():
-        rows, rng, keep = clean(list(loader(a.cache))), np.random.default_rng(42), []
+    for name in by_role(n for n in LOADERS if judged(n, a.audit_only_too)):
+        rows, rng, keep = clean(list(LOADERS[name](a.cache))), np.random.default_rng(42), []
         for c in (0, 1):
             keep += sorted(rng.permutation([k for k, r in enumerate(rows) if r[1] == c])[:a.cap])
         rows = [rows[k] for k in keep]
