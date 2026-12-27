@@ -94,16 +94,16 @@
    "dataset": "LIDDS21",
    "role": "main",
    "info": "2021 (report 2023), sysdig, 15 container scenarios with real exploits, Leipzig University",
-   "benign": 8401,
-   "dup_benign": 0.013807880014284013,
-   "attack": 1695,
-   "dup_attack": 0.012389380530973493,
+   "benign": 9000,
+   "dup_benign": 0.015222222222222248,
+   "attack": 1816,
+   "dup_attack": 0.013215859030836996,
    "conflict_exact": 0.0,
    "conflict": 0.0,
-   "kept_benign": 8284,
-   "kept_attack": 1674,
-   "movable": 0.38355363372899776,
-   "length_only": 0.7068717776981668
+   "kept_benign": 8862,
+   "kept_attack": 1792,
+   "movable": 0.39022652597157365,
+   "length_only": 0.6948505557436244
   }
  ],
  "shared": {
