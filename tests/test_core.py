@@ -687,3 +687,16 @@ def test_fold_keeps_what_a_busy_file_would_push_out():
     old = Deep("CNN")
     del old.fold  # a model saved before the option existed
     assert old._cut(short) == short
+
+
+def test_ablation_variants_split_the_object_view():
+    """The object view is its per-object part, a separator, and a tail that carries no order between objects."""
+    from deadringer.ops import VIEWS
+    from experiments.ablation import VARIANTS, per_object
+    ep = {"events": ["s:openat", "l:file_open", "s:openat", "l:file_open", "l:file_read", "l:file_write", "s:read", "s:openat"],
+          "objects": [None, 0, None, 1, 0, 1, None, None]}
+    whole, part = VIEWS["object"](ep), per_object(ep)
+    assert whole[:len(part)] == part and part[-2:] == ["|", "|"]
+    assert whole[len(part):] == ["open_failed", "|", "|", "op:open", "op:open", "op:open", "op:read"]
+    assert VARIANTS["lsm-flat"][0](ep) == ["file_open", "file_open", "file_read", "file_write"]  # time order, not grouped
+    assert part[:2] == ["file_open", "file_read"]  # grouped
