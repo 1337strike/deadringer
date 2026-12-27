@@ -160,8 +160,8 @@ python experiments/lidds.py convert -o ~/deadringer-data/lidds2021.jsonl.gz
 python experiments/lidds.py convert --from ~/Downloads/lidds     # archives that you downloaded yourself
 ```
 
-Some recordings inside the published archives cannot be read; the authors' own loader skips them, and so does this one.
-`lidds2021_report.json` lists them per scenario. `run_all.py` looks for archives downloaded by hand in `STORE/lidds_raw`. A converted file made elsewhere can simply be put at
+A recording that cannot be read is skipped, as in the authors' own loader, and listed in `lidds2021_report.json`; in the
+run of 27 December there was none. `run_all.py` looks for archives downloaded by hand in `STORE/lidds_raw`. A converted file made elsewhere can simply be put at
 `STORE/data/lidds2021.jsonl.gz`.
 
 The audit, the io_uring rewrite and the deep models then include it as `LIDDS21`, the main public dataset.

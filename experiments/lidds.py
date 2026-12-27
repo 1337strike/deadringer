@@ -254,15 +254,28 @@ def where(path):
 
 
 def recordings(archive, outer_name):
-    """Yield (member path, bytes) of every recording zip inside a scenario archive."""
+    """Yield (member path, bytes) of every recording inside a scenario archive. A recording is a zip of its own, or
+    loose files that share a name (x.sc, x.json), which are packed here."""
     if zipfile.is_zipfile(archive):
         with zipfile.ZipFile(archive) as z:
-            members = z.namelist()
-            if any(n.endswith(".sc") for n in members):  # the archive is itself one recording
+            # macOS leaves __MACOSX/._x.zip beside x.zip: 4 KB of attributes, not a recording
+            members = [n for n in z.namelist() if "__MACOSX" not in n and not PurePosixPath(n).name.startswith("._")]
+            loose = {}
+            for n in members:
+                if n.endswith((".sc", ".json")):
+                    loose.setdefault(str(PurePosixPath(n).with_suffix("")), []).append(n)
+            loose = {k: v for k, v in loose.items() if any(n.endswith(".sc") for n in v)}
+            if len(loose) == 1 and not any(n.endswith(".zip") for n in members):  # the archive is itself one recording
                 yield outer_name, Path(archive).read_bytes()
                 return
+            for k, files in loose.items():
+                b = io.BytesIO()
+                with zipfile.ZipFile(b, "w") as one:
+                    for n in files:
+                        one.writestr(PurePosixPath(n).name, z.read(n))
+                yield k + ".zip", b.getvalue()
             for n in members:
-                if n.endswith(".zip") and "__MACOSX" not in n and not PurePosixPath(n).name.startswith("._"):
+                if n.endswith(".zip"):
                     try:
                         data = z.read(n)
                     except (zipfile.BadZipFile, zlib.error):  # damaged inside the archive
@@ -285,32 +298,46 @@ def pick(rows_meta, per_scenario, seed=0):
 
 # ---------------------------------------------------------------- convert
 
+FEWEST = 100  # a scenario of LID-DS 2021 has more than a thousand recordings
+
+
 def finished(dst):
     """Scenarios that dst holds completely. Each scenario is appended in one piece after it was converted, so
-    only the last one can be cut off, by a session that ended while it was written: it is removed."""
+    only the last one can be cut off, by a session that ended while it was written: it is removed. So is a
+    scenario with next to no recordings, which an earlier version wrote when it misread an archive."""
     if not dst.exists():
         return set()
-    order, broken = [], False
+    order, broken, few = [], False, []
     fixed = dst.with_suffix(".fixed")
+
+    def close(name, block, g):
+        if name is None:
+            return
+        if len(block) < FEWEST:
+            few.append(name)
+            print(f"{dst.name} holds only {len(block)} recordings of {name}: that scenario is converted again")
+        else:
+            g.writelines(block)
+            order.append(name)
+
     with gzip.open(dst, "rt") as f, gzip.open(fixed, "wt") as g:
         block, name = [], None
         try:
             for line in f:
                 s = json.loads(line)["scenario"]
                 if s != name:
-                    g.writelines(block)
+                    close(name, block, g)
                     block, name = [], s
-                    order.append(s)
                 block.append(line)
         except (EOFError, OSError, zlib.error, json.JSONDecodeError):
             broken = True
             print(f"{dst.name} was cut off in {name}: that scenario is converted again")
         if not broken:
-            g.writelines(block)
-    if broken:
+            close(name, block, g)
+    if broken or few:
         shutil.move(fixed, dst)
-        return set(order[:-1])
-    fixed.unlink()
+    else:
+        fixed.unlink()
     return set(order)
 
 
@@ -318,8 +345,8 @@ BROKEN = (zipfile.BadZipFile, zlib.error, EOFError, ValueError, KeyError, NotImp
 
 
 def one_archive(local, path, member_file, keep, per_scenario):
-    """Convert one scenario archive into its own gzip member. The published archives hold some recordings that
-    cannot be read; the authors' own loader skips those too. They are listed, and many of them are an error."""
+    """Convert one scenario archive into its own gzip member. A recording that cannot be read is skipped, as in the
+    authors' own loader, and listed; many of them, or hardly any recording, are an error."""
     meta, bad = [], []  # first pass: labels only, so that the kept recordings alone are parsed
     for member, data in recordings(local, path):
         try:
@@ -329,10 +356,13 @@ def one_archive(local, path, member_file, keep, per_scenario):
             meta.append((member, lab[0]))
         except BROKEN as e:
             bad.append({"recording": member, "bytes": len(data), "starts": data[:8].hex(), "error": f"{type(e).__name__}: {e}"})
-    if len(meta) <= 4 * len(bad):  # a fifth or more: not a few broken files, but something not understood
+    if len(meta) < FEWEST or len(meta) <= 4 * len(bad):  # not a few broken files, but something not understood
         with zipfile.ZipFile(local) as z:
             seen = z.namelist()
-        raise ValueError(f"{len(meta)} recordings read, {len(bad)} not; first of them: {bad[:2]}; {len(seen)} members, such as {seen[:4]}")
+        kinds = {}
+        for n in seen:
+            kinds[PurePosixPath(n).suffix] = kinds.get(PurePosixPath(n).suffix, 0) + 1
+        raise ValueError(f"{len(meta)} recordings read, {len(bad)} not {bad[:2]}; {len(seen)} members {kinds}, such as {seen[:3] + seen[-3:]}")
     keepers, n, attacks = pick(meta, per_scenario), 0, 0
     with gzip.open(member_file, "wt") as out:
         for member, data in recordings(local, path):

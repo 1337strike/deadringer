@@ -519,6 +519,7 @@ def test_lidds_survives_broken_sessions(tmp_path, monkeypatch):
     off in the middle loses the last scenario only."""
     import gzip, shutil, zipfile
     from experiments import lidds
+    monkeypatch.setattr(lidds, "FEWEST", 2)
     lines = ["1631609 33 1300 apache2 1301 openat > a", "1631610 33 1300 Main Thread 1302 pread > fd=3 size=10"]
     names = ["CVE-1", "CVE-2", "CVE-3"]
     for s in names:
@@ -569,6 +570,28 @@ def test_lidds_survives_broken_sessions(tmp_path, monkeypatch):
     assert len(lidds.finished(dst)) == 2
     lidds.convert(dst, 1000, 50, source)
     assert sorted(scenarios()) == sorted(["CVE-1", "CVE-2"] * 2 + ["CVE-3"] * 14) and lidds.finished(dst) == set(names)
+
+
+def test_lidds_archive_of_loose_files(tmp_path, monkeypatch):
+    """One published archive holds its recordings unpacked, and an earlier version took it for a single recording."""
+    import gzip, io, zipfile
+    from experiments import lidds
+    monkeypatch.setattr(lidds, "FEWEST", 5)
+    with zipfile.ZipFile(tmp_path / "CVE-7.zip", "w") as z:
+        for i in range(6):
+            with zipfile.ZipFile(io.BytesIO(_recording(f"r{i}", i == 5, ["1 33 1300 a 1301 openat > x"] * 9))) as one:
+                for n in one.namelist():
+                    folder = "test/normal_and_attack" if i == 5 else "training"
+                    z.writestr(f"CVE-7/{folder}/" + (f"r{i}/{n}" if i % 2 else n), one.read(n))
+                    z.writestr(f"__MACOSX/CVE-7/{folder}/._{n}", b"\x00\x05")
+        z.writestr("CVE-7/training/packed.zip", _recording("packed", False, ["1 33 1300 a 1301 read > x"] * 9))
+    dst = tmp_path / "o.jsonl.gz"
+    with gzip.open(dst, "wt") as f:  # what the earlier version left
+        f.write(json.dumps({"scenario": "CVE-7", "label": 0, "tokens": ["read"], "tids": [1], "split": "", "file": "x"}) + "\n")
+    lidds.convert(dst, 100, 50, lidds.Folder(tmp_path))
+    rows = [json.loads(x) for x in gzip.open(dst, "rt")]
+    assert len(rows) == 7 and sum(r["label"] for r in rows) == 1 and {r["scenario"] for r in rows} == {"CVE-7"}
+    assert {r["split"] for r in rows} == {"training", "test"} and all(len(r["tokens"]) == 9 for r in rows)
 
 
 PAGE = """<!doctype html><body><p>Loading</p><script>

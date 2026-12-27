@@ -89,6 +89,21 @@
    "kept_attack": 309,
    "movable": 0.3867482215075867,
    "length_only": 0.6937000749108115
+  },
+  {
+   "dataset": "LIDDS21",
+   "role": "main",
+   "info": "2021 (report 2023), sysdig, 15 container scenarios with real exploits, Leipzig University",
+   "benign": 8401,
+   "dup_benign": 0.013807880014284013,
+   "attack": 1695,
+   "dup_attack": 0.012389380530973493,
+   "conflict_exact": 0.0,
+   "conflict": 0.0,
+   "kept_benign": 8284,
+   "kept_attack": 1674,
+   "movable": 0.38355363372899776,
+   "length_only": 0.7068717776981668
   }
  ],
  "shared": {
@@ -112,6 +127,10 @@
    "benign": 0.0,
    "attack": 0.0
   },
+  "FHIDS in LIDDS21": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
   "WORDPRESS in FHIDS": {
    "benign": 0.0,
    "attack": 0.0
@@ -129,6 +148,10 @@
    "attack": 0.0
   },
   "WORDPRESS in LINUXHIDS26": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "WORDPRESS in LIDDS21": {
    "benign": 0.0,
    "attack": 0.0
   },
@@ -152,6 +175,10 @@
    "benign": 0.0,
    "attack": 0.0
   },
+  "DONGTING in LIDDS21": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
   "PLAID in FHIDS": {
    "benign": 0.3619767075857727,
    "attack": 1.0
@@ -169,6 +196,10 @@
    "attack": 0.0
   },
   "PLAID in LINUXHIDS26": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "PLAID in LIDDS21": {
    "benign": 0.0,
    "attack": 0.0
   },
@@ -192,6 +223,10 @@
    "benign": 0.0,
    "attack": 0.0
   },
+  "ADFA in LIDDS21": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
   "LINUXHIDS26 in FHIDS": {
    "benign": 0.0,
    "attack": 0.0
@@ -209,6 +244,34 @@
    "attack": 0.0
   },
   "LINUXHIDS26 in ADFA": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "LINUXHIDS26 in LIDDS21": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "LIDDS21 in FHIDS": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "LIDDS21 in WORDPRESS": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "LIDDS21 in DONGTING": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "LIDDS21 in PLAID": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "LIDDS21 in ADFA": {
+   "benign": 0.0,
+   "attack": 0.0
+  },
+  "LIDDS21 in LINUXHIDS26": {
    "benign": 0.0,
    "attack": 0.0
   }
