@@ -159,6 +159,8 @@ class Run:
                 if not dst.exists() or dst.stat().st_size == size:  # nothing came: a second try would not help
                     break
             self.from_store("lidds2021.jsonl.gz")
+            if (self.keep / "lidds2021_report.json").exists():  # what was read, kept and unreadable per scenario
+                shutil.copyfile(self.keep / "lidds2021_report.json", self.out / "lidds2021_report.json")
         finally:
             self.ready["lidds"].set()
 
@@ -242,7 +244,7 @@ class Run:
             self.say(f"running, {left:.1f} h left: " + "; ".join(f"{n} ({(time.time() - t) / 60:.0f} min)" for n, t in now.items()))
             for n in now:
                 if n.startswith("fetch"):
-                    self.say(f"    {n}: {tail(self.logs / (n + '.log'), 1)}")
+                    self.say("    " + tail(self.logs / (n + ".log"), 4 if "lidds" in n else 1).replace("\n", "\n    "))
 
     def pack(self):
         files = sorted(self.deep.glob("*.json"))

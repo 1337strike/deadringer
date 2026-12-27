@@ -262,8 +262,12 @@ def recordings(archive, outer_name):
                 yield outer_name, Path(archive).read_bytes()
                 return
             for n in members:
-                if n.endswith(".zip"):
-                    yield n, z.read(n)
+                if n.endswith(".zip") and "__MACOSX" not in n and not PurePosixPath(n).name.startswith("._"):
+                    try:
+                        data = z.read(n)
+                    except (zipfile.BadZipFile, zlib.error):  # damaged inside the archive
+                        data = b""
+                    yield n, data
     elif tarfile.is_tarfile(archive):
         with tarfile.open(archive) as t:
             for m in t:
@@ -310,25 +314,40 @@ def finished(dst):
     return set(order)
 
 
+BROKEN = (zipfile.BadZipFile, zlib.error, EOFError, ValueError, KeyError, NotImplementedError, RuntimeError)
+
+
 def one_archive(local, path, member_file, keep, per_scenario):
-    """Convert one scenario archive into its own gzip member. Returns (scenarios, recordings, kept, attacks)."""
-    meta = []  # first pass: labels only, so that the kept recordings alone are parsed
+    """Convert one scenario archive into its own gzip member. The published archives hold some recordings that
+    cannot be read; the authors' own loader skips those too. They are listed, and many of them are an error."""
+    meta, bad = [], []  # first pass: labels only, so that the kept recordings alone are parsed
     for member, data in recordings(local, path):
-        lab = recording_label(data)
-        if lab is not None:
+        try:
+            lab = recording_label(data)
+            if lab is None:
+                raise ValueError("no .sc or no .json in it")
             meta.append((member, lab[0]))
-    if not meta:
-        raise ValueError("no recordings (zip with a .sc and a .json) in this archive")
-    keepers, names, n, attacks = pick(meta, per_scenario), set(), 0, 0
+        except BROKEN as e:
+            bad.append({"recording": member, "bytes": len(data), "starts": data[:8].hex(), "error": f"{type(e).__name__}: {e}"})
+    if len(meta) <= 4 * len(bad):  # a fifth or more: not a few broken files, but something not understood
+        with zipfile.ZipFile(local) as z:
+            seen = z.namelist()
+        raise ValueError(f"{len(meta)} recordings read, {len(bad)} not; first of them: {bad[:2]}; {len(seen)} members, such as {seen[:4]}")
+    keepers, n, attacks = pick(meta, per_scenario), 0, 0
     with gzip.open(member_file, "wt") as out:
         for member, data in recordings(local, path):
-            if member in keepers:
-                scenario, split = where(member)
+            if member not in keepers:
+                continue
+            scenario, split = where(member)
+            try:
                 row = recording_row(data, PurePosixPath(member).stem, scenario or scenario_name(path), split, keep)
-                out.write(json.dumps({**row, "archive": path}) + "\n")
-                names.add(row["scenario"])
-                n, attacks = n + 1, attacks + row["label"]
-    return names, len(meta), n, attacks
+            except BROKEN as e:
+                bad.append({"recording": member, "bytes": len(data), "starts": data[:8].hex(), "error": f"{type(e).__name__}: {e}"})
+                continue
+            out.write(json.dumps({**row, "archive": path}) + "\n")
+            n, attacks = n + 1, attacks + row["label"]
+    return {"recordings": len(meta) + sum(b["recording"] not in {m for m, _ in meta} for b in bad), "kept": n, "attacks": attacks,
+            "unreadable": bad}
 
 
 def append(member_file, dst):
@@ -352,27 +371,33 @@ def convert(dst, keep, per_scenario, source, only=None, tmpdir=None, until=None)
     sizes = dict(archives)
     print(f"{len(archives)} scenarios, {sum(sizes.values()) / 1e9:.1f} GB; to do: {len(todo)}, "
           f"{sum(sizes[n] for n in todo) / 1e9:.1f} GB; done before: {sorted(done)}", flush=True)
+    report_file = dst.with_name(dst.name.split(".")[0] + "_report.json")
+    report = json.loads(report_file.read_text()) if report_file.exists() else {}
     tmp, t0, failed, lost = Path(tempfile.mkdtemp(prefix="lidds.", dir=tmpdir)), time.time(), [], 0
     try:
         for name, file in source.fetch(todo, tmp, until):
-            lost = lost + 1 if isinstance(file, BaseException) else 0
-            if lost == 2:  # the source does not deliver: do not spend hours on the other thirteen
-                failed += todo[todo.index(name):]
-                print(f"{time.time() - t0:7.0f}s two downloads in a row failed ({file}): stopped", flush=True)
-                break
             try:
                 if file is None:
                     raise OSError("no time left")
                 if isinstance(file, BaseException):
                     raise OSError(str(file))
-                _, total, n, attacks = one_archive(file, name, tmp / "member", keep, per_scenario)
+                got = one_archive(file, name, tmp / "member", keep, per_scenario)
                 append(tmp / "member", dst)
-                print(f"{time.time() - t0:7.0f}s {name}: {total} recordings, kept {n} ({attacks} attack)", flush=True)
+                report[name] = got
+                report_file.write_text(json.dumps(report, indent=1))
+                lost = 0
+                print(f"{time.time() - t0:7.0f}s {name}: {got['recordings']} recordings, kept {got['kept']} ({got['attacks']} attack), "
+                      f"{len(got['unreadable'])} unreadable", flush=True)
             except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile, tarfile.TarError, zlib.error) as e:
                 failed.append(name)
+                lost += file is not None
                 print(f"{time.time() - t0:7.0f}s {name} FAILED: {type(e).__name__}: {e}", flush=True)
             if file is not None and not isinstance(file, BaseException) and Path(file).parent == tmp:
                 Path(file).unlink(missing_ok=True)
+            if lost == 2:  # something is wrong with all of them: do not spend hours on the other thirteen
+                failed += todo[todo.index(name) + 1:]
+                print(f"{time.time() - t0:7.0f}s two archives in a row failed: stopped", flush=True)
+                break
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     if failed:

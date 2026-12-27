@@ -3,7 +3,7 @@ import subprocess
 import sys
 
 import numpy as np
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
@@ -525,6 +525,13 @@ def test_lidds_survives_broken_sessions(tmp_path, monkeypatch):
         with zipfile.ZipFile(tmp_path / f"{s}.zip", "w") as z:
             for split, stem, bad in (("training", "n1", False), ("test/normal_and_attack", "a1", True)):
                 z.writestr(f"{s}/{split}/{stem}.zip", _recording(stem, bad, lines * 40))
+    good = _recording("n", False, lines * 40)
+    with zipfile.ZipFile(tmp_path / "CVE-3.zip", "a") as z:  # as in the published archives: a few cannot be read
+        for i in range(12):
+            z.writestr(f"CVE-3/training/m{i}.zip", good)
+        z.writestr("CVE-3/training/empty.zip", b"")
+        z.writestr("CVE-3/training/cut.zip", good[:len(good) // 2])
+        z.writestr("__MACOSX/CVE-3/training/._n1.zip", b"\x00\x05\x16\x07")
     down = {"CVE-2.zip"}
 
     class Source(lidds.Folder):
@@ -536,23 +543,32 @@ def test_lidds_survives_broken_sessions(tmp_path, monkeypatch):
     def scenarios():
         return [json.loads(x)["scenario"] for x in gzip.open(dst, "rt")]
     with pytest.raises(SystemExit, match="CVE-2.zip"):
-        lidds.convert(dst, 1000, 5, source)
-    assert scenarios() == ["CVE-1"] * 2 + ["CVE-3"] * 2
+        lidds.convert(dst, 1000, 50, source)
+    assert scenarios() == ["CVE-1"] * 2 + ["CVE-3"] * 14
+    rep = json.loads((tmp_path / "out_report.json").read_text())["CVE-3.zip"]
+    assert (rep["recordings"], rep["kept"], rep["attacks"]) == (16, 14, 1)
+    assert [PurePosixPath(u["recording"]).name for u in rep["unreadable"]] == ["empty.zip", "cut.zip"]
     down |= {"CVE-1.zip", "CVE-3.zip"}
     with pytest.raises(SystemExit, match="3 of 3"):  # a source that does not deliver is given up after two archives
-        lidds.convert(tmp_path / "none.jsonl.gz", 1000, 5, source)
+        lidds.convert(tmp_path / "none.jsonl.gz", 1000, 50, source)
     down.clear()
     with pytest.raises(SystemExit, match="CVE-2.zip"):
-        lidds.convert(dst, 1000, 5, source, until=1)  # no time left
-    lidds.convert(dst, 1000, 5, source)
-    assert sorted(scenarios()) == sorted(names * 2)
+        lidds.convert(dst, 1000, 50, source, until=1)  # no time left
+    lidds.convert(dst, 1000, 50, source)
+    assert sorted(scenarios()) == sorted(["CVE-1", "CVE-2"] * 2 + ["CVE-3"] * 14)
     assert all((tmp_path / f"{s}.zip").exists() for s in names)  # archives in a folder are the user's
     row = json.loads(gzip.open(dst, "rt").readline())
     assert row["tokens"][:2] == ["openat", "pread64"] and row["tids"][:2] == [1301, 1302]
+    with zipfile.ZipFile(tmp_path / "CVE-9.zip", "w") as z:
+        z.writestr("CVE-9/training/a.zip", good)
+        z.writestr("CVE-9/training/b.zip", b"not a zip")
+    with pytest.raises(ValueError, match="1 recordings read, 1 not"):  # half of them: not a few broken files
+        lidds.one_archive(tmp_path / "CVE-9.zip", "CVE-9.zip", tmp_path / "m", 1000, 5)
+    (tmp_path / "CVE-9.zip").unlink()
     dst.write_bytes(dst.read_bytes()[:-20])
-    assert lidds.finished(dst) == {"CVE-1", "CVE-3"}
-    lidds.convert(dst, 1000, 5, source)
-    assert sorted(scenarios()) == sorted(names * 2) and lidds.finished(dst) == set(names)
+    assert len(lidds.finished(dst)) == 2
+    lidds.convert(dst, 1000, 50, source)
+    assert sorted(scenarios()) == sorted(["CVE-1", "CVE-2"] * 2 + ["CVE-3"] * 14) and lidds.finished(dst) == set(names)
 
 
 PAGE = """<!doctype html><body><p>Loading</p><script>
