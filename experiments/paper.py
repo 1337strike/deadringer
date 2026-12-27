@@ -12,6 +12,8 @@ exists:
     programs.tex, programs2.tex   real programs: the same detector in every view, so that views are compared
                                   and not detectors
     public.tex                    the public datasets: duplicates, attacks that escape after the move, false positives after it
+    public_change.tex             the same, as recall and false-positive rate before and after the move
+    ablation.tex                  LSM hooks against grouping by object: accuracy on whole scripts, AUC in live windows
     exposure.tex                  share of calls with an io_uring operation: malware traces, and pentesters' audited actions
     machines.tex, unseen.tex      trained on one machine, tested on the other; and with an unseen attack family
     rules.tex                     rules and products
@@ -157,6 +159,28 @@ def public_table(audit, ev):
                  for d in (data[n] for n in by_role(data))])
 
 
+def public_change_table(audit, ev):
+    """Recall and false-positive rate of LR and RF, before > after the move. "Escaped" attacks (public.tex) are those
+    detected before and missed after; recall also counts the few that are detected only after."""
+    e = {(r["dataset"], r["detector"], r["variant"]): r for r in ev["own"]}
+    data = {d["dataset"]: d for d in audit["datasets"]}
+    out = []
+    for d in (data[n] for n in by_role(data)):
+        cells = [f"{100 * e[k, det, 'original'][x]:.0f}$\\to${100 * e[k, det, 'all'][x]:.0f}" if judged(k) else "--"
+                 for k in (d["dataset"],) for det in ("LR", "RF") for x in ("recall", "fpr")]
+        out.append([NAMES.get(d["dataset"], d["dataset"]), f"{d['benign']:,}", f"{d['attack']:,}", pct(d["dup_benign"]), *cells])
+    return rows(out)
+
+
+def ablation_table(res):
+    """Trained on the syscall path only; per detector: accuracy on syscall and uringq, AUC of the windows of all paths."""
+    acc = {(r["variant"], r["detector"], r["test"]): r["accuracy"] for r in res["whole"]
+           if r["tested_on"] == "laptop" and r["train"] == "syscall"}
+    win = {(r["variant"], r["detector"]): r["auc"] for r in res["windows"] if r["train"] == "syscall" and r["path"] == "all"}
+    return rows([[v] + [x for d in ("RF", "LR") for x in (pct(acc[v, d, "syscall"]), pct(acc[v, d, "uringq"]), f"{win[v, d]:.2f}")]
+                 for v in res["variants"]])
+
+
 def exposure_table(malware, casino):
     """Two different units on purpose: every system call of a malware sample, and the audited calls (then the
     actions that would leave no audited call) of one CasinoLimit instance. Median [quartiles]."""
@@ -266,6 +290,8 @@ def main():
         c = accuracy_cells(metrics, deep)
         put("accuracy.tex", accuracy_table(c))
         accuracy_figure(c, a.out / "accuracy.pdf")
+    if r := read(a.results / "ablation.json"):
+        put("ablation.tex", ablation_table(r))
     if s := read(a.results / "paired/summary.json"):
         put("families.tex", family_table(s))
     for regime in ("syscall", "all"):
@@ -284,6 +310,7 @@ def main():
     audit, ev = read(a.public / "public_audit.json"), read(a.public / "public_evaluation.json")
     if audit and ev:
         put("public.tex", public_table(audit, ev))
+        put("public_change.tex", public_change_table(audit, ev))
     malware, casino = read(a.public / "malware_exposure.json"), read(a.public / "casinolimit_exposure.json")
     if malware or casino:
         put("exposure.tex", exposure_table(malware, casino))

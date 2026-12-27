@@ -39,6 +39,7 @@ do not contain `laptop.sh`, `paper.py` or the results.
 | Real programs | E2, E2b `real_programs.py` | `results/laptop_real*.json`, `results/real2_*.json` |
 | Fig. 3, live windows | E6b `watch_eval.py`, models of E6 | `results/watch_eval/` |
 | Table II and the public datasets | E4 `public_data.py` | `docs/results/` |
+| Ablation: hooks, grouping, order | E1c `ablation.py` | `docs/results/laptop/ablation.json` |
 | Other machine; unseen attack family | E1b `cross_machine.py` | `docs/results/cross_machine.json` |
 | Exposure: malware, human pentesters | E4 `malware_exposure.py`, `casinolimit.py` | `docs/results/*_exposure.json` |
 | Table III, rules and products | E7 `rules.py`, E7b `products.py` | `results/rules.json`, `results/products.json` |
@@ -98,6 +99,15 @@ python experiments/cross_machine.py
 
 Trains on the laptop's recordings and tests on the VM's, and the other way round; then again with each attack family
 left out of training. `--laptop TRAIN TEST` and `--vm TRAIN TEST` take recordings of any two machines.
+
+### E1c. Hooks or grouping? (no root, ~7 minutes)
+
+```bash
+python experiments/ablation.py
+```
+
+Takes the object view apart on the recordings of E1 and the windows of E6b: LSM hooks in time order, the same grouped by
+object, the full view, and versions without any order (1-grams), next to the unified view.
 
 ## E2. Real programs
 

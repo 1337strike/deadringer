@@ -69,6 +69,7 @@ Experiment scripts:
 | Script | What it does |
 |---|---|
 | `experiments/real_programs.py` | record, analyse and evaluate fio, qemu-img and PostgreSQL 18 on both I/O paths, optionally with scripts beside them |
+| `experiments/ablation.py` | what makes the object view work: the LSM hooks, the grouping by object, or losing the order |
 | `experiments/cross_machine.py` | train on one machine, test on the other; and the same with an attack family that training never held |
 | `experiments/public_data.py` | fetch, audit, rewrite, validate, evaluate seven public datasets |
 | `experiments/linuxhids26.py` | stream-convert the 2026 dataset (70 GB unpacked) to compact traces |
@@ -222,6 +223,26 @@ repetitions before the cut. On the development recording (other seeds) that lift
 object view rises to 0.65-0.85 with every path in training, and to 0.68-0.82 with the syscall path only. It then beats
 the unified view for DeepLog, and trails it for CNN and LSTM (0.78 and 0.79 against 0.96 and 0.98).
 
+### Hooks or grouping?
+
+[`docs/results/laptop/ablation.json`](docs/results/laptop/ablation.json), from `experiments/ablation.py`. The object view changes two
+things at once: its events come from LSM hooks, and they are grouped by kernel object. Trained on the syscall path only:
+
+| Input | RF: syscall / uringq | RF: live-window AUC | LR: syscall / uringq | LR: live-window AUC |
+|---|---|---|---|---|
+| unified view | 0.932 / 0.514 | 0.80 | 0.930 / 0.514 | 0.82 |
+| unified, 1-grams (no order) | 0.768 / 0.768 | 0.54 | 0.715 / 0.715 | 0.64 |
+| LSM hooks in time order | 0.894 / 0.780 | 0.84 | 0.902 / 0.781 | 0.82 |
+| LSM hooks, 1-grams | 0.701 / 0.701 | 0.65 | 0.643 / 0.643 | 0.59 |
+| LSM hooks per object | 0.889 / 0.888 | 0.85 | 0.872 / 0.864 | 0.81 |
+| object view (adds failed opens and counts) | 0.913 / 0.910 | 0.80 | 0.915 / 0.918 | 0.76 |
+
+- **On whole scripts it takes both.** Hooks alone bring back about two thirds of what queued requests cost; grouping them by object brings
+  back the rest. With one request in flight, grouping changes nothing (RF) or costs a little (LR). The VM shows the same steps.
+- **Throwing the order away is no substitute**: 1-grams give the same accuracy on every path, but a low one.
+- **In live windows grouping brings no gain.** Hooks in time order do as well as grouped ones, and with every path in training LR is
+  significantly better on them than on the object view. Do not choose the object view for live windows.
+
 ### Another machine, and attacks never seen
 
 [`docs/results/cross_machine.json`](docs/results/cross_machine.json), from `experiments/cross_machine.py`. The laptop (bare
@@ -317,7 +338,9 @@ path. `python -m deadringer explore` draws both
   with (balanced accuracy 0.81-0.84, 11-13% false alarms); LR also raises its false alarms from 11% to 28%; and
   deleting the movable calls and retraining costs little (0.81 to 0.79 for LR, 0.82 to 0.81 for Random Forest), so the
   move makes traces unfamiliar rather than removing the evidence. This is a simulated move; LID-DS holds no `io_uring`
-  recordings.
+  recordings. It also moves the I/O of the whole recorded program, which here is the victim's service: read it as a
+  monitored service that migrates to `io_uring`, not as an attacker who evades. (Of 1,390 attacks that Random Forest had
+  detected it loses 860, 62%, and gains 56 others, so its recall falls from 78% to 33%.)
 - The sequence models lose accuracy there too, balanced from 0.74-0.79 to 0.63-0.68: they catch fewer attacks (73-76%
   before, 58-70% after), and CNN, GRU and LSTM also flag about twice as many benign recordings (GRU 21% to 39%).
   DeepLog is weak before the move (0.63) and flags nearly everything after it.
@@ -459,7 +482,8 @@ pickles: load only your own.
 - **Attacks of a kind that training never held are mostly missed**, in every view; see "Another machine, and attacks
   never seen". The detectors recognise known behaviour on a new I/O path, not new behaviour.
 - x86-64 only, and two machines: one laptop and an emulated VM, with the same script generator. Falco and Tetragon
-  were tried on the laptop only.
+  were tried on the laptop only. Falco ran without its optional `krsi` plugin, which can report operations made through
+  `io_uring`; that combination is untested here.
 
 ## Data sources
 
