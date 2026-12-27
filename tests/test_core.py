@@ -633,3 +633,18 @@ def test_deep_results_of_all_lanes_are_merged(tmp_path):
     import gzip
     (tmp_path / "x.gz").write_bytes(gzip.compress(b"x" * 999)[:-9])
     assert not readable(tmp_path / "x.gz")
+
+
+def test_fold_keeps_what_a_busy_file_would_push_out():
+    pytest.importorskip("torch")
+    from deadringer.deep import MAXLEN, Deep, fold
+    assert fold(list("aaaabcbcbcbcd")) == list("aabcbcd") and fold(list("abcd")) == list("abcd") and fold([]) == []
+    busy = ["read", "write"] * 3000
+    x = busy + ["open", "unlink"] + busy
+    assert "unlink" not in Deep("CNN")._cut(x) and "unlink" in Deep("CNN", fold=True)._cut(x)
+    assert len(Deep("CNN", fold=True)._cut([str(i) for i in range(5000)])) == MAXLEN
+    short = ["a"] * 100
+    assert Deep("CNN", fold=True)._cut(short) == short  # only inputs that would be cut are folded
+    old = Deep("CNN")
+    del old.fold  # a model saved before the option existed
+    assert old._cut(short) == short

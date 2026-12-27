@@ -194,6 +194,31 @@ the last number for `mmap` says that mappings are visible, not that they are tol
 
 The first column is paid by every process on the machine while the sensor is loaded.
 
+### Sequence models
+
+Mean accuracy over five seeds on whole scripts ([`deep_models.json`](docs/results/laptop/deep_models.json), all detectors in
+[`accuracy.tex`](docs/results/laptop/paper/accuracy.tex)). Trained on the syscall path only:
+
+| | `syscall` view: syscall / uringq | `unified`: syscall / uringq | `object`: syscall / uringq |
+|---|---|---|---|
+| CNN | 0.944 / 0.506 | 0.945 / 0.507 | 0.934 / 0.931 |
+| GRU | 0.954 / 0.511 | 0.949 / 0.519 | 0.932 / 0.924 |
+| LSTM | 0.951 / 0.500 | 0.945 / 0.563 | 0.918 / 0.917 |
+| Transformer | 0.831 / 0.500 | 0.777 / 0.759 | 0.869 / 0.868 |
+| BERT | 0.833 / 0.500 | 0.784 / 0.773 | 0.868 / 0.866 |
+| DeepLog | 0.817 / 0.500 | 0.808 / 0.500 | 0.743 / 0.743 |
+
+A larger model does not help: on the syscall view every one of them ends at chance. The object view keeps what it has.
+**With every path in training, GRU and LSTM on the unified view are the best detectors here** (0.950 and 0.952 on
+`uringq`, against 0.938 and 0.936 on the object view).
+
+**In live windows the object view fails with these models**: AUC 0.51-0.60 over all paths, near chance, while CNN,
+GRU and LSTM on the unified view reach 0.93-0.98 when trained on every path. The cause is the input length, not the view.
+Sequence models read at most 1,024 tokens, a window beside fio holds about 23,000 in the object view, and what is left after
+the cut is mostly fio's own file. A Random Forest given the same cut input falls from 0.885 to 0.585. `train --fold` folds
+repetitions before the cut. On the development recording (other seeds) that lifts a CNN on the object view from 0.65 to
+0.98; its results on the test recording are still to come.
+
 ### Another machine, and attacks never seen
 
 [`docs/results/cross_machine.json`](docs/results/cross_machine.json), from `experiments/cross_machine.py`. The laptop (bare
@@ -227,7 +252,6 @@ detection: they flag most benign scripts there as well.
 
 These come from recordings made in an emulated VM: a second kernel and machine, and a reference for your own
 runs (see [`EXPERIMENTS.md`](EXPERIMENTS.md)).
-GRU and Transformer results come from the Colab notebook.
 
 ### 1. Detectors go blind when the I/O path changes
 
@@ -298,6 +322,9 @@ path. `python -m deadringer explore` draws both
   | WordPress | 0% | 0% | 0% | 0% |
 
   On WordPress nothing escapes because nearly every benign trace is flagged as well (95-100%).
+- Most sequence models lose attacks on the 2026 dataset too. Share of all attacks caught before / after / after with
+  SQPOLL: GRU 0.91 / 0.18 / 0.88, LSTM 0.92 / 0.19 / 0.92, BERT 0.87 / 0.35 / 0.91, Transformer 0.87 / 0.31 / 0.94,
+  SVM 0.86 / 0.25 / 0.72, CNN 0.95 / 0.77 / 0.93, XGBoost 0.91 / 0.89 / 0.78.
 - LID-DS 2021, the main dataset, is not in these results yet. Its loader is; the numbers come from Colab.
 - FHIDS and PLAID are audited only (see [Data](#data)): every kept attack trace of PLAID also occurs in
   FHIDS, as do 36% of its benign traces. PLAID and ADFA-LD come from the copies in DongTing's archive.

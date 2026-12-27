@@ -53,6 +53,7 @@ def main(argv=None):
     c.add_argument("--paths", nargs="+", default=["syscall"], help="paths to train on, or: all")
     c.add_argument("--seed", type=int, default=0)
     c.add_argument("--epochs", type=int, default=12, help="sequence models only")
+    c.add_argument("--fold", action="store_true", help="sequence models only: fold repetitions before a long input is cut")
 
     c = sub.add_parser("detect", help="score one program with a saved model: detect -m M -- CMD (root)")
     c.add_argument("-m", "--model", required=True)
@@ -112,7 +113,7 @@ def main(argv=None):
         from .collect import load
         from .model import describe, save, train
         eps = [e for f in a.data for e in load(f)[1]]
-        m = train(eps, a.view, a.detector, a.paths, a.seed, a.epochs)
+        m = train(eps, a.view, a.detector, a.paths, a.seed, a.epochs, a.fold)
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         save(m, a.out)
         print(f"{describe(m)}\n-> {a.out}")

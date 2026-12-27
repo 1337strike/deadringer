@@ -187,6 +187,7 @@ class Run:
                 todo += [(kind, m, seeds) for kind in ("paired", "public", "lidds") for m in models]
             if seeds == 3 or self.a.seeds < 3:
                 todo += [("windows", m, 0) for m in models if m not in ("SVM", "XGB") and ("windows", m, 0) not in todo]
+        todo += [("fold", m, 0) for m in models if m not in ("SVM", "XGB")]
         again = set()
         while todo and time.time() < self.until:
             job = next((j for j in todo if self.ready.get(j[0]) is None or self.ready[j[0]].is_set()), None)
@@ -195,8 +196,8 @@ class Run:
                 continue
             todo.remove(job)
             kind, m, seeds = job
-            if kind == "windows":
-                self.models(m)
+            if kind in ("windows", "fold"):
+                self.models(m, fold=kind == "fold")
                 continue
             if trained(self.deep / f"{m}.json", kind, m, seeds):
                 self.say(f"{m}_{kind}_{seeds}seeds: done before")
@@ -211,23 +212,26 @@ class Run:
                 again.add(job)
                 todo.append(job)
 
-    def models(self, m):
-        """Models for the live windows: every view learns from the same recordings, as laptop.sh does for LR, RF, XGB."""
+    def models(self, m, fold=False):
+        """Models for the live windows: every view learns from the same recordings, as laptop.sh does for LR, RF, XGB.
+        With fold, repetitions are folded before a long input is cut (deadringer/deep.py); kept apart from the others."""
+        x = "_fold" if fold else ""
         recs = self.a.train or [f"data/{f}.jsonl.gz" for f in ("laptop_train", "laptop_real", "laptop_real_mixed")]
         for regime in ("syscall", "all"):
             for view in VIEWS:
-                out = self.a.store / "models" / regime / f"{m.lower()}-{view}.joblib"
+                out = self.a.store / f"models{x}" / regime / f"{m.lower()}-{view}.joblib"
                 if not out.exists() and time.time() < self.until:
                     out.parent.mkdir(parents=True, exist_ok=True)
-                    self.step(f"train_{regime}_{m}_{view}", "-m", "deadringer", "train", *recs, "--detector", m, "--view", view,
-                              "--paths", regime, "--epochs", self.a.epochs, "-o", out, env={"OMP_NUM_THREADS": "2"})
+                    self.step(f"train{x}_{regime}_{m}_{view}", "-m", "deadringer", "train", *recs, "--detector", m, "--view", view,
+                              "--paths", regime, "--epochs", self.a.epochs, "-o", out, *(["--fold"] if fold else []), env={"OMP_NUM_THREADS": "2"})
 
     def windows(self):
-        for regime in ("syscall", "all"):
-            ms = complete((self.a.store / "models" / regime).glob("*.joblib"))
-            if ms:
-                self.step(f"windows_{regime}", "experiments/watch_eval.py", "score", self.a.windows, "-m", *ms, "--fpr", "0.05",
-                          "-o", self.out / f"watch_eval_deep_{regime}", key=" ".join(f.name for f in ms))
+        for x in ("", "_fold"):
+            for regime in ("syscall", "all"):
+                ms = complete((self.a.store / f"models{x}" / regime).glob("*.joblib"))
+                if ms:
+                    self.step(f"windows{x}_{regime}", "experiments/watch_eval.py", "score", self.a.windows, "-m", *ms, "--fpr", "0.05",
+                              "-o", self.out / f"watch_eval_deep{x}_{regime}", key=" ".join(f.name for f in ms))
 
     # ---------------------------------------------------------------- all of it
     def beat(self, stop):

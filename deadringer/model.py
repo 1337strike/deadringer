@@ -15,15 +15,15 @@ from . import __version__
 from .ops import VIEWS
 
 
-def build(detector, seed=0, epochs=12):
+def build(detector, seed=0, epochs=12, fold=False):
     if detector in ("GRU", "LSTM", "CNN", "Transformer", "BERT", "DeepLog"):
         from .deep import DEEP
-        return DEEP[detector](seed, epochs=epochs)
+        return DEEP[detector](seed, epochs=epochs, fold=fold)
     from .detectors import DETECTORS, EXTRA
     return {**DETECTORS, **EXTRA}[detector]()
 
 
-def train(episodes, view, detector, paths=("syscall",), seed=0, epochs=12):
+def train(episodes, view, detector, paths=("syscall",), seed=0, epochs=12, fold=False):
     eps = [e for e in episodes if "all" in paths or e["path"] in paths]
     if not eps:
         raise SystemExit("no training episodes on the chosen paths")
@@ -32,7 +32,7 @@ def train(episodes, view, detector, paths=("syscall",), seed=0, epochs=12):
     if view == "objdir" and any("dirs" not in e for e in eps):
         raise SystemExit("the objdir view needs recordings from deadringer >= 0.8 (directory classes)")
     y = np.array([e["label"] for e in eps])
-    det = build(detector, seed, epochs).fit([VIEWS[view](e) for e in eps], y)
+    det = build(detector, seed, epochs, fold).fit([VIEWS[view](e) for e in eps], y)
     return {"detector": det, "name": detector, "view": view, "paths": list(paths), "episodes": len(eps),
             "attacks": int(y.sum()), "created": datetime.datetime.now().isoformat(timespec="seconds"),
             "version": __version__, "python": platform.python_version()}

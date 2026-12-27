@@ -17,7 +17,9 @@ Anomaly detector, trained on benign episodes only:
                  operation, and the alarm is above the 95th percentile of held-back
                  benign episodes
 
-A sequence longer than MAXLEN keeps its first and last halves. For the supervised
+A sequence longer than MAXLEN keeps its first and last halves. With fold=True, what repeats
+is folded first (see fold), so that a busy file does not push everything else out: in live
+windows beside fio the plain cut leaves the object view little but reads and writes of one file. For the supervised
 models, the epoch with the best validation loss on held-back training scripts is kept.
 """
 
@@ -28,6 +30,25 @@ from torch import nn
 MAXLEN = 1024
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 PAD, UNK, CLS, MASK, FIRST = 0, 1, 2, 3, 4  # token ids; real tokens start at FIRST
+
+
+def fold(x, keep=2, longest=4):
+    """Shorten repetitions: a block of 1 to longest tokens that follows itself more than keep times stays keep times."""
+    x = list(x)
+    for w in range(1, longest + 1):
+        out, i = [], 0
+        while i < len(x):
+            block, r = x[i:i + w], 1
+            while len(block) == w and x[i + r * w:i + (r + 1) * w] == block:
+                r += 1
+            if r > keep:
+                out += block * keep
+                i += r * w
+            else:
+                out.append(x[i])
+                i += 1
+        x = out
+    return x
 
 
 def _autocast(kind):
@@ -81,14 +102,21 @@ class _Net(nn.Module):
 
 
 class Deep:
-    def __init__(self, kind, seed=0, epochs=12, batch=32, lr=1e-3, pretrain=None):
+    fold = False  # models saved before this option existed
+
+    def __init__(self, kind, seed=0, epochs=12, batch=32, lr=1e-3, pretrain=None, fold=False):
+        self.fold = fold
         self.kind, self.seed, self.epochs, self.batch = kind, seed, epochs, batch
         self.lr = 3e-4 if kind == "BERT" and lr == 1e-3 else lr
         self.pretrain = pretrain if pretrain is not None else max(2, epochs // 2)
 
+    def _cut(self, x):
+        if len(x) > MAXLEN and self.fold:
+            x = fold(x)
+        return list(x[:MAXLEN // 2]) + list(x[-MAXLEN // 2:]) if len(x) > MAXLEN else x
+
     def _ids(self, x):
-        if len(x) > MAXLEN:
-            x = list(x[:MAXLEN // 2]) + list(x[-MAXLEN // 2:])
+        x = self._cut(x)
         ids = [self.vocab.get(t, UNK) for t in x] or [UNK]
         return torch.tensor(([CLS] if self.kind == "BERT" else []) + ids)
 
@@ -197,15 +225,14 @@ class _LM(nn.Module):
 class DeepLog(Deep):
     """Next-operation language model of benign behaviour; scores are surprise, not probabilities."""
 
-    def __init__(self, seed=0, epochs=12, batch=32, lr=1e-3):
-        super().__init__("DeepLog", seed, epochs, batch, lr)
+    def __init__(self, seed=0, epochs=12, batch=32, lr=1e-3, fold=False):
+        super().__init__("DeepLog", seed, epochs, batch, lr, fold=fold)
 
     def _new(self):
         return _LM(len(self.vocab) + FIRST).to(DEVICE)
 
     def _ids(self, x):
-        if len(x) > MAXLEN:
-            x = list(x[:MAXLEN // 2]) + list(x[-MAXLEN // 2:])
+        x = self._cut(x)
         return torch.tensor([CLS] + [self.vocab.get(t, UNK) for t in x])  # CLS: start of sequence
 
     def _surprise(self, x):
