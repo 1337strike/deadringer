@@ -20,6 +20,7 @@ def main(argv=None):
     c.add_argument("--sensor", choices=["tracefs", "ebpf"], default="ebpf")
     c.add_argument("--mmap", action="store_true", help="also record file mappings (eBPF sensor; new tokens: do not mix "
                                                        "with recordings made without it)")
+    c.add_argument("--truncate", action="store_true", help="also record truncation (likewise; Linux 6.2 or later)")
 
     c = sub.add_parser("evaluate", help="train and test all detectors on a dataset")
     c.add_argument("data", nargs="+", help="training recordings")
@@ -46,7 +47,7 @@ def main(argv=None):
     c = sub.add_parser("train", help="train a detector and save it, for detect and watch")
     c.add_argument("data", nargs="+", help="recordings (.jsonl.gz) from collect or experiments")
     c.add_argument("-o", "--out", default="models/model.joblib")
-    c.add_argument("--view", default="object", choices=["syscall", "concat", "unified", "object", "lsm", "objdir"])
+    c.add_argument("--view", default="object", choices=["syscall", "concat", "unified", "object", "lsm", "lsm_once", "objdir"])
     c.add_argument("--detector", default="RF", choices=["LR", "RF", "STIDE", "IForest", "PCA-LR", "SVM", "XGB", "Rules", "RingRule",
                                                     "GRU", "LSTM", "CNN", "Transformer", "BERT", "DeepLog"])
     c.add_argument("--paths", nargs="+", default=["syscall"], help="paths to train on, or: all")
@@ -97,10 +98,11 @@ def main(argv=None):
     if a.cmd == "collect":
         from .collect import collect, need_root
         from .sensors import SENSORS
-        if a.mmap and a.sensor != "ebpf":
-            raise SystemExit("--mmap needs the eBPF sensor")
+        extra = a.mmap or a.truncate
+        if extra and a.sensor != "ebpf":
+            raise SystemExit("--mmap and --truncate need the eBPF sensor")
         need_root()
-        with (SENSORS["ebpf"](mmap=True) if a.mmap else SENSORS[a.sensor]()) as s:
+        with (SENSORS["ebpf"](mmap=a.mmap, truncate=a.truncate) if extra else SENSORS[a.sensor]()) as s:
             n = collect(s, a.out, a.pairs, a.first_seed)
         print(f"{n} episodes -> {a.out}")
     if a.cmd == "evaluate":

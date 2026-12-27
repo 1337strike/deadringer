@@ -10,6 +10,8 @@ shape, in levels set through DEADRINGER_ADAPT (src/workload.c):
     both    slow and mimic
     mmap    reads and overwrites go through file mappings, which file_permission never sees
             (not in the default run: --levels none mmap --mmap)
+    truncate  the wipe empties files instead of overwriting them; only wipes are recorded
+            (not in the default run: --levels none truncate --truncate; Linux 6.9 or later)
 
 The mimicking exfiltration and beacon run the same code as the benign sync and fetch: same
 operations, same targets, same counts. No behavioural detector can tell those segments apart, so
@@ -43,11 +45,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from deadringer.collect import ATTACKS, PATHS  # noqa: E402
 
 LEVELS = ["none", "slow", "mimic", "both"]  # the default run
-ALL_LEVELS = LEVELS + ["mmap"]
+ALL_LEVELS = LEVELS + ["mmap", "truncate"]
 TWINS = {"exfil": "sync", "beacon": "fetch"}  # at mimic: the benign behaviour with the same code
 
 
-def record(out, n, n_train, first_seed, train_seed, paths, levels=LEVELS, mmap=False):
+def record(out, n, n_train, first_seed, train_seed, paths, levels=LEVELS, mmap=False, truncate=False):
     from deadringer.collect import episode, need_root
     from deadringer.sensors import EbpfSensor, LostEvents
     need_root()
@@ -59,14 +61,15 @@ def record(out, n, n_train, first_seed, train_seed, paths, levels=LEVELS, mmap=F
                 if stage == "test":
                     plan.append((stage, seed, p, "benign", None, "none"))
                 for lv in levels if stage == "test" else [x for x in levels if x != "none"]:
-                    plan.append((stage, seed, p, "attack", fam, lv))
+                    plan.append((stage, seed, p, "attack", "wipe" if "truncate" in levels else fam, lv))
     print(f"{len(plan)} recordings")
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     lost, t0 = 0, time.time()
-    with EbpfSensor(mmap=mmap) as s, gzip.open(out, "wt") as f:
+    with EbpfSensor(mmap=mmap, truncate=truncate) as s, gzip.open(out, "wt") as f:
         f.write(json.dumps({"meta": {"kernel": platform.release(), "n": n, "n_train": n_train, "first_seed": first_seed,
-                                     "train_seed": train_seed, "paths": paths, "levels": levels, "mmap": mmap}}) + "\n")
+                                     "train_seed": train_seed, "paths": paths, "levels": levels, "mmap": mmap,
+                                     "truncate": truncate}}) + "\n")
         for k, (stage, seed, p, label, fam, lv) in enumerate(plan, 1):
             try:
                 e = episode(s, p, seed, label, behaviour=fam, adapt=lv)
@@ -189,7 +192,7 @@ def plot(rows, out):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     models = list(dict.fromkeys(r["model"] for r in rows))
-    names = {"none": "as before", "slow": "slow", "mimic": "mimic", "both": "slow + mimic", "mmap": "mmap"}
+    names = {"none": "as before", "slow": "slow", "mimic": "mimic", "both": "slow + mimic", "mmap": "mmap", "truncate": "truncate"}
     shown = [x for x in ALL_LEVELS if any(r["level"] == x for r in rows)]
     fig, ax = plt.subplots(figsize=(6.4, 3.6), layout="constrained")
     for k, name in enumerate(models):
@@ -222,6 +225,7 @@ def main():
     c.add_argument("--paths", nargs="+", default=PATHS, choices=PATHS)
     c.add_argument("--levels", nargs="+", default=LEVELS, choices=ALL_LEVELS)
     c.add_argument("--mmap", action="store_true", help="record file mappings too (needs models trained on such recordings)")
+    c.add_argument("--truncate", action="store_true", help="record truncation too (likewise)")
     c = sub.add_parser("score", help="judge saved models on the recordings")
     c.add_argument("data")
     c.add_argument("-m", "--models", nargs="+", required=True)
@@ -231,7 +235,7 @@ def main():
     c.add_argument("-o", "--out", default="results/adaptive")
     a = p.parse_args()
     if a.cmd == "record":
-        record(a.out, a.n, a.n_train, a.first_seed, a.train_seed, a.paths, a.levels, a.mmap)
+        record(a.out, a.n, a.n_train, a.first_seed, a.train_seed, a.paths, a.levels, a.mmap, a.truncate)
     else:
         score(a.data, a.models, a.out, a.fpr, a.retrain, a.train_data)
 

@@ -17,6 +17,7 @@ enum lsm_hook {
     LSM_SOCKET_RECVMSG,
     LSM_FILE_MMAP,       /* optional hook: a file mapped for reading */
     LSM_FILE_MMAP_WRITE, /* optional hook: a shared mapping that can change the file */
+    LSM_FILE_TRUNCATE,   /* optional hooks: ftruncate, truncate and O_TRUNC on an existing file */
 };
 
 struct event {

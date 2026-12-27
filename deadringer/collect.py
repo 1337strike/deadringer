@@ -67,7 +67,7 @@ def collect(sensor, out, pairs, first_seed=1, binary="build/workload", progress=
     n = 0
     with gzip.open(out, "wt") as f:
         head = {"kernel": platform.release(), "sensor": sensor.name, "pairs": pairs, "first_seed": first_seed,
-                "mmap": getattr(sensor, "mmap", False)}
+                "mmap": getattr(sensor, "mmap", False), "truncate": getattr(sensor, "truncate", False)}
         f.write(json.dumps({"meta": head}) + "\n")
         for seed in range(first_seed, first_seed + pairs):
             for label in ("benign", "attack"):

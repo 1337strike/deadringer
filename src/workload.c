@@ -66,7 +66,8 @@ enum op {
     RECV,
     SLEEP,
     MAP_R, // read a file through a mapping
-    MAP_W  // overwrite a file through a mapping
+    MAP_W, // overwrite a file through a mapping
+    TRUNC  // empty a file (io_uring: Linux 6.9)
 };
 // Descriptor slots: 0..1 belong to the item, G+k is shared by the whole segment.
 #define G 8
@@ -248,6 +249,12 @@ static void prep(struct item *it, int idx, struct step *s, int fd) {
         e->len = 1;
         e->off = 0;
         break;
+    case TRUNC:
+        e->opcode = 55; // IORING_OP_FTRUNCATE, by number: older headers do not have it
+        e->addr = 0;
+        e->len = 0;
+        e->off = 0;
+        break;
     case MAP_R:
     case MAP_W: // done here; an empty request keeps its place in the queue
         if (do_map(it, s, fd) < 0) die("map: %s", strerror(errno));
@@ -302,6 +309,7 @@ static int do_sync(struct item *it, struct step *s, int fd) {
     }
     case MAP_R:
     case MAP_W: r = do_map(it, s, fd); break;
+    case TRUNC: r = ftruncate(fd, 0); break;
     default: return -EINVAL;
     }
     return r < 0 ? -errno : (int)r;
@@ -618,12 +626,13 @@ static void b_index(void) {
 }
 
 // ---------------------------------------------------------------- simulated attack behaviours
-// An adaptive attacker (DEADRINGER_ADAPT=slow|mimic|both|mmap) keeps the goal but changes its shape:
+// An adaptive attacker (DEADRINGER_ADAPT=slow|mimic|both|mmap|truncate) keeps the goal but changes its shape:
 //   slow   touches a third as many files per segment (a lower dose)
 //   mimic  gives each object the life cycle of a benign behaviour: rewrite as an atomic save,
 //          exfil as a sync, sweep as an index of existing files, wipe as a clean-up, beacon as a fetch
 //   mmap   reads and overwrites files through mappings: file_permission never fires
-static int slow, mimic, maps;
+//   truncate  the wipe empties files instead of overwriting them; the other attacks do not change
+static int slow, mimic, maps, cuts;
 static int dose(int lo, int hi) {
     return slow ? ri(lo / 3 > 1 ? lo / 3 : 1, hi / 3 > 2 ? hi / 3 : 2) : ri(lo, hi);
 }
@@ -761,6 +770,18 @@ static void x_sweep(void) {
     }
     go();
 }
+static void t_wipe(void) { // the names stay, the contents are gone
+    int k = dose(5, 20), s = start(k);
+    if (pct(70)) list("docs");
+    begin();
+    for (int i = 0; i < k; i++) {
+        struct item *t = item();
+        add(t, OPEN_RW, 0, 0, 0, "docs/%d", s + i);
+        add(t, TRUNC, 0, 0, 0, 0);
+        add(t, CLOSE, 0, 0, 0, 0);
+    }
+    go();
+}
 static void x_wipe(void) {
     int k = dose(5, 20), s = start(k);
     if (pct(70)) list("docs");
@@ -876,6 +897,10 @@ static void a_wipe(void) {
     }
     if (maps) {
         x_wipe();
+        return;
+    }
+    if (cuts) {
+        t_wipe();
         return;
     }
     int k = dose(5, 20), s = start(k), m = ri(1, 3);
@@ -1038,11 +1063,13 @@ int main(int c, char **v) {
     rs = strtoull(v[2], 0, 10) * 2 + (uint64_t)attack;
     const char *ad = getenv("DEADRINGER_ADAPT");
     if (ad && *ad && strcmp(ad, "none")) {
-        if (strcmp(ad, "slow") && strcmp(ad, "mimic") && strcmp(ad, "both") && strcmp(ad, "mmap"))
+        if (strcmp(ad, "slow") && strcmp(ad, "mimic") && strcmp(ad, "both") && strcmp(ad, "mmap") &&
+            strcmp(ad, "truncate"))
             die("DEADRINGER_ADAPT=%s", ad);
         slow = !strcmp(ad, "slow") || !strcmp(ad, "both");
         mimic = !strcmp(ad, "mimic") || !strcmp(ad, "both");
         maps = !strcmp(ad, "mmap");
+        cuts = !strcmp(ad, "truncate");
     }
     char dir[256];
     snprintf(dir, sizeof dir, "%s/deadringer.XXXXXX", getenv("TMPDIR") ? getenv("TMPDIR") : "/tmp");

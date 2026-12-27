@@ -106,6 +106,18 @@ int BPF_PROG(on_mmap_file, struct file *file, unsigned long reqprot, unsigned lo
             parent_ino(BPF_CORE_READ(file, f_path.dentry)));
 }
 
+// Emptying a file is no write to file_permission either. Loaded on request (`sensor truncate`).
+// file_truncate (Linux 6.2) sees ftruncate and O_TRUNC, path_truncate sees truncate by name.
+SEC("lsm/file_truncate")
+int BPF_PROG(on_file_truncate, struct file *file, int ret) {
+    OBSERVE(LSM_FILE_TRUNCATE, file->f_inode, parent_ino(file->f_path.dentry));
+}
+
+SEC("lsm/path_truncate")
+int BPF_PROG(on_path_truncate, const struct path *path, int ret) {
+    OBSERVE(LSM_FILE_TRUNCATE, path->dentry->d_inode, parent_ino(path->dentry));
+}
+
 SEC("lsm/inode_getattr")
 int BPF_PROG(on_inode_getattr, const struct path *path, int ret) {
     OBSERVE(LSM_INODE_GETATTR, path->dentry->d_inode, parent_ino(path->dentry));
