@@ -394,6 +394,10 @@ def test_paper_tables_come_from_the_result_files(tmp_path):
         [want[t, p] for t in ("syscall", "all") for p in ("syscall", "uring", "uringq", "sqpoll")], abs=6e-4)
     hids = next(x for x in (tmp_path / "public.tex").read_text().splitlines() if x.startswith("Linux HIDS"))
     assert "62" in hids and "11" in hids  # LR, io_uring and SQPOLL
+    names = [x.split(" & ")[0] for x in (tmp_path / "public.tex").read_text().splitlines()]
+    assert set(names[-2:]) == {"FHIDS", "PLAID"} and names.index("WordPress") < names.index("ADFA-LD")
+    fhids = next(x for x in (tmp_path / "public.tex").read_text().splitlines() if x.startswith("FHIDS"))
+    assert fhids.count("--") == 6  # audited only: no detector is judged on it
     assert "missing, skipped" in r.stdout and not (tmp_path / "adaptive.tex").exists()
 
 
@@ -429,3 +433,82 @@ def test_lidds_recordings_are_read(tmp_path):
     assert where("training/n1.zip") == ("", "training") and scenario_name("x/Juice-Shop.tar.gz") == "Juice-Shop"
     kept = pick([("n1", 0), ("n2", 0), ("n3", 0), ("a1", 1)], 2)
     assert "a1" in kept and len(kept) == 3
+
+
+def test_every_public_dataset_has_a_role():
+    from experiments.public_data import INFO, LOADERS, ROLE, ROLES, by_role, judged
+    assert set(ROLE) == set(LOADERS) == set(INFO) and set(ROLE.values()) == set(ROLES)
+    assert by_role(LOADERS)[0] == "LIDDS21"
+    assert {n for n in LOADERS if not judged(n)} == {"FHIDS", "PLAID"} and all(judged(n, True) for n in LOADERS)
+
+
+def test_audited_only_datasets_do_not_change_the_other_results(tmp_path, monkeypatch):
+    from experiments import public_data as pd
+    rng = np.random.default_rng(0)
+
+    def make(calls, n):
+        return [(list(rng.choice(calls[y], 30)), y, "") for y in (0, 1) for _ in range(n)]
+    data = {n: make((["read", "openat", "mmap"], ["execve", "openat", "clone"]), 30) for n in ("FHIDS", "WORDPRESS", "LIDDS21")}
+    monkeypatch.setattr(pd, "LOADERS", {n: (lambda cache, n=n: data[n]) for n in data})
+    from deadringer import detectors
+    monkeypatch.setattr(detectors, "DETECTORS", {k: detectors.DETECTORS[k] for k in ("LR", "RF")})
+    pd.evaluate(tmp_path, tmp_path / "few.json", 20)
+    pd.evaluate(tmp_path, tmp_path / "all.json", 20, audit_only_too=True)
+    few, every = (json.loads((tmp_path / f).read_text()) for f in ("few.json", "all.json"))
+    assert [r["dataset"] for r in few["own"]][0] == "LIDDS21" and {r["dataset"] for r in few["own"]} == {"LIDDS21", "WORDPRESS"}
+    assert few["own"] == [r for r in every["own"] if r["dataset"] != "FHIDS"]
+
+
+def test_scenarios_are_also_judged_unseen(tmp_path, monkeypatch):
+    from experiments import public_data as pd
+    rng = np.random.default_rng(0)
+    data = [(list(rng.choice(["read", "openat", "mmap"] if y == 0 else ["execve", "openat", "clone"], 30)), y, f"S{s}")
+            for s in range(3) for y in (0, 1) for _ in range(12)]
+    monkeypatch.setattr(pd, "LOADERS", {"LIDDS21": lambda cache: data})
+    pd.scenarios(tmp_path, tmp_path / "s.json", "LIDDS21")
+    res = json.loads((tmp_path / "s.json").read_text())
+    assert {r["split"] for r in res} == {"seen", "unseen"} and len(res) == 2 * 2 * 3 * 2
+    assert all(r["original"] == r["label"] for r in res if r["split"] == "unseen")
+
+
+def test_casinolimit_audit_events(tmp_path):
+    from experiments.casinolimit import machine, measure, syscalls
+    line = ('type=SYSCALL msg=audit({t}:{s}): arch=c000003e syscall={n} success=yes exit=0 a0=5 pid=7 '
+            'comm="{c}" exe="/usr/bin/{c}" subj=? key="delete"{rest}\n')
+    log = (line.format(t="17.1", s=10, n=82, c="mv", rest='\x1dARCH=x86_64 SYSCALL=rename AUID="u"')
+           + "type=PATH msg=audit(17.1:10): item=0 name=\"x SYSCALL=read\"\n"
+           + line.format(t="17.2", s=11, n=59, c="ls", rest="")          # not enriched: the number is used
+           + line.format(t="17.3", s=12, n=257, c="cat", rest="")
+           + line.format(t="17.4", s=13, n=41, c="nc", rest="")
+           + line.format(t="99.4", s=13, n=42, c="nc", rest="")          # the serial restarted: ambiguous
+           + line.format(t="17.5", s=99, n=1, c="no", rest="")).encode()  # not labelled
+    want = {10: ("rename", "mv"), 11: ("execve", "ls"), 12: ("openat", "cat")}
+    for size in (7, 100, len(log)):  # however the log is cut into chunks
+        got, twice = syscalls((log[i:i + size] for i in range(0, len(log), size)), {10, 11, 12, 13})
+        assert got == want and twice == {13}
+    assert [machine(x) for x in ("start-94", "bastion.casinolimit.bzh", "meetingcam-94")] == ["start", "bastion", "meet"]
+    r = measure([{"instance": "a", "calls": {"execve": 1, "openat": 8, "socket": 1},
+                  "actions": [{"techniques": ["T1", "T3"], "calls": {"execve": 1, "openat": 1}},
+                              {"techniques": ["T2"], "calls": {"openat": 8, "socket": 1}}]},
+                 {"instance": "b", "calls": {"execve": 1}, "actions": [{"techniques": ["T1"], "calls": {"execve": 1}}]}])
+    assert r["calls_movable"]["all"] == pytest.approx(9 / 11) and r["actions_gone"]["all"] == pytest.approx(1 / 3)
+    assert r["calls_movable"]["median"] == pytest.approx(0.45) and r["actions_exec"]["median"] == pytest.approx(0.75)
+    assert r["without_socket"]["actions_gone"]["all"] == 0 and r["by_technique"][0]["technique"] == "T1"
+
+
+def test_casinolimit_counts_an_event_once(tmp_path):
+    """Two labels on the same events are one action; an event of two actions is one call."""
+    import zipfile
+    from experiments.casinolimit import one_instance
+    line = 'type=SYSCALL msg=audit(17.{s}:{s}): arch=c000003e syscall={n} pid=7 comm="nmap"\n'
+    with zipfile.ZipFile(tmp_path / "syslogs.zip", "w") as z:
+        z.writestr("syslogs/x/start-1/audit.log", "".join(line.format(s=s, n=n) for s, n in ((1, 59), (2, 41), (3, 41))))
+        z.writestr("syslogs/x/meetingcam-1/audit.log", line.format(s=1, n=257))
+    lab = {"a": {"technique": "T1", "auditd_events": {"start": ["1", "2"]}}, "b": {"technique": "T2", "auditd_events": {"start": ["2", "1"]}},
+           "c": {"technique": "T3", "auditd_events": {"start": ["2", "3"], "meet": ["1"]}}}
+    with zipfile.ZipFile(tmp_path / "syslogs_labels.zip", "w") as z:
+        z.writestr("system_labels/x.json", json.dumps(lab))
+    row, stats = one_instance((tmp_path, "x"))
+    assert row["calls"] == {"execve": 1, "socket": 2, "openat": 1} and stats["found"] == stats["events"] == 4
+    assert [(a["techniques"], a["calls"]) for a in row["actions"]] == [(["T1", "T2"], {"execve": 1, "socket": 1}),
+                                                                       (["T3"], {"openat": 1, "socket": 2})]

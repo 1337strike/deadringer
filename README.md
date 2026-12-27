@@ -22,7 +22,8 @@ What is in it:
 - **Deployment**: `train` saves a model, `detect` scores one program, `watch` scores a
   running process every few seconds, `calibrate` sets its alarm threshold from normal work on the host.
 - **Experiments**: real programs (fio, qemu-img, PostgreSQL 18), seven public datasets
-  from 2013 to 2026 with an audit, and 2021-2025 Linux malware traces.
+  from 2013 to 2026 with an audit and a role for each, the audited actions of human pentesters
+  (CasinoLimit), and 2021-2025 Linux malware traces.
 - **A Colab notebook** for everything heavy: [`notebooks/deadringer_colab.ipynb`](notebooks/deadringer_colab.ipynb).
 
 [`EXPERIMENTS.md`](EXPERIMENTS.md) says what to run where, step by step.
@@ -70,6 +71,7 @@ Experiment scripts:
 | `experiments/public_data.py` | fetch, audit, rewrite, validate, evaluate seven public datasets |
 | `experiments/linuxhids26.py` | stream-convert the 2026 dataset (70 GB unpacked) to compact traces |
 | `experiments/malware_exposure.py` | stream the 2021-2025 Linux malware traces and measure what could move to `io_uring` |
+| `experiments/casinolimit.py` | how many of the audited actions of human pentesters (CasinoLimit, RAID 2025) could move to `io_uring` |
 | `experiments/deep_models.py` | CNN, GRU, LSTM, Transformer, BERT, DeepLog, SVM and XGBoost on everything above (GPU) |
 | `experiments/rules.py` | rule baselines: syscall rate rules (Falco-style), the same rules on LSM hooks (Tetragon-style), and the io_uring_setup rule |
 | `experiments/products.py` | Falco and Tetragon themselves on the same scripts: what each sees, its default rules, and detectors on its telemetry |
@@ -111,20 +113,32 @@ Each script runs on every path, so every episode has lookalikes on the other pat
 
 ### Public (downloaded at pinned versions, never redistributed)
 
-| Dataset | Year | Tool | Traces | Duplicates, benign / attack | Attacks also benign | Length-only accuracy |
-|---|---|---|---|---|---|---|
-| Linux HIDS dataset ([arXiv:2610.01250](https://arxiv.org/abs/2610.01250)) | 2026 | Sysdig | 1,618 captures, 122 M calls | 0% / 0% | 0% | 0.69 |
-| LID-DS 2021 ([Grimmer et al., CRITIS 2022](https://doi.org/10.1007/978-3-031-35190-7_6)), Leipzig University | 2021 | Sysdig | run `public_data.py audit` after fetching with `--lidds` | | | |
-| WordPress containers ([Frasão et al., ISCC 2024](https://doi.org/10.1109/ISCC61673.2024.10733595)) | 2024 | Sysdig | 200 | 0% / 1% | 0% | 0.86 |
-| FHIDS (GitHub only, no paper found) | 2023 | eBPF | 14,154 | 83% / 77% | 39% | 0.88 |
-| DongTing ([Duan et al., JSS 2023](https://doi.org/10.1016/j.jss.2023.111745)) | 2022 | strace | 14,903 | 52% / 71% | 44% | 0.87 |
-| PLAID (copy in DongTing) | 2021 | strace | 39,323 | 86% / 82% | 51% | 0.85 |
-| ADFA-LD ([Creech and Hu, WCNC 2013](https://doi.org/10.1109/WCNC.2013.6555301); copy in DongTing) | 2013 | auditd | 5,951 | 40% / 2% | 1% | 0.73 |
-| Linux IoT malware (exposure only) | 2021-2025 | strace | 26,588 of 47,248 records | | | |
+| Role | Dataset | Year | Tool | Traces | Duplicates, benign / attack | Attacks also benign | Length-only accuracy |
+|---|---|---|---|---|---|---|---|
+| main | LID-DS 2021 ([Grimmer et al., CRITIS 2022](https://doi.org/10.1007/978-3-031-35190-7_6)), Leipzig University | 2021 | Sysdig | not in `docs/results` yet: made in Colab (`LIDDS = True`) | | | |
+| support | WordPress containers ([Frasão et al., ISCC 2024](https://doi.org/10.1109/ISCC61673.2024.10733595)) | 2024 | Sysdig | 200 | 0% / 1% | 0% | 0.86 |
+| support | Linux HIDS dataset ([arXiv:2610.01250](https://arxiv.org/abs/2610.01250)) | 2026 | Sysdig | 1,618 captures, 122 M calls | 0% / 0% | 0% | 0.69 |
+| classic | DongTing ([Duan et al., JSS 2023](https://doi.org/10.1016/j.jss.2023.111745)) | 2022 | strace | 14,903 | 52% / 71% | 44% | 0.87 |
+| classic | ADFA-LD ([Creech and Hu, WCNC 2013](https://doi.org/10.1109/WCNC.2013.6555301); copy in DongTing) | 2013 | auditd | 5,951 | 40% / 2% | 1% | 0.73 |
+| audited only | FHIDS (GitHub only, no paper found) | 2023 | eBPF | 14,154 | 83% / 77% | 39% | 0.88 |
+| audited only | PLAID ([Ring et al., DTRAP 2021](https://doi.org/10.1145/3461462); copy in DongTing) | 2021 | strace | 39,323 | 86% / 82% | 51% | 0.85 |
+
+- **Main:** LID-DS 2021, the established modern dataset: a university group, a peer-reviewed report, 15 scenarios with real exploits.
+- **Support:** recent, with caveats. WordPress has only 200 traces; the 2026 dataset is a preprint.
+- **Classic:** old (ADFA-LD is from 2013), kept so that results can be compared with earlier work, not as evidence about today's systems.
+- **Audited only:** the audit's findings about them are results, but no detector is judged on them unless you pass
+  `--audit-only-too`. FHIDS has no paper that we could find, and every kept PLAID attack trace also occurs in FHIDS.
+
+Two attack-only sources measure exposure, never detection, because they have no benign activity:
+
+| Source | Year | Tool | Used |
+|---|---|---|---|
+| CasinoLimit ([Kilian et al., RAID 2025](https://doi.org/10.1109/raid67961.2025.00039)): human pentesters, 114 game instances | 2024 | auditd | 8,274 labelled actions, 4.9 M audited calls |
+| Linux IoT malware | 2021-2025 | strace | 26,588 of 47,248 records |
 
 "Attacks also benign": attack traces equal to a benign trace after collapsing repeated
 calls. "Length-only accuracy": balanced accuracy from trace length and vocabulary size
-alone. Every kept PLAID attack trace also occurs in FHIDS. Cleaning drops duplicates and
+alone. Cleaning drops duplicates and
 contradicting traces before any detector sees them. The 2026 archive holds 1,309 benign
 and 309 attack captures (its paper reports 329 attacks); labels follow its folders, and
 all captures of one program or exploit stay on one side of a split.
@@ -235,26 +249,25 @@ path. `python -m deadringer explore` draws both
 ### 2. Public datasets: the label shows without I/O, and io_uring programs look like attacks
 
 - Deleting every call that has an `io_uring` operation from training and test changes
-  LR and RF balanced accuracy by at most 0.05 on all six datasets: these labels are
+  LR and RF balanced accuracy by at most 0.05 on every dataset judged so far: these labels are
   carried by other calls, so these datasets cannot show an `io_uring` evasion by
   themselves.
 - On the 2026 dataset, moving the I/O of each capture to `io_uring` lets 62% of the
   attacks that LR detected go unnoticed (remote code execution: 100% detected before,
   3% after; malware: 100% and 18%). Random Forest holds. This is the exception, not the
-  rule: under SQPOLL the same detector loses 11%, and on the other five datasets LR loses
+  rule: under SQPOLL the same detector loses 11%, and on the other datasets LR loses
   at most 3%. Share of detected attacks that go unnoticed after the move:
 
   | Dataset | LR, `io_uring` | LR, SQPOLL | RF, `io_uring` | RF, SQPOLL |
   |---|---|---|---|---|
   | Linux HIDS 2026 | 62% | 11% | 3% | 9% |
   | ADFA-LD | 1% | 3% | 22% | 17% |
-  | PLAID | 2% | 2% | 13% | 8% |
-  | FHIDS | 0% | 1% | 12% | 11% |
   | DongTing | 0% | 0% | 1% | 2% |
   | WordPress | 0% | 0% | 0% | 0% |
 
   On WordPress nothing escapes because nearly every benign trace is flagged as well (95-100%).
-- The six datasets are not six independent ones: every kept attack trace of PLAID also occurs in
+- LID-DS 2021, the main dataset, is not in these results yet. Its loader is; the numbers come from Colab.
+- FHIDS and PLAID are audited only (see [Data](#data)): every kept attack trace of PLAID also occurs in
   FHIDS, as do 36% of its benign traces. PLAID and ADFA-LD come from the copies in DongTing's archive.
 - The rewrite is close to real recordings for our own scripts on `uring` (n-gram overlap 0.98)
   and less so on `sqpoll` (0.67) and for fio (0.73 and 0.79).
@@ -264,8 +277,8 @@ path. `python -m deadringer explore` draws both
 - Its look-alike benign scenarios (sudoedit, SQL use, login, semtimedop) are flagged at
   67-100% while desktop scenarios are at 0%: the detectors separate the environment of
   the captures, not the behaviour.
-- Trained on one dataset and tested on another, balanced accuracy is 0.40-0.84 and
-  mostly near 0.5.
+- Trained on one dataset and tested on another, balanced accuracy is 0.45-0.60 and
+  mostly 0.5: chance (four judged datasets, LR and RF).
 
 ### 3. Rules on LSM hooks
 
@@ -280,7 +293,7 @@ included. Counted once per socket, the rules give the same result on every path
 | on LSM hooks | 0.14 / 0.06 | 0.33 / 0.20 |
 | on LSM hooks, repeated connects counted once | 0.14 / 0.06 | 0.14 / 0.06 |
 
-### 4. Real programs and real malware
+### 4. Real programs, real malware and human attackers
 
 One program, its I/O backend switched by a setting (3 seeds):
 
@@ -305,6 +318,20 @@ In 11,031 distinct behaviours of Linux malware (26,588 records, VirusShare uploa
 2021-2025, seven architectures), a median of 70% of system calls have an `io_uring`
 operation (mirai 80%, gafgyt 71%). This is an upper bound from call types, not a
 working evasion.
+
+CasinoLimit shows the same for people: 114 instances of a pentest challenge, whose labels point at single
+auditd events ([`docs/results/casinolimit_exposure.json`](docs/results/casinolimit_exposure.json); median over
+instances [quartiles]):
+
+| Upper bound, from call types | with `socket` | without `socket` |
+|---|---|---|
+| audited calls that have an `io_uring` operation | 90% [76%, 98%] | 42% [17%, 76%] |
+| actions with no audited system call left | 23% [14%, 32%] | 16% [8%, 25%] |
+
+Over half of the calls create sockets, mostly in port scans (nmap), and `io_uring` creates sockets only since Linux 5.19: three of
+the four machines ran 6.1, one 5.15. **Most actions stay visible**: 73% [66%, 82%] have an audited `execve`, which has
+no `io_uring` operation. The shares hold for the audit rules of that game; with a rule on every `execve`, fewer
+actions would disappear, and auditd can also be given rules for `io_uring` operations (Linux 5.16).
 
 ## How it works
 
@@ -362,7 +389,9 @@ pickles: load only your own.
 Linux HIDS dataset 2026 ([repository](https://github.com/TYLkhjy/A-Linux-HIDS-dataset)),
 FHIDS ([repository](https://github.com/yaozhiweics/syscall-dataset-1)), WordPress
 containers ([repository](https://github.com/Carmofrasao/hids-docker)), DongTing with its
-copies of PLAID and ADFA-LD ([Zenodo 6627050](https://doi.org/10.5281/zenodo.6627050)), and
+copies of PLAID and ADFA-LD ([Zenodo 6627050](https://doi.org/10.5281/zenodo.6627050)), LID-DS 2021
+([wiki with the download](https://github.com/LID-DS/LID-DS/wiki)), CasinoLimit
+([Zenodo 17256954](https://doi.org/10.5281/zenodo.17256954), CC BY 4.0), and
 Linux-based IoT malware ([Zenodo 25375611](https://zenodo.org/records/25375611)).
 
 ## Related work

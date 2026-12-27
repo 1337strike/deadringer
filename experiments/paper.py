@@ -11,6 +11,7 @@ exists:
     programs.tex, programs2.tex   real programs: the same detector in every view, so that views are compared
                                   and not detectors
     public.tex                    the public datasets: duplicates, attacks that escape after the move, false positives after it
+    exposure.tex                  share of calls with an io_uring operation: malware traces, and pentesters' audited actions
     rules.tex                     rules and products
     adaptive.tex                  the adaptive attacker, pooled and per family
     overhead.tex                  loss of fio throughput with the sensor idle and recording
@@ -30,6 +31,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from deadringer.collect import ATTACKS, PATHS  # noqa: E402
+from experiments.public_data import by_role, judged  # noqa: E402
 
 DETECTORS = ["LR", "RF", "SVM", "XGB", "CNN", "GRU", "LSTM", "Transformer", "BERT", "DeepLog", "STIDE", "IForest"]
 VIEWS = ["syscall", "unified", "object"]
@@ -142,14 +144,30 @@ def window_figure(s, file):
 
 
 def public_table(audit, ev):
-    """Last two columns: benign traces flagged after the move to io_uring (LR, RF). Where they are near
+    """Main dataset first; those that are only audited (FHIDS, PLAID) last, without detector columns. Last two columns: benign traces flagged after the move to io_uring (LR, RF). Where they are near
     100%, nothing "escapes" only because the detector flags everything."""
-    e = {(r["dataset"], r["detector"], r["variant"]): r["evaded"] for r in ev["own"]}
-    fpr = {(r["dataset"], r["detector"]): r["fpr"] for r in ev["own"] if r["variant"] == "all"}
+    e = {(r["dataset"], r["detector"], r["variant"]): r["evaded"] for r in ev["own"] if judged(r["dataset"])}
+    fpr = {(r["dataset"], r["detector"]): r["fpr"] for r in ev["own"] if r["variant"] == "all" and judged(r["dataset"])}
+    data = {d["dataset"]: d for d in audit["datasets"]}
     return rows([[NAMES.get(d["dataset"], d["dataset"]), f"{d['benign']:,}", f"{d['attack']:,}", pct(d["dup_benign"]), pct(d["dup_attack"]),
                   pct(d["conflict"])] + [pct(e.get((d["dataset"], det, v))) for det in ("LR", "RF") for v in ("all", "all-sqpoll")]
                  + [pct(fpr.get((d["dataset"], det))) for det in ("LR", "RF")]
-                 for d in audit["datasets"]])
+                 for d in (data[n] for n in by_role(data))])
+
+
+def exposure_table(malware, casino):
+    """Two different units on purpose: every system call of a malware sample, and the audited calls (then the
+    actions that would leave no audited call) of one CasinoLimit instance. Median [quartiles]."""
+    def cells(s):
+        return [f"{s['n']:,}", pct(s["median"]), f"[{pct(s['q1'])}, {pct(s['q3'])}]"]
+    out = []
+    if malware:
+        out.append(["Linux IoT malware, all calls", "sample", *cells(next(f for f in malware["families"] if f["family"] == "all"))])
+    if casino:
+        out += [["CasinoLimit, audited calls", "instance", *cells(casino["calls_movable"])],
+                ["CasinoLimit, the same without socket()", "instance", *cells(casino["without_socket"]["calls_movable"])],
+                ["CasinoLimit, actions with no audited call left", "instance", *cells(casino["actions_gone"])]]
+    return rows(out)
 
 
 def span(values, f="{:.2f}"):
@@ -230,6 +248,9 @@ def main():
     audit, ev = read(a.public / "public_audit.json"), read(a.public / "public_evaluation.json")
     if audit and ev:
         put("public.tex", public_table(audit, ev))
+    malware, casino = read(a.public / "malware_exposure.json"), read(a.public / "casinolimit_exposure.json")
+    if malware or casino:
+        put("exposure.tex", exposure_table(malware, casino))
     rules, products = read(a.results / "rules.json"), read(a.results / "products.json")
     if rules or products:
         put("rules.tex", rules_table(rules, products))

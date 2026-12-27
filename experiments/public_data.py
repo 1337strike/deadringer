@@ -4,7 +4,12 @@
     python experiments/public_data.py audit    --cache ~/deadringer-data
     python experiments/public_data.py validate                 # is the rewrite faithful?
     python experiments/public_data.py evaluate --cache ~/deadringer-data
-    python experiments/public_data.py scenarios --cache ~/deadringer-data   # 2026 dataset, per scenario
+    python experiments/public_data.py scenarios --cache ~/deadringer-data   # LID-DS 2021 and the 2026 dataset
+
+Every dataset has a role (ROLE): LID-DS 2021 carries the argument, WordPress and the 2026
+dataset support it, ADFA-LD and DongTing allow comparison with earlier work. FHIDS and
+PLAID are audited, because what the audit finds in them is a result, but no detector is
+judged on them unless --audit-only-too is given.
 
 No dataset is redistributed here. Each one is downloaded from its publisher at a
 pinned version. Every trace becomes (tokens, label, group); a group never sits on
@@ -145,7 +150,9 @@ def load_linuxhids26(cache, per_thread=500, keep=20000):
 
 def load_lidds21(cache, per_thread=500, keep=20000):
     """LID-DS 2021, converted by lidds.py: threads one after another, each with its first
-    per_thread calls, as for the 2026 dataset. Group: scenario and recording."""
+    per_thread calls, as for the 2026 dataset. Group: the scenario. Every scenario has normal and
+    attack recordings, so the main evaluation splits by recording and "scenarios" also holds out
+    whole scenarios."""
     f = cache / "lidds2021.jsonl.gz"
     if not f.exists():
         return
@@ -162,8 +169,24 @@ def load_lidds21(cache, per_thread=500, keep=20000):
 
 LOADERS = {"FHIDS": load_fhids, "WORDPRESS": load_wordpress, "DONGTING": load_dongting, "PLAID": load_plaid,
            "ADFA": load_adfa, "LINUXHIDS26": load_linuxhids26, "LIDDS21": load_lidds21}
+# main: carries the argument. support: recent, with caveats (small; a preprint). classic: old, for comparison
+# with earlier work. audit: audited only. FHIDS has no paper that we could find, and every kept PLAID attack
+# also occurs in FHIDS; both are mostly duplicates.
+ROLE = {"LIDDS21": "main", "WORDPRESS": "support", "LINUXHIDS26": "support", "DONGTING": "classic", "ADFA": "classic",
+        "FHIDS": "audit", "PLAID": "audit"}
+ROLES = ["main", "support", "classic", "audit"]
 BY_GROUP = {"LINUXHIDS26"}  # many captures of one program: keep each program on one side of a split
 LIMIT = {"LINUXHIDS26": 20000, "LIDDS21": 20000}  # calls per trace given to the detectors; 4000 elsewhere
+
+
+def by_role(names):
+    """Main dataset first, audited-only ones last; otherwise in the given order."""
+    return sorted(names, key=lambda n: ROLES.index(ROLE.get(n, "support")))
+
+
+def judged(name, audit_only_too=False):
+    """Are detectors judged on this dataset?"""
+    return audit_only_too or ROLE.get(name) != "audit"
 
 
 def load(name, cache):
@@ -272,7 +295,7 @@ def audit(cache, out):
         if not raw:
             print(f"{name:<11}not found in {cache}: skipped")
             continue
-        r = {"dataset": name, "info": INFO[name]}
+        r = {"dataset": name, "role": ROLE[name], "info": INFO[name]}
         for c, lab in ((0, "benign"), (1, "attack")):
             s = [" ".join(t) for t, y, _ in raw if y == c]
             r[lab], r["dup_" + lab] = len(s), 1 - len(set(s)) / len(s)
@@ -334,7 +357,7 @@ def validate(pilot, real, out):
 
 
 # ------------------------------------------------------------------ evaluation
-def evaluate(cache, out, cap):
+def evaluate(cache, out, cap, audit_only_too=False):
     from deadringer.detectors import DETECTORS
     from deadringer.evaluate import metrics
     data = {n: clean(list(f(cache))) for n, f in LOADERS.items()}
@@ -346,6 +369,8 @@ def evaluate(cache, out, cap):
             i = [k for k, r in enumerate(rows) if r[1] == c]
             keep += sorted(rng.permutation(i)[:cap])
         data[n] = [(r[0][:LIMIT.get(n, 4000)], r[1], r[2]) for r in (rows[k] for k in keep)]
+    # Only now: the samples are drawn from one generator, so leaving a dataset out must not change the others'.
+    data = {n: data[n] for n in by_role(data) if judged(n, audit_only_too)}
     own, cross, no_io = [], [], []
     for n, rows in data.items():
         y, folds = grouped_folds(rows, by_group=n in BY_GROUP)
@@ -387,41 +412,55 @@ def evaluate(cache, out, cap):
                     cross.append({"detector": det, "train": a, "test": b, **metrics(y, p), "ba": balanced(y, p)})
     res = {"cap": cap, "own": own, "cross": cross, "without_io_calls": no_io}
     Path(out).write_text(json.dumps(res, indent=1))
-    report(res)
+    report(res, audit_only_too)
 
 
 def scenarios(cache, out, name="LINUXHIDS26"):
-    """Alarm rate per scenario, from grouped cross-validation, before and after the move."""
+    """Alarm rate per scenario and label, before and after the move, from grouped cross-validation. Where every
+    scenario has both labels (LID-DS 2021), also with that scenario left out of training ("unseen")."""
     from deadringer.detectors import DETECTORS
     rows = [(r[0][:LIMIT.get(name, 4000)], r[1], r[2]) for r in clean(load(name, cache))]
+    if not rows:
+        print(f"{name} not found in {cache}: skipped")
+        return
     y, folds = grouped_folds(rows, by_group=name in BY_GROUP)
     X = [r[0] for r in rows]
     scen = np.array([r[2].split("/")[0] for r in rows])
-    res = []
+    both = {s for s in set(scen) if len(set(y[scen == s])) == 2}
+    splits = {"seen": folds}
+    if len(both) > 1:
+        splits["unseen"] = [(np.flatnonzero(scen != s), np.flatnonzero(scen == s)) for s in sorted(set(scen))]
+    moved, res = [rewrite(t, "all") for t in X], []
     for det in ("LR", "RF"):
-        pred = {v: np.zeros(len(y), int) for v in ("original", "all")}
-        for tr, te in folds:
-            d = DETECTORS[det]()
-            d.clf.set_params(class_weight="balanced")
-            d.fit([X[i] for i in tr], y[tr])
-            pred["original"][te] = d.predict([X[i] for i in te])
-            pred["all"][te] = d.predict([rewrite(X[i], "all") for i in te])
-        for sc in sorted(set(scen)):
-            k = scen == sc
-            res.append({"detector": det, "scenario": sc, "label": int(y[k][0]), "n": int(k.sum()),
-                        **{v: float(p[k].mean()) for v, p in pred.items()}})
+        for split, parts in splits.items():
+            pred = {v: np.zeros(len(y), int) for v in ("original", "all")}
+            for tr, te in parts:
+                d = DETECTORS[det]()
+                d.clf.set_params(class_weight="balanced")
+                d.fit([X[i] for i in tr], y[tr])
+                pred["original"][te] = d.predict([X[i] for i in te])
+                pred["all"][te] = d.predict([moved[i] for i in te])
+            for sc in sorted(set(scen)):
+                for c in sorted(set(y[scen == sc])):
+                    k = (scen == sc) & (y == c)
+                    res.append({"detector": det, "split": split, "scenario": sc, "label": int(c), "n": int(k.sum()),
+                                **{v: float(p[k].mean()) for v, p in pred.items()}})
     Path(out).write_text(json.dumps(res, indent=1))
-    print(f"{name}: share of captures flagged, before and after moving their I/O to io_uring")
-    print(f"{'scenario':<28}{'label':>7}{'n':>5}" + "".join(f"{d + ' before':>12}{d + ' after':>11}" for d in ("LR", "RF")))
-    for sc in sorted(set(scen)):
-        r = {x["detector"]: x for x in res if x["scenario"] == sc}
-        print(f"{sc:<28}{['benign', 'attack'][r['LR']['label']]:>7}{r['LR']['n']:>5}"
-              + "".join(f"{r[d]['original']:>12.2f}{r[d]['all']:>11.2f}" for d in ("LR", "RF")))
+    for split in splits:
+        print(f"\n{name}: share of recordings flagged, before and after moving their I/O to io_uring"
+              + (" (scenario left out of training)" if split == "unseen" else ""))
+        print(f"{'scenario':<28}{'label':>7}{'n':>6}" + "".join(f"{d + ' before':>12}{d + ' after':>11}" for d in ("LR", "RF")))
+        for a in (r for r in res if r["split"] == split and r["detector"] == "LR"):
+            b = next(r for r in res if r["detector"] == "RF" and all(r[k] == a[k] for k in ("split", "scenario", "label")))
+            print(f"{a['scenario']:<28}{['benign', 'attack'][a['label']]:>7}{a['n']:>6}"
+                  + "".join(f"{r['original']:>12.2f}{r['all']:>11.2f}" for r in (a, b)))
 
 
-def report(res):
+def report(res, audit_only_too=False):
     own, cross, no_io = res["own"], res["cross"], res["without_io_calls"]
-    names = list(dict.fromkeys(r["dataset"] for r in own))
+    names = [n for n in by_role(dict.fromkeys(r["dataset"] for r in own)) if judged(n, audit_only_too)]
+    own = [r for n in names for r in own if r["dataset"] == n]
+    no_io = [r for n in names for r in no_io if r["dataset"] == n]
     print("\nwithin one dataset: detection rate / false-positive rate; evaded = detected attacks missed after the move")
     n = len(REWRITES) + 1
     print(f"{'':<22}" + "".join(f"{v:>14}" for v in ("original", *REWRITES)) + "   evaded per rewrite")
@@ -451,6 +490,8 @@ if __name__ == "__main__":
     ap.add_argument("--real", default="data/real.jsonl.gz", help="validate: recordings of real programs (default: the VM's)")
     ap.add_argument("--big", action="store_true", help="fetch: also the 2026 dataset (4.4 GB)")
     ap.add_argument("--lidds", action="store_true", help="fetch: also LID-DS 2021 (large; converted scenario by scenario)")
+    ap.add_argument("--audit-only-too", action="store_true",
+                    help="evaluate, report: also judge detectors on FHIDS and PLAID, which are otherwise only audited")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     if a.cmd == "fetch":
@@ -460,8 +501,9 @@ if __name__ == "__main__":
     elif a.cmd == "validate":
         validate(a.pairs, a.real, a.out / "rewrite_validation.json")
     elif a.cmd == "scenarios":
-        scenarios(a.cache, a.out / "linuxhids26_scenarios.json")
+        for name, file in (("LIDDS21", "lidds21_scenarios.json"), ("LINUXHIDS26", "linuxhids26_scenarios.json")):
+            scenarios(a.cache, a.out / file, name)
     elif a.cmd == "report":
-        report(json.loads((a.out / "public_evaluation.json").read_text()))
+        report(json.loads((a.out / "public_evaluation.json").read_text()), a.audit_only_too)
     else:
-        evaluate(a.cache, a.out / "public_evaluation.json", a.cap)
+        evaluate(a.cache, a.out / "public_evaluation.json", a.cap, a.audit_only_too)
