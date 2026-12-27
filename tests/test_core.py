@@ -700,3 +700,24 @@ def test_ablation_variants_split_the_object_view():
     assert whole[len(part):] == ["open_failed", "|", "|", "op:open", "op:open", "op:open", "op:read"]
     assert VARIANTS["lsm-flat"][0](ep) == ["file_open", "file_open", "file_read", "file_write"]  # time order, not grouped
     assert part[:2] == ["file_open", "file_read"]  # grouped
+
+
+def test_retraining_on_moved_traces(tmp_path, monkeypatch):
+    """The label sits in a call that io_uring cannot move, so training on moved traces must bring detection back."""
+    import json
+    import random
+    from experiments import public_data as pd
+    rng = random.Random(0)
+    rows = []
+    for i in range(240):
+        t = rng.choices(["openat", "read", "write", "close", "futex", "brk"], k=60)
+        if i % 2:
+            t[rng.randrange(60)] = "ptrace"
+        rows.append((t, i % 2, "s"))
+    monkeypatch.setattr(pd, "LOADERS", {"LIDDS21": lambda cache: rows})
+    pd.retrain(tmp_path, tmp_path / "r.json", 2000)
+    r = {(x["detector"], x["rewrite"], x["trained_on"], x["tested_on"]): x for x in json.loads((tmp_path / "r.json").read_text())}
+    assert len(r) == 2 * 2 * 6
+    assert r["LR", "all", "original", "original"]["lost"] == 0
+    assert r["LR", "all", "moved", "moved"]["ba"] > 0.9 and r["LR", "all", "both", "original"]["ba"] > 0.9
+    assert all(0 <= x["twin"] <= 1 for x in r.values())

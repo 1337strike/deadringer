@@ -27,7 +27,7 @@ E9. The sections below say what each step does.
 
 Do not switch branches while it runs: it stops when the code changes under it.
 
-After the results are in, tag the commit that the paper cites as `v0.11.0`. The tags `v0.9.0` and `v0.10.0`
+After the results are in, tag the commit that the paper cites as `v0.14.0`. The tags `v0.9.0` and `v0.10.0`
 do not contain `laptop.sh`, `paper.py` or the results.
 
 ## Which command gives which result of the paper
@@ -228,6 +228,11 @@ python experiments/public_data.py scenarios
 `ROLE` in `experiments/public_data.py` sets this. `evaluate`, `report` and `deep_models.py` leave out the datasets that
 are audited only; `--audit-only-too` brings them back. Leaving them out does not change the numbers of the others.
 `public_data.py scenarios` gives alarm rates per scenario, and for LID-DS 2021 also with the scenario left out of training.
+
+`public_data.py retrain` asks whether training on moved traces brings the detection back: same sample, folds and detectors
+as `evaluate`, trained on the original traces, on the moved ones, or on both. It needs no GPU;
+[`notebooks/deadringer_retrain.ipynb`](notebooks/deadringer_retrain.ipynb) runs it in Colab with the converted datasets that
+the big notebook left on Drive.
 
 ### Attack-only data: exposure, not detection
 
