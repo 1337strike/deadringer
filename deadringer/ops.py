@@ -15,6 +15,7 @@ LSM_HOOKS = [
     "file_open", "file_read", "file_write", "inode_getattr", "inode_rename", "inode_unlink",
     "socket_create", "socket_connect", "socket_sendmsg", "socket_recvmsg",
     "file_mmap", "file_mmap_write",  # only from a sensor started with the mmap hook
+    "file_truncate",                 # only from a sensor started with the truncate hooks
 ]
 
 # One meaning per row: system calls first, io_uring opcodes second.
@@ -142,9 +143,21 @@ def view_lsm(ep):
     return [e[2:] for e in ep["events"] if e[0] == "l"]
 
 
+def view_lsm_once(ep):
+    """view_lsm, with a hook that io_uring repeats on the same socket counted once. A connect
+    through io_uring calls socket_connect twice, so counts learned on system calls do not fit."""
+    out, last = [], {}
+    for e, o in zip(ep["events"], ep["objects"]):
+        if e[0] == "l":
+            if not (last.get(o) == e and e[2:] in _RETRIED):
+                out.append(e[2:])
+            last[o] = e
+    return out
+
+
 MAIN_VIEWS = ["syscall", "concat", "unified", "object"]  # the views every detector is evaluated on
 VIEWS = {"syscall": view_syscall, "concat": view_concat, "unified": view_unified, "object": view_object,
-         "lsm": view_lsm, "objdir": view_objdir}
+         "lsm": view_lsm, "lsm_once": view_lsm_once, "objdir": view_objdir}
 
 
 def available_views(ep):

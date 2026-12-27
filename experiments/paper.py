@@ -1,0 +1,234 @@
+"""Tables and figures of the paper, straight from result files, so that no number is copied by hand.
+
+    python experiments/paper.py --results docs/results/laptop --public docs/results -o results/paper
+
+Reads what the experiments wrote (EXPERIMENTS.md lists the commands) and writes, for each file that
+exists:
+
+    accuracy.tex, accuracy.pdf    detectors x views x paths, trained on the syscall path and on every path
+    families.tex                  recall on attack families left out of training
+    windows_*.tex, windows_*.pdf  AUC in live windows, one file per training regime
+    programs.tex, programs2.tex   real programs: the same detector in every view, so that views are compared
+                                  and not detectors
+    public.tex                    the public datasets: duplicates, attacks that escape after the move, false positives after it
+    rules.tex                     rules and products
+    adaptive.tex                  the adaptive attacker, pooled and per family
+
+A missing file is named and skipped; nothing is filled in from elsewhere. The .tex files hold table rows only.
+"""
+
+import argparse
+import csv
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from deadringer.collect import ATTACKS, PATHS  # noqa: E402
+
+DETECTORS = ["LR", "RF", "SVM", "XGB", "CNN", "GRU", "LSTM", "Transformer", "BERT", "DeepLog", "STIDE", "IForest"]
+VIEWS = ["syscall", "unified", "object"]
+NAMES = {"FHIDS": "FHIDS", "WORDPRESS": "WordPress", "DONGTING": "DongTing", "PLAID": "PLAID", "ADFA": "ADFA-LD",
+         "LINUXHIDS26": "Linux HIDS"}
+
+
+def rows(cells):
+    return "".join(" & ".join(str(c) for c in r) + r" \\" + "\n" for r in cells)
+
+
+def pct(x):
+    return "--" if x is None else f"{100 * x:.0f}\\%"
+
+
+def accuracy_cells(metrics, deep):
+    """{(detector, view, train, path): mean accuracy} from metrics.csv and deep_models.json."""
+    got = defaultdict(list)
+    for r in metrics:
+        got[r["detector"], r["view"], r["train"], r["test"]].append(float(r["accuracy"]))
+    for r in (deep or {}).get("paired", []):
+        got[r["model"], r["view"], r.get("train", "syscall"), r["test"]].append(r["accuracy"])
+    return {k: float(np.mean(v)) for k, v in got.items()}
+
+
+def accuracy_table(c):
+    out = []
+    for d in DETECTORS:
+        for v in VIEWS:
+            if (d, v, "syscall", "syscall") in c:
+                out.append([d, v] + [f"{c[d, v, t, p]:.3f}" if (d, v, t, p) in c else "--"
+                                     for t in ("syscall", "all") for p in PATHS])
+    return rows(out)
+
+
+def accuracy_figure(c, file):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"font.size": 8, "pdf.fonttype": 42})
+    dets = [d for d in DETECTORS if (d, "object", "syscall", "syscall") in c]
+    regimes = [t for t in ("syscall", "all") if any(k[2] == t for k in c)]
+    fig, axes = plt.subplots(len(regimes), len(VIEWS), figsize=(7.2, 0.6 + (0.45 + 0.17 * len(dets)) * len(regimes)),
+                             sharex=True, sharey=True, squeeze=False, layout="constrained")
+    for i, t in enumerate(regimes):
+        for ax, v in zip(axes[i], VIEWS):
+            m = np.array([[c.get((d, v, t, p), np.nan) for p in PATHS] for d in dets])
+            im = ax.imshow(m, cmap="Blues", vmin=0.5, vmax=1, aspect="auto")
+            for (y, x), a in np.ndenumerate(m):
+                if a == a:
+                    ax.text(x, y, f"{a:.2f}", ha="center", va="center", fontsize=7, color="white" if a > 0.78 else "black")
+            ax.set_xticks(range(len(PATHS)), PATHS)
+            ax.set_yticks(range(len(dets)), dets)
+            if i == 0:
+                ax.set_title(f"{v} view", fontsize=8)
+        axes[i][0].set_ylabel("trained on\n" + ("the syscall path" if t == "syscall" else "every path"), fontsize=8)
+    fig.supxlabel("I/O path of the test episodes", fontsize=8)
+    fig.colorbar(im, ax=axes, label="Accuracy", shrink=0.8)
+    fig.savefig(file)
+    plt.close(fig)
+
+
+def family_table(summary):
+    r = {(x["family"], x.get("train", "all"), x["detector"]): x["recall"] for x in summary["held_out_family"]}
+    regimes = [t for t in ("syscall", "all") if any(k[1] == t for k in r)]
+    return rows([[a] + [pct(r.get((a, t, d))) for t in regimes for d in ("LR", "RF")] for a in ATTACKS])
+
+
+def program_table(res):
+    """Accuracy / false-positive rate; one row per program, detector, view and training regime."""
+    r = {(x["program"], x["detector"], x["view"], x.get("train", "syscall"), x["path"]): x for x in res["rows"]}
+    keys = [k for k in dict.fromkeys(k[:4] for k in r) if k[1] in ("LR", "RF") and k[2] in VIEWS]
+    return rows([[*k] + [f"{r[(*k, p)]['accuracy']:.2f} / {r[(*k, p)]['fpr']:.2f}" if (*k, p) in r else "--" for p in PATHS]
+                 for k in sorted(keys, key=lambda k: (k[0], k[1], k[3] != "syscall", VIEWS.index(k[2])))])
+
+
+def window_table(s):
+    r = {(x["model"], x["path"]): x for x in s["by_path"]}
+    return rows([[m] + [f"{r[m, p]['auc']:.2f} [{r[m, p]['auc_ci'][0]:.2f}, {r[m, p]['auc_ci'][1]:.2f}]" if (m, p) in r else "--"
+                        for p in PATHS] for m in dict.fromkeys(x["model"] for x in s["by_path"])])
+
+
+def window_figure(s, file):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"font.size": 8, "pdf.fonttype": 42})
+    color = {"syscall": "#7a7a7a", "unified": "#a8730c", "object": "#1f5f9e"}
+    shape, full = {"syscall": "o", "unified": "D", "object": "s"}, {"rf": True, "xgb": False}  # readable without colour
+    ms = [m for m in dict.fromkeys(x["model"] for x in s["by_path"]) if m.split("-")[0] in full and m.split("-")[-1] in color]
+    if not ms:
+        return
+    fig, ax = plt.subplots(figsize=(3.5, 2.8), layout="constrained")
+    for k, m in enumerate(ms):
+        d, v = m.split("-")[0], m.split("-")[-1]
+        r = {x["path"]: x for x in s["by_path"] if x["model"] == m}
+        ps = [p for p in PATHS if p in r]
+        a = np.array([r[p]["auc"] for p in ps])
+        ci = np.array([r[p]["auc_ci"] for p in ps]).T
+        ax.errorbar([PATHS.index(p) + (k - (len(ms) - 1) / 2) * 0.12 for p in ps], a, yerr=np.abs(ci - a), fmt=shape[v],
+                    color=color[v], mfc=color[v] if full[d] else "white", ms=4, lw=1, capsize=2, label=f"{d.upper()}, {v} view")
+    ax.axhline(0.5, color="#666666", lw=0.8, ls=":")
+    ax.set_xticks(range(len(PATHS)), PATHS)
+    ax.set_xlabel("I/O path of the script (dotted line: chance)")
+    ax.set_ylabel("Window AUC, 95% interval")
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.legend(loc="outside lower center", ncols=2, frameon=False, fontsize=7)
+    fig.savefig(file)
+    plt.close(fig)
+
+
+def public_table(audit, ev):
+    """Last two columns: benign traces flagged after the move to io_uring (LR, RF). Where they are near
+    100%, nothing "escapes" only because the detector flags everything."""
+    e = {(r["dataset"], r["detector"], r["variant"]): r["evaded"] for r in ev["own"]}
+    fpr = {(r["dataset"], r["detector"]): r["fpr"] for r in ev["own"] if r["variant"] == "all"}
+    return rows([[NAMES[d["dataset"]], f"{d['benign']:,}", f"{d['attack']:,}", pct(d["dup_benign"]), pct(d["dup_attack"]),
+                  pct(d["conflict"])] + [pct(e.get((d["dataset"], det, v))) for det in ("LR", "RF") for v in ("all", "all-sqpoll")]
+                 + [pct(fpr.get((d["dataset"], det))) for det in ("LR", "RF")]
+                 for d in audit["datasets"]])
+
+
+def span(values, f="{:.2f}"):
+    lo, hi = f.format(min(values)), f.format(max(values))
+    return lo if lo == hi else f"{lo} to {hi}"
+
+
+def rules_table(rules, products):
+    out, ring = [], PATHS[1:]
+    for b in dict.fromkeys(r["baseline"] for r in (rules or {}).get("paths", [])):
+        r = {x["test"]: x for x in rules["paths"] if x["baseline"] == b}
+        out.append([b, f"{r['syscall']['recall']:.2f} / {r['syscall']['fpr']:.2f}",
+                    span([r[p]["recall"] for p in ring]) + " / " + span([r[p]["fpr"] for p in ring])])
+    for q in (products or {}).get("products", []):
+        for d in ("RF", "RF-all"):
+            r = {x["test"]: x["auc"] for x in q["detectors"] if x["detector"] == d and "auc" in x}
+            if r:
+                out.append([f"{q['product']}, {'every path' if d == 'RF-all' else 'syscall path'}", f"{r['syscall']:.2f}",
+                            span([r[p] for p in ring])])
+    return rows(out)
+
+
+def adaptive_table(res):
+    out = []
+    for m in dict.fromkeys(r["model"] for r in res["rows"]):
+        for r in res["rows"]:
+            if r["model"] == m and r["path"] == "all":
+                fam = r.get("family_auc", {})
+                out.append([m, r["level"], f"{r['auc']:.3f}"] + [f"{fam[a]['auc']:.2f}" if a in fam else "--" for a in ATTACKS])
+    return rows(out)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--results", type=Path, default=Path("docs/results/laptop"), help="results of the recordings")
+    p.add_argument("--public", type=Path, default=Path("docs/results"), help="results of the public datasets")
+    p.add_argument("-o", "--out", type=Path, default=Path("results/paper"))
+    a = p.parse_args()
+    a.out.mkdir(parents=True, exist_ok=True)
+    missing = []
+
+    def read(f, needed=True):
+        if f.exists():
+            return list(csv.DictReader(open(f))) if f.suffix == ".csv" else json.loads(f.read_text())
+        if needed:
+            missing.append(str(f))
+        return None
+
+    def put(name, text):
+        (a.out / name).write_text(text)
+        print(f"{a.out / name}: {text.count(chr(10))} rows")
+
+    metrics, deep = read(a.results / "paired/metrics.csv"), read(a.results / "deep_models.json")
+    if metrics:
+        c = accuracy_cells(metrics, deep)
+        put("accuracy.tex", accuracy_table(c))
+        accuracy_figure(c, a.out / "accuracy.pdf")
+    if s := read(a.results / "paired/summary.json"):
+        put("families.tex", family_table(s))
+    for regime in ("syscall", "all"):
+        if s := read(a.results / f"watch_eval_{regime}/summary.json"):
+            if s.get("unmatched_pairs"):
+                print(f"WARNING: watch_eval_{regime} compares models with different training data: {s['unmatched_pairs']}")
+            put(f"windows_{regime}.tex", window_table(s))
+            window_figure(s, a.out / f"windows_{regime}.pdf")
+    for name, f in (("programs", "real_mixed_eval.json"), ("programs2", "real2_mixed_eval.json")):
+        if r := read(a.results / f):
+            put(f"{name}.tex", program_table(r))
+    audit, ev = read(a.public / "public_audit.json"), read(a.public / "public_evaluation.json")
+    if audit and ev:
+        put("public.tex", public_table(audit, ev))
+    rules, products = read(a.results / "rules.json"), read(a.results / "products.json")
+    if rules or products:
+        put("rules.tex", rules_table(rules, products))
+    for name in ("adaptive", "adaptive_dir", "mmap_blind", "mmap_seen", "truncate_blind", "truncate_seen"):
+        if r := read(a.results / name / "adaptive.json", needed=name.startswith("adaptive")):
+            put(f"{name}.tex", adaptive_table(r))
+    for f in missing:
+        print(f"missing, skipped: {f}")
+
+
+if __name__ == "__main__":
+    main()

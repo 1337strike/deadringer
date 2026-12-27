@@ -1,0 +1,841 @@
+{
+ "train": [
+  "data/train_big.jsonl.gz"
+ ],
+ "test": [
+  "data/test_big.jsonl.gz"
+ ],
+ "quantile": 0.99,
+ "paths": [
+  {
+   "baseline": "rules-syscall",
+   "test": "syscall",
+   "n": 2000,
+   "tp": 289,
+   "fp": 67,
+   "fn": 711,
+   "tn": 933,
+   "accuracy": 0.611,
+   "precision": 0.8117977528089888,
+   "recall": 0.289,
+   "f1": 0.42625368731563423,
+   "fpr": 0.067,
+   "auc": 0.675605
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "uring",
+   "n": 2000,
+   "tp": 0,
+   "fp": 0,
+   "fn": 1000,
+   "tn": 1000,
+   "accuracy": 0.5,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "fpr": 0.0,
+   "auc": 0.5795345
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "uringq",
+   "n": 2000,
+   "tp": 0,
+   "fp": 0,
+   "fn": 1000,
+   "tn": 1000,
+   "accuracy": 0.5,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "fpr": 0.0,
+   "auc": 0.5795345
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "sqpoll",
+   "n": 2000,
+   "tp": 0,
+   "fp": 0,
+   "fn": 1000,
+   "tn": 1000,
+   "accuracy": 0.5,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "fpr": 0.0,
+   "auc": 0.5795345
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "syscall",
+   "n": 2000,
+   "tp": 142,
+   "fp": 58,
+   "fn": 858,
+   "tn": 942,
+   "accuracy": 0.542,
+   "precision": 0.71,
+   "recall": 0.142,
+   "f1": 0.23666666666666664,
+   "fpr": 0.058,
+   "auc": 0.588008
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "uring",
+   "n": 2000,
+   "tp": 328,
+   "fp": 202,
+   "fn": 672,
+   "tn": 798,
+   "accuracy": 0.563,
+   "precision": 0.6188679245283019,
+   "recall": 0.328,
+   "f1": 0.42875816993464055,
+   "fpr": 0.202,
+   "auc": 0.5903795000000001
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "uringq",
+   "n": 2000,
+   "tp": 328,
+   "fp": 202,
+   "fn": 672,
+   "tn": 798,
+   "accuracy": 0.563,
+   "precision": 0.6188679245283019,
+   "recall": 0.328,
+   "f1": 0.42875816993464055,
+   "fpr": 0.202,
+   "auc": 0.5903795000000001
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "sqpoll",
+   "n": 2000,
+   "tp": 328,
+   "fp": 202,
+   "fn": 672,
+   "tn": 798,
+   "accuracy": 0.563,
+   "precision": 0.6188679245283019,
+   "recall": 0.328,
+   "f1": 0.42875816993464055,
+   "fpr": 0.202,
+   "auc": 0.5903795000000001
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "syscall",
+   "n": 2000,
+   "tp": 142,
+   "fp": 58,
+   "fn": 858,
+   "tn": 942,
+   "accuracy": 0.542,
+   "precision": 0.71,
+   "recall": 0.142,
+   "f1": 0.23666666666666664,
+   "fpr": 0.058,
+   "auc": 0.588008
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "uring",
+   "n": 2000,
+   "tp": 142,
+   "fp": 58,
+   "fn": 858,
+   "tn": 942,
+   "accuracy": 0.542,
+   "precision": 0.71,
+   "recall": 0.142,
+   "f1": 0.23666666666666664,
+   "fpr": 0.058,
+   "auc": 0.588008
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "uringq",
+   "n": 2000,
+   "tp": 142,
+   "fp": 58,
+   "fn": 858,
+   "tn": 942,
+   "accuracy": 0.542,
+   "precision": 0.71,
+   "recall": 0.142,
+   "f1": 0.23666666666666664,
+   "fpr": 0.058,
+   "auc": 0.588008
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "sqpoll",
+   "n": 2000,
+   "tp": 142,
+   "fp": 58,
+   "fn": 858,
+   "tn": 942,
+   "accuracy": 0.542,
+   "precision": 0.71,
+   "recall": 0.142,
+   "f1": 0.23666666666666664,
+   "fpr": 0.058,
+   "auc": 0.588008
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "syscall",
+   "n": 2000,
+   "tp": 0,
+   "fp": 0,
+   "fn": 1000,
+   "tn": 1000,
+   "accuracy": 0.5,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "fpr": 0.0,
+   "auc": 0.5
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "uring",
+   "n": 2000,
+   "tp": 1000,
+   "fp": 1000,
+   "fn": 0,
+   "tn": 0,
+   "accuracy": 0.5,
+   "precision": 0.5,
+   "recall": 1.0,
+   "f1": 0.6666666666666666,
+   "fpr": 1.0,
+   "auc": 0.5
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "uringq",
+   "n": 2000,
+   "tp": 1000,
+   "fp": 1000,
+   "fn": 0,
+   "tn": 0,
+   "accuracy": 0.5,
+   "precision": 0.5,
+   "recall": 1.0,
+   "f1": 0.6666666666666666,
+   "fpr": 1.0,
+   "auc": 0.5
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "sqpoll",
+   "n": 2000,
+   "tp": 1000,
+   "fp": 1000,
+   "fn": 0,
+   "tn": 0,
+   "accuracy": 0.5,
+   "precision": 0.5,
+   "recall": 1.0,
+   "f1": 0.6666666666666666,
+   "fpr": 1.0,
+   "auc": 0.5
+  }
+ ],
+ "families": [
+  {
+   "baseline": "rules-syscall",
+   "test": "syscall",
+   "family": "rewrite",
+   "n": 199,
+   "recall": 0.3015075376884422
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "syscall",
+   "family": "exfil",
+   "n": 191,
+   "recall": 0.17801047120418848
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "syscall",
+   "family": "sweep",
+   "n": 192,
+   "recall": 0.109375
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "syscall",
+   "family": "wipe",
+   "n": 203,
+   "recall": 0.06403940886699508
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "syscall",
+   "family": "beacon",
+   "n": 215,
+   "recall": 0.7488372093023256
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "uring",
+   "family": "rewrite",
+   "n": 199,
+   "recall": 0.0
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "uring",
+   "family": "exfil",
+   "n": 191,
+   "recall": 0.0
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "uring",
+   "family": "sweep",
+   "n": 192,
+   "recall": 0.0
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "uring",
+   "family": "wipe",
+   "n": 203,
+   "recall": 0.0
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "uring",
+   "family": "beacon",
+   "n": 215,
+   "recall": 0.0
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "uringq",
+   "family": "rewrite",
+   "n": 199,
+   "recall": 0.0
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "uringq",
+   "family": "exfil",
+   "n": 191,
+   "recall": 0.0
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "uringq",
+   "family": "sweep",
+   "n": 192,
+   "recall": 0.0
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "uringq",
+   "family": "wipe",
+   "n": 203,
+   "recall": 0.0
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "uringq",
+   "family": "beacon",
+   "n": 215,
+   "recall": 0.0
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "sqpoll",
+   "family": "rewrite",
+   "n": 199,
+   "recall": 0.0
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "sqpoll",
+   "family": "exfil",
+   "n": 191,
+   "recall": 0.0
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "sqpoll",
+   "family": "sweep",
+   "n": 192,
+   "recall": 0.0
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "sqpoll",
+   "family": "wipe",
+   "n": 203,
+   "recall": 0.0
+  },
+  {
+   "baseline": "rules-syscall",
+   "test": "sqpoll",
+   "family": "beacon",
+   "n": 215,
+   "recall": 0.0
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "syscall",
+   "family": "rewrite",
+   "n": 199,
+   "recall": 0.2613065326633166
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "syscall",
+   "family": "exfil",
+   "n": 191,
+   "recall": 0.14659685863874344
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "syscall",
+   "family": "sweep",
+   "n": 192,
+   "recall": 0.03125
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "syscall",
+   "family": "wipe",
+   "n": 203,
+   "recall": 0.054187192118226604
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "syscall",
+   "family": "beacon",
+   "n": 215,
+   "recall": 0.20930232558139536
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "uring",
+   "family": "rewrite",
+   "n": 199,
+   "recall": 0.35175879396984927
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "uring",
+   "family": "exfil",
+   "n": 191,
+   "recall": 0.2513089005235602
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "uring",
+   "family": "sweep",
+   "n": 192,
+   "recall": 0.140625
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "uring",
+   "family": "wipe",
+   "n": 203,
+   "recall": 0.15763546798029557
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "uring",
+   "family": "beacon",
+   "n": 215,
+   "recall": 0.7023255813953488
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "uringq",
+   "family": "rewrite",
+   "n": 199,
+   "recall": 0.35175879396984927
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "uringq",
+   "family": "exfil",
+   "n": 191,
+   "recall": 0.2513089005235602
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "uringq",
+   "family": "sweep",
+   "n": 192,
+   "recall": 0.140625
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "uringq",
+   "family": "wipe",
+   "n": 203,
+   "recall": 0.15763546798029557
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "uringq",
+   "family": "beacon",
+   "n": 215,
+   "recall": 0.7023255813953488
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "sqpoll",
+   "family": "rewrite",
+   "n": 199,
+   "recall": 0.35175879396984927
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "sqpoll",
+   "family": "exfil",
+   "n": 191,
+   "recall": 0.2513089005235602
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "sqpoll",
+   "family": "sweep",
+   "n": 192,
+   "recall": 0.140625
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "sqpoll",
+   "family": "wipe",
+   "n": 203,
+   "recall": 0.15763546798029557
+  },
+  {
+   "baseline": "rules-lsm",
+   "test": "sqpoll",
+   "family": "beacon",
+   "n": 215,
+   "recall": 0.7023255813953488
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "syscall",
+   "family": "rewrite",
+   "n": 199,
+   "recall": 0.2613065326633166
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "syscall",
+   "family": "exfil",
+   "n": 191,
+   "recall": 0.14659685863874344
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "syscall",
+   "family": "sweep",
+   "n": 192,
+   "recall": 0.03125
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "syscall",
+   "family": "wipe",
+   "n": 203,
+   "recall": 0.054187192118226604
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "syscall",
+   "family": "beacon",
+   "n": 215,
+   "recall": 0.20930232558139536
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "uring",
+   "family": "rewrite",
+   "n": 199,
+   "recall": 0.2613065326633166
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "uring",
+   "family": "exfil",
+   "n": 191,
+   "recall": 0.14659685863874344
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "uring",
+   "family": "sweep",
+   "n": 192,
+   "recall": 0.03125
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "uring",
+   "family": "wipe",
+   "n": 203,
+   "recall": 0.054187192118226604
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "uring",
+   "family": "beacon",
+   "n": 215,
+   "recall": 0.20930232558139536
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "uringq",
+   "family": "rewrite",
+   "n": 199,
+   "recall": 0.2613065326633166
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "uringq",
+   "family": "exfil",
+   "n": 191,
+   "recall": 0.14659685863874344
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "uringq",
+   "family": "sweep",
+   "n": 192,
+   "recall": 0.03125
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "uringq",
+   "family": "wipe",
+   "n": 203,
+   "recall": 0.054187192118226604
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "uringq",
+   "family": "beacon",
+   "n": 215,
+   "recall": 0.20930232558139536
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "sqpoll",
+   "family": "rewrite",
+   "n": 199,
+   "recall": 0.2613065326633166
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "sqpoll",
+   "family": "exfil",
+   "n": 191,
+   "recall": 0.14659685863874344
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "sqpoll",
+   "family": "sweep",
+   "n": 192,
+   "recall": 0.03125
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "sqpoll",
+   "family": "wipe",
+   "n": 203,
+   "recall": 0.054187192118226604
+  },
+  {
+   "baseline": "rules-lsm-once",
+   "test": "sqpoll",
+   "family": "beacon",
+   "n": 215,
+   "recall": 0.20930232558139536
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "syscall",
+   "family": "rewrite",
+   "n": 199,
+   "recall": 0.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "syscall",
+   "family": "exfil",
+   "n": 191,
+   "recall": 0.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "syscall",
+   "family": "sweep",
+   "n": 192,
+   "recall": 0.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "syscall",
+   "family": "wipe",
+   "n": 203,
+   "recall": 0.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "syscall",
+   "family": "beacon",
+   "n": 215,
+   "recall": 0.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "uring",
+   "family": "rewrite",
+   "n": 199,
+   "recall": 1.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "uring",
+   "family": "exfil",
+   "n": 191,
+   "recall": 1.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "uring",
+   "family": "sweep",
+   "n": 192,
+   "recall": 1.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "uring",
+   "family": "wipe",
+   "n": 203,
+   "recall": 1.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "uring",
+   "family": "beacon",
+   "n": 215,
+   "recall": 1.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "uringq",
+   "family": "rewrite",
+   "n": 199,
+   "recall": 1.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "uringq",
+   "family": "exfil",
+   "n": 191,
+   "recall": 1.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "uringq",
+   "family": "sweep",
+   "n": 192,
+   "recall": 1.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "uringq",
+   "family": "wipe",
+   "n": 203,
+   "recall": 1.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "uringq",
+   "family": "beacon",
+   "n": 215,
+   "recall": 1.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "sqpoll",
+   "family": "rewrite",
+   "n": 199,
+   "recall": 1.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "sqpoll",
+   "family": "exfil",
+   "n": 191,
+   "recall": 1.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "sqpoll",
+   "family": "sweep",
+   "n": 192,
+   "recall": 1.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "sqpoll",
+   "family": "wipe",
+   "n": 203,
+   "recall": 1.0
+  },
+  {
+   "baseline": "ring-rule",
+   "test": "sqpoll",
+   "family": "beacon",
+   "n": 215,
+   "recall": 1.0
+  }
+ ],
+ "programs": [],
+ "limits": {
+  "rules-syscall": {
+   "connect": 17.0,
+   "open": 116.00999999999999,
+   "rename": 16.0,
+   "send": 76.00999999999999,
+   "sleep": 5.0,
+   "unlink": 44.0,
+   "write": 132.01
+  },
+  "rules-lsm": {
+   "file_open": 116.00999999999999,
+   "file_write": 132.01,
+   "inode_rename": 16.0,
+   "inode_unlink": 44.0,
+   "socket_connect": 17.0,
+   "socket_sendmsg": 76.00999999999999
+  },
+  "rules-lsm-once": {
+   "file_open": 116.00999999999999,
+   "file_write": 132.01,
+   "inode_rename": 16.0,
+   "inode_unlink": 44.0,
+   "socket_connect": 17.0,
+   "socket_sendmsg": 76.00999999999999
+  }
+ }
+}

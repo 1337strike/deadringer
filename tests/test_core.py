@@ -1,5 +1,6 @@
 import json
 import subprocess
+import sys
 
 import numpy as np
 from pathlib import Path
@@ -217,7 +218,7 @@ def test_fast_auc_matches_scikit_learn_with_ties():
     assert abs(auc(y, s) - roc_auc_score(y, s)) < 1e-12
 
 
-@pytest.mark.parametrize("adapt", ["slow", "mimic", "both", "mmap"])
+@pytest.mark.parametrize("adapt", ["slow", "mimic", "both", "mmap"])  # truncate needs Linux 6.9: tested below
 def test_adaptive_attacks_run_on_every_path_and_stay_in_their_directory(adapt, tmp_path):
     exe = ROOT / "build" / "workload"
     if not exe.exists():
@@ -348,7 +349,48 @@ def test_windows_with_too_few_events_get_no_verdict():
 
 
 def test_overhead_is_the_paired_loss():
-    from experiments.overhead import iops, loss
+    from experiments.overhead import command, iops, loss
+    assert "--runtime=500ms" in command("d", "psync", "cached", 0.5, "8m")  # fio drops fractions of a second
     m, (lo, hi) = loss([100, 200, 400], [50, 100, 200])
     assert m == lo == hi == 0.5
     assert iops('note: x\n{"jobs": [{"read": {"iops": 12.5}}]}') == 12.5
+
+
+def test_repeated_connects_of_io_uring_count_once():
+    from deadringer.ops import token, view_lsm, view_lsm_once
+    ep = {"events": ["l:socket_connect", "l:socket_connect", "l:file_read", "l:file_read", "l:socket_connect"],
+          "objects": [1, 1, 2, 2, 3]}
+    assert view_lsm(ep).count("socket_connect") == 3
+    assert view_lsm_once(ep) == ["socket_connect", "file_read", "file_read", "socket_connect"]
+    assert token(2, 12) == "l:file_truncate"
+
+
+def test_truncating_wipe_empties_files_and_keeps_their_names(tmp_path):
+    import platform
+    exe = ROOT / "build" / "workload"
+    if not exe.exists():
+        pytest.skip("run make first")
+    new = tuple(int(x) for x in platform.release().split("-")[0].split(".")[:2]) >= (6, 9)
+    for path in ("syscall", "uring", "uringq", "sqpoll") if new else ("syscall",):
+        r = subprocess.run([exe, path, "7", "attack", "wipe"], input=b"x", capture_output=True, timeout=30,
+                           env={"TMPDIR": str(tmp_path), "DEADRINGER_ADAPT": "truncate"})
+        assert r.returncode == 0, r.stderr
+        docs = Path(json.loads(r.stdout.splitlines()[0])["dir"]) / "docs"
+        assert sum(p.stat().st_size == 0 for p in docs.iterdir()) >= 5
+
+
+def test_paper_tables_come_from_the_result_files(tmp_path):
+    """Every number of a table can be found in the shipped results."""
+    r = subprocess.run([sys.executable, "experiments/paper.py", "--results", "docs/results", "-o", str(tmp_path)], cwd=ROOT,
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    row = next(x for x in (tmp_path / "accuracy.tex").read_text().splitlines() if x.startswith("RF & object"))
+    cells = row.replace(chr(92), "").split(" & ")
+    import csv
+    want = {(x["train"], x["test"]): float(x["accuracy"]) for x in csv.DictReader(open(ROOT / "docs/results/paired/metrics.csv"))
+            if (x["detector"], x["view"]) == ("RF", "object")}
+    assert [float(c) for c in cells[2:]] == pytest.approx(
+        [want[t, p] for t in ("syscall", "all") for p in ("syscall", "uring", "uringq", "sqpoll")], abs=6e-4)
+    hids = next(x for x in (tmp_path / "public.tex").read_text().splitlines() if x.startswith("Linux HIDS"))
+    assert "62" in hids and "11" in hids  # LR, io_uring and SQPOLL
+    assert "missing, skipped" in r.stdout and not (tmp_path / "adaptive.tex").exists()

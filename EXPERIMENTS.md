@@ -12,6 +12,21 @@ The recordings shipped in `data/` were made on kernel 7.0 in an emulated VM. Rec
 from your laptop are a second kernel and a second machine; keep them apart (use your own
 seeds and file names).
 
+## Everything at once
+
+```bash
+./laptop.sh          # records what is missing (sudo), trains, scores, builds the tables
+./laptop.sh score    # the same without recording
+```
+
+Steps whose output exists are skipped, so existing `data/laptop_*.jsonl.gz` are used as they are and an
+interrupted run continues. Results go to `docs/results/laptop/`, tables and figures to
+`docs/results/laptop/paper/`. Not covered: the real programs and the products (E2, E2b, E7b: they need the
+programs installed), the sequence models (E5, Colab: put `deep_models.json` into `docs/results/laptop/`) and
+E9. The sections below say what each step does.
+
+After the results are in, tag the commit that the paper cites: `v0.9.0` has none of this.
+
 ## Which command gives which result of the paper
 
 | In the paper | Command | Written to |
@@ -23,6 +38,7 @@ seeds and file names).
 | Table II and the public datasets | E4 `public_data.py` | `docs/results/` |
 | Table III, rules and products | E7 `rules.py`, E7b `products.py` | `results/rules.json`, `results/products.json` |
 | Table IV, adaptive attacker | E8, E8b `adaptive.py` | `results/adaptive*/` |
+| All tables and figures | `experiments/paper.py` | `docs/results/laptop/paper/` |
 | Overhead | E3 `deadringer bench`, `overhead.py` | `results/overhead*.json` |
 
 To let others recompute the paper, commit `data/laptop_*.jsonl.gz` and copy `results/` to
@@ -286,13 +302,14 @@ syscall view loses the separation on io_uring paths.
 
 ## E7. Rule baselines (laptop, seconds)
 
-What a rule engine catches when the same attack moves to io_uring. Three baselines, set on
+What a rule engine catches when the same attack moves to io_uring. Four baselines, set on
 the syscall path like the learned detectors:
 
 | Baseline | Sees | Stands for |
 |---|---|---|
 | `rules-syscall` | system calls | Falco and other syscall monitors: rate rules on writes, renames, deletions, connections, sends |
 | `rules-lsm` | LSM hooks | Tetragon with LSM or `security_*` hooks: the same rules, also for io_uring requests |
+| `rules-lsm-once` | LSM hooks, repeated connects counted once | the same without an artefact: `io_uring` calls `socket_connect` twice per connect |
 | `ring-rule` | `io_uring_setup` | the rule published against io_uring evasion: alarm on every ring |
 
 Thresholds are the 99th percentile of benign training episodes; no attack label is used.
@@ -354,6 +371,7 @@ An attacker who knows how the object view works keeps each goal but changes its 
 | `slow` | a third as many files per attack segment |
 | `mimic` | each object gets a benign life cycle: rewrite as an atomic save, exfiltration as a sync, sweep as an index of existing files, wipe as a clean-up, beacon as a fetch |
 | `both` | slow and mimic |
+| `truncate` | the wipe empties files instead of overwriting them (E8c) |
 | `mmap` | files are read and overwritten through mappings, which the default sensor does not see (E8c) |
 
 The same seeds give one benign script and the attack at every level, on every path. The
@@ -417,19 +435,41 @@ sudo .venv/bin/python experiments/adaptive.py record --levels none mmap --first-
 python experiments/adaptive.py score data/laptop_mmap_blind.jsonl.gz -m models/rf-object.joblib -o results/mmap_blind
 ```
 
-Then with the hook on file mappings. It adds two tokens, so it needs its own training set:
+Then with the hooks on file mappings and truncation (below). They add tokens, so they need their own training set:
 
 ```bash
-sudo .venv/bin/python -m deadringer collect -n 1000 --first-seed 80001 --mmap -o data/laptop_train_mmap.jsonl.gz   # root
-sudo .venv/bin/python experiments/adaptive.py record --levels none mmap --mmap --first-seed 930001 --train-seed 980001 \
-     -o data/laptop_mmap_seen.jsonl.gz                                                           # root
-python -m deadringer train data/laptop_train_mmap.jsonl.gz --detector RF --view object -o models/rf-object-mmap.joblib
+sudo .venv/bin/python -m deadringer collect -n 1000 --first-seed 80001 --mmap --truncate \
+     -o data/laptop_train_hooks.jsonl.gz                                                         # root
+sudo .venv/bin/python experiments/adaptive.py record --levels none mmap --mmap --truncate --first-seed 930001 \
+     --train-seed 980001 -o data/laptop_mmap_seen.jsonl.gz                                      # root
+python -m deadringer train data/laptop_train_hooks.jsonl.gz --detector RF --view object -o models/rf-object-mmap.joblib
 python experiments/adaptive.py score data/laptop_mmap_seen.jsonl.gz -m models/rf-object-mmap.joblib \
-     --retrain --train-data data/laptop_train_mmap.jsonl.gz -o results/mmap_seen
+     --retrain --train-data data/laptop_train_hooks.jsonl.gz -o results/mmap_seen
 ```
 
 No benign script of the generator maps files, so a detector retrained here may learn that any mapping is an
 attack. Record programs that map files for a living before claiming more than visibility.
+
+**Truncation.** Emptying a file with `ftruncate` is no write to `file_permission` either. The same two runs with
+`--levels none truncate` and other seeds (940001, 990001), first without and then with the two hooks, measure
+that blind spot; every attack script then holds the wipe that truncates. One model trained with both hooks
+serves both experiments. Benign scripts truncate too, when they open a file that exists with `O_TRUNC` (a
+second backup, a rotated log), so truncation as such is not a sign of an attack there.
+
+## E9. A real io_uring rootkit (disposable VM)
+
+Every live attack here is simulated. ARMO published Curing, a proof of concept that works over `io_uring` only.
+To measure whether a trained detector notices it, use a virtual machine that you delete afterwards: a
+snapshot, no shared folders, no network beyond a host-only link, and only on machines that are yours. Build
+it as its own README says, build the sensor inside the VM, copy a trained model in, and score the client:
+
+```bash
+sudo .venv/bin/python -m deadringer detect -m models/rf-object.joblib -- ./path/to/the/client              # root
+sudo .venv/bin/python -m deadringer detect -m models/rf-syscall.joblib -- ./path/to/the/client             # root
+```
+
+Run benign programs of the same VM through the same command, or an alarm says nothing. Expect misses: the
+detectors do not generalise to attack families they have not seen.
 
 ## What to send back
 

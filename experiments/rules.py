@@ -1,12 +1,15 @@
 """Rule baselines: what a rule engine catches when the same attack moves to io_uring.
 
-Three baselines, all trained (where they learn anything) on the syscall path only, like
+Four baselines, all trained (where they learn anything) on the syscall path only, like
 the learned detectors in `deadringer evaluate`:
 
     rules-syscall   rate rules on system calls only: what Falco and other syscall-based
                     monitors see (deadringer.detectors.Rules, syscall view)
     rules-lsm       the same rules on LSM hooks, which fire for io_uring requests too:
                     what Tetragon sees with LSM or security_* hooks (lsm view)
+    rules-lsm-once  the same, with a hook that io_uring repeats on one socket counted once: a
+                    connect through io_uring calls socket_connect twice, so the plain counts
+                    rise on io_uring paths for benign and attack scripts alike (lsm_once view)
     ring-rule       alarm on every io_uring_setup, the rule published against io_uring
                     evasion (deadringer.detectors.RingRule)
 
@@ -32,7 +35,8 @@ from deadringer.detectors import RingRule, Rules  # noqa: E402
 from deadringer.evaluate import metrics  # noqa: E402
 from deadringer.ops import VIEWS  # noqa: E402
 
-BASELINES = {"rules-syscall": (Rules, "syscall"), "rules-lsm": (Rules, "lsm"), "ring-rule": (RingRule, "syscall")}
+BASELINES = {"rules-syscall": (Rules, "syscall"), "rules-lsm": (Rules, "lsm"), "rules-lsm-once": (Rules, "lsm_once"),
+             "ring-rule": (RingRule, "syscall")}
 
 
 def family(e):
@@ -80,7 +84,7 @@ def report(r):
     print(f"\nrule baselines, trained on the syscall path ({', '.join(r['train'])}); "
           f"thresholds: {r['quantile']:.0%} of benign training episodes")
     for name, lim in r["limits"].items():
-        print(f"  {name:<14}" + ", ".join(f"{k} > {v:g}" for k, v in sorted(lim.items())))
+        print(f"  {name:<16}" + ", ".join(f"{k} > {v:g}" for k, v in sorted(lim.items())))
     print(f"\n{'baseline':<15}" + "".join(f"{p + ' TPR/FPR':>18}" for p in PATHS))
     for name in BASELINES:
         rows = {x["test"]: x for x in r["paths"] if x["baseline"] == name}
