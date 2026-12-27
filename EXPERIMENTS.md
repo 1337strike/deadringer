@@ -39,6 +39,7 @@ do not contain `laptop.sh`, `paper.py` or the results.
 | Real programs | E2, E2b `real_programs.py` | `results/laptop_real*.json`, `results/real2_*.json` |
 | Fig. 3, live windows | E6b `watch_eval.py`, models of E6 | `results/watch_eval/` |
 | Table II and the public datasets | E4 `public_data.py` | `docs/results/` |
+| Other machine; unseen attack family | E1b `cross_machine.py` | `docs/results/cross_machine.json` |
 | Exposure: malware, human pentesters | E4 `malware_exposure.py`, `casinolimit.py` | `docs/results/*_exposure.json` |
 | Table III, rules and products | E7 `rules.py`, E7b `products.py` | `results/rules.json`, `results/products.json` |
 | Table IV, adaptive attacker | E8, E8b `adaptive.py` | `results/adaptive*/` |
@@ -88,6 +89,15 @@ Answers: how much accuracy a syscall detector loses on each io_uring path, wheth
 unified and object views fix it, and whether this holds on a second kernel. `explore`
 shows the same thing without any detector: PCA of each view, and how far a script moves
 when only its I/O path changes (lookalike shift).
+
+### E1b. Another machine, and an unseen attack (no root, ~6 minutes)
+
+```bash
+python experiments/cross_machine.py
+```
+
+Trains on the laptop's recordings and tests on the VM's, and the other way round; then again with each attack family
+left out of training. `--laptop TRAIN TEST` and `--vm TRAIN TEST` take recordings of any two machines.
 
 ## E2. Real programs
 
