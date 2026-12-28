@@ -1,0 +1,7 @@
+# The versions that the numbers of the paper were last repeated with (Python 3.13).
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.10.0
+xgboost==3.5.0
+joblib==1.6.0
+matplotlib==3.11.2

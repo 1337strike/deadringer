@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // deadringer workload generator.
 //
 // Runs one "episode": a seeded sequence of file/network behaviours. The same

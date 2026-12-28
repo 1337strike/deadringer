@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // Loader for the eBPF sensor. Line protocol, one command per line on stdin:
 //   +PID   start recording this process and its children   (reply: "ok")
 //   -      stop and print the recording                    (reply: events, "end LOST")

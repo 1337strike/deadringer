@@ -25,7 +25,8 @@ What is in it:
   from 2013 to 2026 with an audit and a role for each, the audited actions of human pentesters
   (CasinoLimit), and 2021-2025 Linux malware traces.
 - **Colab**: [`notebooks/deadringer_run_all.ipynb`](notebooks/deadringer_run_all.ipynb) does everything heavy in one
-  unattended run; [`notebooks/deadringer_colab.ipynb`](notebooks/deadringer_colab.ipynb) does it section by section.
+  unattended run; [`notebooks/deadringer_colab.ipynb`](notebooks/deadringer_colab.ipynb) does it section by section;
+  [`notebooks/deadringer_retrain.ipynb`](notebooks/deadringer_retrain.ipynb) asks whether retraining repairs the public datasets (no GPU).
 
 [`EXPERIMENTS.md`](EXPERIMENTS.md) says what to run where, step by step.
 
@@ -100,7 +101,8 @@ Experiment scripts:
 | `data/laptop_mmap_*.jsonl.gz`, `laptop_truncate_*.jsonl.gz` | attacks through mappings and truncation, without (`blind`) and with (`seen`) the hooks | 1,600 each |
 | `data/laptop_falco.jsonl.gz`, `laptop_tetragon.jsonl.gz` | telemetry of Falco 0.45.2 and Tetragon 1.8.0 | 1,200 each |
 
-`./laptop.sh score` recomputes every result in `docs/results/laptop/` from them;
+`./laptop.sh score` recomputes the results in `docs/results/laptop/` from them, except the sequence models (Colab) and the
+overhead (a measurement); it skips what exists, so remove a result first to see it made again;
 [`EXPERIMENTS.md`](EXPERIMENTS.md) lists the command behind each one.
 
 ### Emulated VM (kernel 7.0, eBPF sensor)
@@ -529,5 +531,6 @@ Linux-based IoT malware ([Zenodo 25375611](https://zenodo.org/records/25375611))
 
 ## License
 
-MIT, except `src/bpf/sensor.bpf.c` (GPL-2.0). The code was written with the help of
-Claude (Anthropic).
+[Apache License 2.0](LICENSE), Copyright 2026 1337strike, except `src/bpf/sensor.bpf.c`, which is under
+[GPL-2.0](LICENSES/GPL-2.0.txt) because the kernel requires it; `src/event.h` may be used under either.
+Versions up to 0.14.1 were released under MIT. The code was written with the help of Claude (Anthropic).
