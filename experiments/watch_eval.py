@@ -49,6 +49,26 @@ def say(*a):
 FIO = ("fio --name=bg --directory={d} --rw=randrw --size=4m --bs=4k --rate_iops={iops} "
        "--time_based --runtime=600 --output=/dev/null {engine} >/dev/null 2>&1 &")
 ENGINES = {"fio-psync": "--ioengine=psync", "fio-uring": "--ioengine=io_uring --iodepth=8"}
+# A software build: read many headers, write an object file, repeat. Plain system calls, never io_uring,
+# and unlike fio it is not a benchmark and not in the training recordings.
+BUILD = ("mkdir -p {d}; "
+         "{ for h in stdio stdlib string math time unistd fcntl errno ctype; do echo \"#include <$h.h>\"; done; "
+         "echo 'int main(void){return 0;}'; } > {d}/b.c; "
+         "while :; do cc -O2 -c {d}/b.c -o {d}/b.o 2>/dev/null; sleep 0.05; done &")
+
+
+def background_cmd(name, d, iops):
+    """Shell to start the background workload in directory d, ending in '&', or '' for 'none'."""
+    if name == "none":
+        return ""
+    if name in ENGINES:
+        return FIO.format(d=d, iops=iops, engine=ENGINES[name])
+    if name == "build":
+        return BUILD.replace("{d}", str(d))
+    raise ValueError(f"unknown background: {name}")
+
+
+BG_CHOICES = BACKGROUNDS + ["build"]
 
 
 class Shell:
@@ -90,11 +110,11 @@ def trial(sensor, workload, tmp, background, path, seed, label, attack, interval
     say("shell up")
     meta = tmp / f"meta-{seed}-{label}.json"
     try:
-        if background != "none":
-            d = tmp / "bg"
-            d.mkdir(exist_ok=True)
-            sh.send(FIO.format(d=d, iops=iops, engine=ENGINES[background]) + " b=$!")
-        time.sleep(0.6)  # start-up of the shell and fio is not part of either window
+        cmd = background_cmd(background, tmp / "bg", iops)
+        if cmd:
+            (tmp / "bg").mkdir(exist_ok=True)
+            sh.send(cmd + " b=$!")
+        time.sleep(0.6)  # start-up of the shell and the background program is not part of either window
         say("warm-up flush")
         sensor.flush()
         script_first = rng.random() < 0.5
@@ -133,9 +153,11 @@ def record(out, n, n_cal, interval, first_seed, cal_seed, iops, paths, backgroun
     from deadringer.collect import need_root
     from deadringer.sensors import EbpfSensor, LostEvents
     need_root()
-    if any(b != "none" for b in backgrounds) and not shutil.which("fio"):
-        print("fio not found: only the background 'none' is used")
-        backgrounds = ["none"]
+    need = {b: ("fio" if b in ENGINES else "cc") for b in backgrounds if b != "none"}
+    gone = sorted({b for b, prog in need.items() if not shutil.which(prog)})
+    if gone:
+        print(f"not found, dropping these backgrounds: {', '.join(gone)}")
+        backgrounds = [b for b in backgrounds if b not in gone] or ["none"]
     workload = str(Path("build/workload").resolve())
     tmp = Path(tempfile.mkdtemp(prefix="deadringer-watch."))
     rng = random.Random(0)
@@ -469,7 +491,7 @@ def main():
     c.add_argument("--cal-seed", type=int, default=700001)
     c.add_argument("--iops", type=int, default=2000, help="rate of the fio background")
     c.add_argument("--paths", nargs="+", default=PATHS, choices=PATHS)
-    c.add_argument("--backgrounds", nargs="+", default=BACKGROUNDS, choices=BACKGROUNDS)
+    c.add_argument("--backgrounds", nargs="+", default=BACKGROUNDS, choices=BG_CHOICES)
     c = sub.add_parser("merge", help="put recordings with the same settings into one file")
     c.add_argument("files", nargs="+")
     c.add_argument("-o", "--out", required=True)
