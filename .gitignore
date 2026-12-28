@@ -6,3 +6,4 @@ __pycache__/
 /results/
 /models/
 /data/*.tmp
+/data/laptop_watch_big_*.jsonl.gz

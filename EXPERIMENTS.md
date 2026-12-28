@@ -37,7 +37,7 @@ do not contain `laptop.sh`, `paper.py` or the results.
 | Fig. 2 (LR, RF), refits, McNemar, unseen families | E1 `deadringer evaluate` | `results/laptop/` |
 | Fig. 2 (other detectors) | E5 `deep_models.py` | `results/deep_models.json` |
 | Real programs | E2, E2b `real_programs.py` | `results/laptop_real*.json`, `results/real2_*.json` |
-| Table III, live windows | E6b `watch_eval.py`, models of E6 | `results/watch_eval*/` |
+| Table III, live windows | E6b `watch_eval.py`, models of E6; tests: `live_tests.py` | `results/watch_eval*/`, `live_tests.json` |
 | Table I and the public datasets | E4 `public_data.py` (`retrain` for the third value) | `docs/results/` |
 | Table II, ablation: hooks, grouping, order | E1c `ablation.py` | `docs/results/laptop/ablation.json` |
 | Other machine; unseen attack family | E1b `cross_machine.py` | `docs/results/cross_machine.json` |
@@ -361,10 +361,19 @@ can exceed `--fpr`; `--calibrate-on script` sets it on script windows alone. Scr
 `--min-events` get no verdict and are counted in `script_windows_skipped`.
 
 Defaults: 6 test scripts per class, path and background, 4 calibration scripts per path
-and background, 2-second windows: 192 trials, 384 windows (the pilot). The main run uses
-new seeds and three times as many: `-n 18 --n-cal 12 --first-seed 810001 --cal-seed 710001`,
-576 trials, about 50 minutes. Fix the models and `--fpr` before the main run, and do not
-retrain between the two.
+and background, 2-second windows: 192 trials, 384 windows (the pilot). A first main run had
+18 new seeds per class (36 scripts, each beside all three backgrounds); it was too small. The main
+run gives every script one background instead of three, which makes 300 scripts in about 110 minutes:
+
+```bash
+i=2; for b in none fio-psync fio-uring; do
+  sudo .venv/bin/python experiments/watch_eval.py record -n 50 --n-cal 12 --backgrounds $b \
+     --first-seed 8${i}0001 --cal-seed 7${i}0001 -o data/laptop_watch_big_$b.jsonl.gz; i=$((i+1)); done
+python experiments/watch_eval.py merge data/laptop_watch_big_{none,fio-psync,fio-uring}.jsonl.gz -o data/laptop_watch_big.jsonl.gz
+python experiments/live_tests.py      # differences between views, bootstrap over scripts, Holm-adjusted
+```
+
+Fix the models and `--fpr` before the main run, and do not retrain between the two.
 `score` reports, per model and path: window AUC with a bootstrap interval, the attack
 detection rate and the false-alarm rate on benign scripts at the calibrated threshold,
 false alarms per hour on background-only windows with an exact Poisson interval, scoring
@@ -400,7 +409,7 @@ To judge them on the E6b windows too:
 ```bash
 for v in syscall lsm; do python -m deadringer train data/laptop_train.jsonl.gz --detector Rules --view $v --paths syscall -o models/rules-$v.joblib; done
 python -m deadringer train data/laptop_train.jsonl.gz --detector RingRule --view syscall --paths syscall -o models/ringrule-syscall.joblib
-python experiments/watch_eval.py score data/laptop_watch_main.jsonl.gz -m models/rf-object.joblib models/rf-syscall.joblib \
+python experiments/watch_eval.py score data/laptop_watch_big.jsonl.gz -m models/rf-object.joblib models/rf-syscall.joblib \
      models/rules-syscall.joblib models/rules-lsm.joblib models/ringrule-syscall.joblib -o results/watch_eval_rules
 ```
 

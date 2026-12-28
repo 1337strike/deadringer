@@ -24,6 +24,7 @@ so that they are not penalised for an artefact.
 """
 
 import argparse
+import csv
 import json
 import sys
 from pathlib import Path
@@ -120,7 +121,7 @@ def windows(train, wins, min_events=50):
     for family in (deltas, hooks):
         for x, q in zip(family, holm([x["p"] for x in family])):
             x["p_holm"] = q
-    return out, deltas, hooks
+    return out, deltas, hooks, [r for r in scored if r["model"].split("/")[2] in ("unified", "lsm-flat", "lsm-object", "object")]
 
 
 def report(res):
@@ -149,16 +150,21 @@ def main():
     p.add_argument("--test", nargs="+", default=["laptop=data/laptop_test.jsonl.gz", "vm=data/test_big.jsonl.gz"])
     p.add_argument("--more-train", nargs="*", default=["data/laptop_real.jsonl.gz", "data/laptop_real_mixed.jsonl.gz"],
                    help="added to --train for the windows, as in E6b")
-    p.add_argument("--windows", default="data/laptop_watch_main.jsonl.gz")
+    p.add_argument("--windows", default="data/laptop_watch_big.jsonl.gz")
     p.add_argument("-o", "--out", type=Path, default=Path("docs/results/laptop/ablation.json"))
     a = p.parse_args()
     train = load(a.train)[1]
     rows, tests = whole(train, {t.split("=")[0]: load(t.split("=")[1])[1] for t in a.test})
-    win, deltas, hooks = windows(train + [e for f in a.more_train for e in load(f)[1]], load(a.windows)[1])
+    win, deltas, hooks, scored = windows(train + [e for f in a.more_train for e in load(f)[1]], load(a.windows)[1])
     res = {"variants": {k: {"ngrams": v[1]} for k, v in VARIANTS.items()}, "whole": rows, "tests": tests, "windows": win,
            "delta_auc": deltas, "delta_auc_hooks_unified": hooks}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(res, indent=1))
+    keep = ("model", "background", "script_path", "seed", "script", "label", "score")
+    with open(a.out.with_name("ablation_window_scores.csv"), "w", newline="") as f:  # for live_tests.py
+        w = csv.DictWriter(f, keep, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(scored)
     report(res)
 
 

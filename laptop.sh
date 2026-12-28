@@ -63,7 +63,18 @@ fi
 # ---- recordings
 record $D/laptop_train.jsonl.gz -m deadringer collect -n 1000 --first-seed 50001
 record $D/laptop_test.jsonl.gz -m deadringer collect -n 500 --first-seed 60001
-record $D/laptop_watch_main.jsonl.gz experiments/watch_eval.py record -n 18 --n-cal 12 --first-seed 810001 --cal-seed 710001
+# live windows: 300 scripts, one background program per file, about 110 minutes
+if ! have $D/laptop_watch_big.jsonl.gz; then
+    i=2
+    for b in none fio-psync fio-uring; do
+        record $D/laptop_watch_big_$b.jsonl.gz experiments/watch_eval.py record -n 50 --n-cal 12 --backgrounds $b \
+            --first-seed 8${i}0001 --cal-seed 7${i}0001
+        i=$((i + 1))
+    done
+    if have $D/laptop_watch_big_none.jsonl.gz && have $D/laptop_watch_big_fio-psync.jsonl.gz && have $D/laptop_watch_big_fio-uring.jsonl.gz; then
+        "$PY" experiments/watch_eval.py merge $D/laptop_watch_big_{none,fio-psync,fio-uring}.jsonl.gz -o $D/laptop_watch_big.jsonl.gz
+    fi
+fi
 record $D/laptop_adaptive.jsonl.gz experiments/adaptive.py record
 record $D/laptop_train_dir.jsonl.gz -m deadringer collect -n 1000 --first-seed 70001
 record $D/laptop_adaptive_dir.jsonl.gz experiments/adaptive.py record --first-seed 920001 --train-seed 970001
@@ -104,16 +115,19 @@ for r in syscall all; do
     for d in $DET; do for v in object unified syscall; do
         train "models/$r/$(echo "$d" | tr A-Z a-z)-$v.joblib" "$d" $v $r "${R[@]}"
     done; done
-    score $OUT/watch_eval_$r/summary.json $D/laptop_watch_main.jsonl.gz -- experiments/watch_eval.py score \
-        $D/laptop_watch_main.jsonl.gz -m models/$r/*.joblib --fpr 0.05 -o $OUT/watch_eval_$r
+    score $OUT/watch_eval_$r/summary.json $D/laptop_watch_big.jsonl.gz -- experiments/watch_eval.py score \
+        $D/laptop_watch_big.jsonl.gz -m models/$r/*.joblib --fpr 0.05 -o $OUT/watch_eval_$r
 done
-score $OUT/watch_eval_all_script/summary.json $D/laptop_watch_main.jsonl.gz -- experiments/watch_eval.py score \
-    $D/laptop_watch_main.jsonl.gz -m models/all/*.joblib --fpr 0.05 --calibrate-on script -o $OUT/watch_eval_all_script
+score $OUT/watch_eval_all_script/summary.json $D/laptop_watch_big.jsonl.gz -- experiments/watch_eval.py score \
+    $D/laptop_watch_big.jsonl.gz -m models/all/*.joblib --fpr 0.05 --calibrate-on script -o $OUT/watch_eval_all_script
 
 # ---- ablation: the hooks, the grouping, the order (also needs the recordings of the VM)
-score $OUT/ablation.json "${R[@]}" $D/laptop_test.jsonl.gz $D/test_big.jsonl.gz $D/laptop_watch_main.jsonl.gz -- \
+score $OUT/ablation.json "${R[@]}" $D/laptop_test.jsonl.gz $D/test_big.jsonl.gz $D/laptop_watch_big.jsonl.gz -- \
     experiments/ablation.py --train $T --test laptop=$D/laptop_test.jsonl.gz vm=$D/test_big.jsonl.gz \
-    --more-train "${R[@]:1}" --windows $D/laptop_watch_main.jsonl.gz -o $OUT/ablation.json
+    --more-train "${R[@]:1}" --windows $D/laptop_watch_big.jsonl.gz -o $OUT/ablation.json
+if have $OUT/watch_eval_deep_fold_all/window_scores.csv; then  # with the sequence models from run_all.py
+    score $OUT/live_tests.json $OUT/ablation_window_scores.csv -- experiments/live_tests.py --results $OUT
+fi
 
 # ---- adaptive attackers
 score $OUT/adaptive/adaptive.json $D/laptop_adaptive.jsonl.gz $T -- experiments/adaptive.py score $D/laptop_adaptive.jsonl.gz \
