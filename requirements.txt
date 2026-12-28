@@ -3,4 +3,5 @@ scipy
 scikit-learn>=1.6
 matplotlib
 joblib
+# the exact versions behind the numbers of the paper: requirements-paper.txt
 # optional: torch (sequence models), xgboost (XGB), py7zr and multivolumefile (2026 dataset)

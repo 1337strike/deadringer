@@ -1,0 +1,10 @@
+deadringer
+Copyright 2026 1337strike
+
+Licensed under the Apache License, Version 2.0 (see LICENSE), with two exceptions:
+
+- src/bpf/sensor.bpf.c is licensed under GPL-2.0 only, which the kernel requires for the BPF helpers it calls
+  (see LICENSES/GPL-2.0.txt).
+- src/event.h is included by that program and by the Apache-licensed sensor. It may be used under either license.
+
+Versions up to and including 0.14.1 were released under the MIT License.

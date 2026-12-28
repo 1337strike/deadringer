@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-only */
 #ifndef DEADRINGER_EVENT_H
 #define DEADRINGER_EVENT_H
 

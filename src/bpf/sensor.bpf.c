@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0
+// SPDX-License-Identifier: GPL-2.0-only
 // Three views of the same process: syscall entry, io_uring submission, LSM hooks.
 //
 // Filtering is by thread group id. An SQPOLL kernel thread belongs to the thread

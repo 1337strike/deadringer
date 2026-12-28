@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use this software or its recordings, please cite it.
+title: "deadringer: host intrusion detection that sees through io_uring"
+type: software
+authors:
+  - family-names: Khawarizmi
+    given-names: Ahsani Taufiq
+    alias: 1337strike
+    affiliation: Universitas Islam Indonesia
+version: 0.14.2
+date-released: 2026-12-28
+license: Apache-2.0
+repository-code: https://github.com/1337strike/deadringer
+keywords:
+  - host-based intrusion detection
+  - io_uring
+  - eBPF
+  - Linux security modules

@@ -110,6 +110,11 @@ done
 score $OUT/watch_eval_all_script/summary.json $D/laptop_watch_main.jsonl.gz -- experiments/watch_eval.py score \
     $D/laptop_watch_main.jsonl.gz -m models/all/*.joblib --fpr 0.05 --calibrate-on script -o $OUT/watch_eval_all_script
 
+# ---- ablation: the hooks, the grouping, the order (also needs the recordings of the VM)
+score $OUT/ablation.json "${R[@]}" $D/laptop_test.jsonl.gz $D/test_big.jsonl.gz $D/laptop_watch_main.jsonl.gz -- \
+    experiments/ablation.py --train $T --test laptop=$D/laptop_test.jsonl.gz vm=$D/test_big.jsonl.gz \
+    --more-train "${R[@]:1}" --windows $D/laptop_watch_main.jsonl.gz -o $OUT/ablation.json
+
 # ---- adaptive attackers
 score $OUT/adaptive/adaptive.json $D/laptop_adaptive.jsonl.gz $T -- experiments/adaptive.py score $D/laptop_adaptive.jsonl.gz \
     -m models/all/rf-object.joblib --retrain --train-data "${R[@]}" -o $OUT/adaptive
