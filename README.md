@@ -84,7 +84,8 @@ Experiment scripts:
 | `experiments/paper.py` | tables (LaTeX rows) and figures of the paper, straight from the result files |
 | `experiments/overhead.py` | throughput of fio with the sensor off, idle and recording; repeated, with intervals |
 | `experiments/watch_eval.py` | the live detector judged window by window: calibrated thresholds, window AUC, false alarms per hour |
-| `experiments/live_tests.py` | do two views differ in live windows: bootstrap over whole scripts, Holm-adjusted over the detectors |
+| `experiments/live_tests.py` | do two views differ in live windows, on all paths and on the queued ones: bootstrap over whole scripts, Holm-adjusted over the detectors |
+| `experiments/no_counts.py` | LR and RF on the object view without operation counts, in live windows |
 
 ## Data
 
@@ -182,9 +183,31 @@ The object view beats the syscall view in every row. Without io_uring recordings
 LR and RF (Holm p = 0.04) and level for XGBoost; with them, the unified view wins for RF and XGBoost
 ([`live_tests.json`](docs/results/laptop/live_tests.json)).
 
+**The same windows, AUC on the worst path.** The attacker picks the path, so the pooled value can flatter a view that
+fails on one of them. Column heads name the training set; the sequence models read folded repetitions.
+
+| Detector | `unified`, syscall path | `object`, syscall path | without counts | `unified`, every path | `object`, every path | without counts |
+|---|---|---|---|---|---|---|
+| LR | 0.70 | 0.85 | 0.90 | 0.86 | 0.84 | 0.92 |
+| RF | 0.72 | 0.84 | 0.87 | 0.90 | 0.86 | 0.87 |
+| XGBoost | 0.76 | 0.81 | - | 0.92 | 0.82 | - |
+| CNN | 0.76 | 0.84 | - | 0.95 | 0.83 | - |
+| GRU | 0.84 | 0.86 | - | 0.90 | 0.89 | - |
+| LSTM | 0.82 | 0.83 | - | 0.98 | 0.86 | - |
+| Transformer | 0.51 | 0.73 | - | 0.52 | 0.77 | - |
+| BERT | 0.52 | 0.77 | - | 0.55 | 0.70 | - |
+| DeepLog | 0.46 | 0.71 | - | 0.54 | 0.70 | - |
+
+Trained on the syscall path, the GRU and the LSTM have the highest pooled AUC on the unified view (0.91 each), but lose it on
+queued requests. The operation counts of the object view help on whole recordings and hurt in live windows, where they
+include the background. Without them LR has an AUC of 0.91 instead of 0.86 and detects 70% of the attacks at 9% false alarms
+on benign scripts ([`no_counts.json`](docs/results/laptop/no_counts.json)).
+
 These windows replace a first set of 36 scripts (0.14.2 and before; its summaries are in
 [`windows_first`](docs/results/laptop/windows_first)). That set was too small to separate the object and the unified view without io_uring
 recordings in training, and we wrongly read this as "no gain from grouping". The size of the new set and its seeds were fixed before it was recorded.
+On the first set, without io_uring recordings in training, the object view differed from the unified view by -0.06 (LR),
+0.00 (RF) and 0.06 (XGBoost) in AUC, and every 95% interval held zero.
 
 **Ways around the hooks.** Share of attacks caught at 5% false alarms by the RF on the object view:
 

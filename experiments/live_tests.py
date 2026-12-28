@@ -7,6 +7,9 @@ repetitions, for both training regimes, and compares the object view with the sy
 the scores that `ablation.py` saves, it also compares hooks grouped by object with the same hooks in time order,
 with the unified view and with the full object view.
 
+An attacker picks the path, so the object and the unified view are also compared on the queued paths alone
+(`uringq` and `sqpoll`).
+
 One script runs on all four paths, so its windows are resampled together. A p-value is twice the share of
 resamples on the other side of zero, and at least one over their number.
 """
@@ -85,7 +88,7 @@ def main():
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("-o", "--out", type=Path)
     a = p.parse_args()
-    res, rng = {"resamples": a.n, "views": [], "ablation": []}, np.random.default_rng(a.seed)
+    res, rng = {"resamples": a.n, "views": [], "queued": [], "ablation": []}, np.random.default_rng(a.seed)
     for regime, dirs in SOURCES.items():
         y, s, script = read([a.results / d / "window_scores.csv" for d in dirs], lambda r: r["model"],
                             lambda r: r["kind"] == "script")
@@ -93,6 +96,13 @@ def main():
         for other in ("unified", "syscall"):
             res["views"] += [{"train": regime, "scripts": len(set(script)), "windows": len(y), **r} for r in adjust(
                 [difference(f"{d}-object", f"{d}-{other}", point, boot) for d in DETECTORS if f"{d}-object" in s])]
+    rng = np.random.default_rng(a.seed)
+    for regime, dirs in SOURCES.items():
+        y, s, script = read([a.results / d / "window_scores.csv" for d in dirs], lambda r: r["model"],
+                            lambda r: r["kind"] == "script" and r["script_path"] in ("uringq", "sqpoll"))
+        point, boot = resampled(y, s, script, rng, a.n)
+        res["queued"] += [{"train": regime, "scripts": len(set(script)), "windows": len(y), **r} for r in adjust(
+            [difference(f"{d}-object", f"{d}-unified", point, boot) for d in DETECTORS if f"{d}-object" in s])]
     f = a.results / "ablation_window_scores.csv"
     if f.exists():
         rng, rows = np.random.default_rng(a.seed), []
@@ -107,8 +117,8 @@ def main():
             res["ablation"] += adjust([r for r in rows if r["b"] == b])
     out = a.out or a.results / "live_tests.json"
     out.write_text(json.dumps(res, indent=1))
-    for r in res["views"] + res["ablation"]:
-        print(f"{r['train']:<8}{r.get('detector', ''):<3}{r['a']:<19}- {r['b']:<20}{r['delta_auc']:+.3f} "
+    for part, r in [(k, r) for k in ("views", "queued", "ablation") for r in res[k]]:
+        print(f"{part:<9}{r['train']:<8}{r.get('detector', ''):<3}{r['a']:<19}- {r['b']:<20}{r['delta_auc']:+.3f} "
               f"[{r['ci'][0]:+.3f}, {r['ci'][1]:+.3f}]  Holm p {r['p_holm']:.2g}")
     print(f"-> {out}")
 
