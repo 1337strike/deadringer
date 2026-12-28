@@ -10,6 +10,7 @@ it also runs one benign or one attack script on one I/O path; the other window h
 the background. A window is labelled attack only if an attack script ran in it.
 
     record (root)   run the trials and save every window, unscored
+    merge           put recordings with the same settings into one file
     score           score the windows with any saved models, calibrate, report
 
 Recording once and scoring later keeps the comparison paired: every model sees the same
@@ -168,6 +169,30 @@ def record(out, n, n_cal, interval, first_seed, cal_seed, iops, paths, backgroun
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print(f"-> {out}" + (f" ({lost} trials dropped: the kernel lost events)" if lost else ""))
+
+
+def merge(files, out):
+    """One recording from several, e.g. one per background program: more scripts in the same time."""
+    from deadringer.collect import load
+    metas, seen = [], set()
+    with gzip.open(out, "wt") as f:
+        for k, name in enumerate(files):
+            meta, windows = load(name)
+            metas.append(meta)
+            if any(meta[x] != metas[0][x] for x in ("interval", "iops", "paths")):
+                raise SystemExit(f"{name}: other settings than {files[0]}")
+            mine = {(w["stage"], w["background"], w["script_path"], w["seed"], w["script"]) for w in windows}
+            if mine & seen:
+                raise SystemExit(f"{name}: some trials are already in another file")
+            seen |= mine
+            if not k:
+                parts = [{x: m[x] for x in ("backgrounds", "n", "n_cal", "first_seed", "cal_seed")}
+                         for m in (load(n)[0] for n in files)]
+                f.write(json.dumps({"meta": {**meta, "backgrounds": [b for p in parts for b in p["backgrounds"]],
+                                             "parts": parts}}) + "\n")
+            for w in windows:
+                f.write(json.dumps(w) + "\n")
+    print(f"{len(seen)} trials -> {out}")
 
 
 # ---------------------------------------------------------------- scoring
@@ -445,6 +470,9 @@ def main():
     c.add_argument("--iops", type=int, default=2000, help="rate of the fio background")
     c.add_argument("--paths", nargs="+", default=PATHS, choices=PATHS)
     c.add_argument("--backgrounds", nargs="+", default=BACKGROUNDS, choices=BACKGROUNDS)
+    c = sub.add_parser("merge", help="put recordings with the same settings into one file")
+    c.add_argument("files", nargs="+")
+    c.add_argument("-o", "--out", required=True)
     c = sub.add_parser("score", help="score saved windows with saved models")
     c.add_argument("data")
     c.add_argument("-m", "--models", nargs="+", required=True)
@@ -457,6 +485,8 @@ def main():
     a = p.parse_args()
     if a.cmd == "record":
         record(a.out, a.n, a.n_cal, a.interval, a.first_seed, a.cal_seed, a.iops, a.paths, a.backgrounds)
+    elif a.cmd == "merge":
+        merge(a.files, a.out)
     else:
         score_windows(a.data, a.models, a.out, a.fpr, a.min_events, a.calibrate_on)
 

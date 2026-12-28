@@ -84,6 +84,7 @@ Experiment scripts:
 | `experiments/paper.py` | tables (LaTeX rows) and figures of the paper, straight from the result files |
 | `experiments/overhead.py` | throughput of fio with the sensor off, idle and recording; repeated, with intervals |
 | `experiments/watch_eval.py` | the live detector judged window by window: calibrated thresholds, window AUC, false alarms per hour |
+| `experiments/live_tests.py` | do two views differ in live windows: bootstrap over whole scripts, Holm-adjusted over the detectors |
 
 ## Data
 
@@ -94,7 +95,7 @@ Experiment scripts:
 | `data/laptop_train.jsonl.gz`, `laptop_test.jsonl.gz` | 1,000 + 1,000 scripts (seeds from 50001) and 500 + 500 (from 60001) | 8,000 / 4,000 |
 | `data/laptop_real.jsonl.gz`, `laptop_real_mixed.jsonl.gz` | fio, qemu-img, PostgreSQL 18, alone and with a script beside them | 288 / 960 |
 | `data/laptop_real2.jsonl.gz`, `laptop_real2_mixed.jsonl.gz` | TigerBeetle and Node.js, likewise | 42 / 140 |
-| `data/laptop_watch_main.jsonl.gz` | live windows, 576 trials of two (`laptop_watch`: the pilot) | 1,152 |
+| `data/laptop_watch_big.jsonl.gz` | live windows, 1,344 trials of two, 300 test scripts (`laptop_watch_main`: the first set, 36 scripts; `laptop_watch`: the pilot) | 2,688 |
 | `data/laptop_adaptive.jsonl.gz` | adaptive attacker | 3,200 |
 | `data/laptop_train_dir.jsonl.gz`, `laptop_adaptive_dir.jsonl.gz` | the same with directory classes | 8,000 / 3,200 |
 | `data/laptop_train_hooks.jsonl.gz` | training scripts with the mmap and truncation hooks | 8,000 |
@@ -165,19 +166,25 @@ has never seen; the unified view does not. With recordings of every path in trai
 | every path | `unified` | 0.929 | 0.929 | 0.898 | 0.890 |
 | every path | `object` | 0.916 | 0.916 | 0.917 | 0.915 |
 
-**Live 2-second windows, AUC, all paths pooled** (432 windows of 36 scripts). Every view of a row learned from
-the same recordings. Against the syscall view, the object view gains for RF (both rows) and for XGBoost in the
-first row. It has no significant advantage over the unified view in any row, and is behind it for LR and XGBoost
-when every path is in training.
+**Live 2-second windows, AUC, all paths pooled** (1,200 windows of 300 scripts). Every view of a row learned from
+the same recordings.
 
 | Trained on | Detector | `syscall` | `unified` | `object` |
 |---|---|---|---|---|
-| syscall path | LR | 0.733 | 0.816 | 0.757 |
-| syscall path | RF | 0.679 | 0.801 | 0.800 |
-| syscall path | XGBoost | 0.598 | 0.770 | 0.831 |
-| every path | LR | 0.739 | 0.885 | 0.745 |
-| every path | RF | 0.755 | 0.895 | 0.885 |
-| every path | XGBoost | 0.770 | 0.920 | 0.820 |
+| syscall path | LR | 0.681 | 0.783 | 0.857 |
+| syscall path | RF | 0.657 | 0.802 | 0.853 |
+| syscall path | XGBoost | 0.593 | 0.813 | 0.827 |
+| every path | LR | 0.687 | 0.884 | 0.850 |
+| every path | RF | 0.727 | 0.916 | 0.877 |
+| every path | XGBoost | 0.755 | 0.949 | 0.825 |
+
+The object view beats the syscall view in every row. Without io_uring recordings in training it is ahead of the unified view for
+LR and RF (Holm p = 0.04) and level for XGBoost; with them, the unified view wins for RF and XGBoost
+([`live_tests.json`](docs/results/laptop/live_tests.json)).
+
+These windows replace a first set of 36 scripts (0.14.2 and before; its summaries are in
+[`windows_first`](docs/results/laptop/windows_first)). That set was too small to separate the object and the unified view without io_uring
+recordings in training, and we wrongly read this as "no gain from grouping". The size of the new set and its seeds were fixed before it was recorded.
 
 **Ways around the hooks.** Share of attacks caught at 5% false alarms by the RF on the object view:
 
@@ -231,14 +238,21 @@ A larger model does not help: on the syscall view every one of them ends at chan
 **With every path in training, GRU and LSTM on the unified view are the best detectors here** (0.950 and 0.952 on
 `uringq`, against 0.938 and 0.936 on the object view).
 
-**In live windows the object view fails with these models**: AUC 0.51-0.60 over all paths, near chance, while CNN,
-GRU and LSTM on the unified view reach 0.93-0.98 when trained on every path. The cause is the input length, not the view.
-Sequence models read at most 1,024 tokens, a window beside fio holds about 23,000 in the object view, and what is left after
-the cut is mostly fio's own file. A Random Forest given the same cut input falls from 0.885 to 0.585. `train --fold` folds
-repetitions before the cut. On the development recording (other seeds) that lifts a CNN on the object view from 0.65 to
-0.98; on the test recording the
-object view rises to 0.65-0.85 with every path in training, and to 0.68-0.82 with the syscall path only. It then beats
-the unified view for DeepLog, and trails it for CNN and LSTM (0.78 and 0.79 against 0.96 and 0.98).
+**In live windows these models need folded repetitions.** Cut at 1,024 tokens, no sequence model exceeds an AUC of 0.64 on the object
+view. The cause is the input length, not the view: a window beside fio holds about 23,000 tokens in the object view, and what is left after
+the cut is mostly fio's own file. `train --fold` folds repetitions before the cut. AUC over all paths, with folding:
+
+| | syscall path only: `syscall` / `unified` / `object` | every path: `syscall` / `unified` / `object` |
+|---|---|---|
+| CNN | 0.726 / 0.861 / 0.848 | 0.736 / 0.970 / 0.852 |
+| GRU | 0.659 / 0.910 / 0.866 | 0.627 / 0.910 / 0.899 |
+| LSTM | 0.682 / 0.909 / 0.844 | 0.680 / **0.989** / 0.868 |
+| Transformer | 0.526 / 0.534 / 0.752 | 0.540 / 0.534 / 0.794 |
+| BERT | 0.517 / 0.547 / 0.795 | 0.531 / 0.566 / 0.730 |
+| DeepLog | 0.482 / 0.503 / 0.734 | 0.487 / 0.541 / 0.722 |
+
+The LSTM on the unified view, trained on every path, is the best live detector here: at the threshold for 5% false alarms it catches 94% of the
+attack windows and flags 5% of the benign script windows.
 
 ### Hooks or grouping?
 
@@ -247,20 +261,21 @@ things at once: its events come from LSM hooks, and they are grouped by kernel o
 
 | Input | RF: syscall / uringq | RF: live-window AUC | LR: syscall / uringq | LR: live-window AUC |
 |---|---|---|---|---|
-| unified view | 0.932 / 0.514 | 0.80 | 0.930 / 0.514 | 0.82 |
-| unified, 1-grams (no order) | 0.768 / 0.768 | 0.54 | 0.715 / 0.715 | 0.64 |
+| unified view | 0.932 / 0.514 | 0.80 | 0.930 / 0.514 | 0.78 |
+| unified, 1-grams (no order) | 0.768 / 0.768 | 0.56 | 0.715 / 0.715 | 0.60 |
 | LSM hooks in time order | 0.894 / 0.780 | 0.84 | 0.902 / 0.781 | 0.82 |
-| LSM hooks, 1-grams | 0.701 / 0.701 | 0.65 | 0.643 / 0.643 | 0.59 |
-| LSM hooks per object | 0.889 / 0.888 | 0.85 | 0.872 / 0.864 | 0.81 |
-| object view (adds failed opens and counts) | 0.913 / 0.910 | 0.80 | 0.915 / 0.918 | 0.76 |
+| LSM hooks, 1-grams | 0.701 / 0.701 | 0.63 | 0.643 / 0.643 | 0.65 |
+| LSM hooks per object | 0.889 / 0.888 | 0.88 | 0.872 / 0.864 | 0.91 |
+| object view (adds failed opens and counts) | 0.913 / 0.910 | 0.85 | 0.915 / 0.918 | 0.86 |
 
 - **On whole scripts each step helps.** Hooks alone bring back about two thirds of what queued requests cost; grouping them by object brings
   back the rest. The recordings hold no object identity for calls and ring requests, so grouping without
   the hooks is untested. With one request in flight, grouping changes nothing (RF) or costs a little (LR). The VM shows the same steps.
 - **Throwing the order away is no substitute**: 1-grams give the same accuracy on every path, but a low one.
-- **In live windows grouping brings no gain.** Hooks in time order do as well as grouped ones, neither differs significantly from
-  the unified view, and with every path in training LR is
-  significantly better on them than on the object view. Do not choose the object view for live windows.
+- **In live windows grouping helps too**, when training holds no io_uring: +0.08 for LR (Holm p < 0.001) and +0.04 for RF (Holm p = 0.04) over
+  the same hooks in time order. With every path in training the difference is not significant.
+- **The counts hurt in live windows**, where they include the background program: without them LR rises from 0.86 to 0.91. For live use
+  with LR, hooks per object without the counts are the better input.
 
 ### Another machine, and attacks never seen
 

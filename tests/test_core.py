@@ -218,6 +218,34 @@ def test_fast_auc_matches_scikit_learn_with_ties():
     assert abs(auc(y, s) - roc_auc_score(y, s)) < 1e-12
 
 
+def test_weighted_auc_matches_repeating_the_windows():
+    from experiments.live_tests import weighted_auc
+    from experiments.watch_eval import auc
+    rng = np.random.default_rng(2)
+    y, s, w = rng.integers(0, 2, 80), rng.integers(0, 8, 80) / 8, rng.integers(0, 4, 80)
+    assert abs(weighted_auc(y, s, w[None].astype(float))[0] - auc(np.repeat(y, w), np.repeat(s, w))) < 1e-12
+
+
+def test_merge_joins_recordings_and_refuses_the_same_trial_twice(tmp_path):
+    import gzip
+    import json
+    from deadringer.collect import load
+    from experiments.watch_eval import merge
+    files = []
+    for k, b in enumerate(("none", "fio-psync")):
+        meta = {"interval": 2.0, "iops": 1, "paths": ["syscall"], "backgrounds": [b], "n": 1, "n_cal": 0,
+                "first_seed": k, "cal_seed": 0}
+        row = {"stage": "test", "background": b, "script_path": "syscall", "seed": k, "script": "benign"}
+        files.append(tmp_path / f"{b}.jsonl.gz")
+        with gzip.open(files[-1], "wt") as f:
+            f.write(json.dumps({"meta": meta}) + "\n" + json.dumps(row) + "\n")
+    merge(files, tmp_path / "all.jsonl.gz")
+    meta, rows = load(tmp_path / "all.jsonl.gz")
+    assert meta["backgrounds"] == ["none", "fio-psync"] and [r["seed"] for r in rows] == [0, 1]
+    with pytest.raises(SystemExit):
+        merge([files[0], files[0]], tmp_path / "twice.jsonl.gz")
+
+
 @pytest.mark.parametrize("adapt", ["slow", "mimic", "both", "mmap"])  # truncate needs Linux 6.9: tested below
 def test_adaptive_attacks_run_on_every_path_and_stay_in_their_directory(adapt, tmp_path):
     exe = ROOT / "build" / "workload"

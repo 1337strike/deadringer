@@ -316,7 +316,7 @@ def main():
     p.add_argument("--small", action="store_true", help="a test of the pipeline: without the 2026 dataset, 40 traces per class")
     p.add_argument("--train", nargs="+", help="paired recordings to train on (default: the laptop's)")
     p.add_argument("--test", nargs="+")
-    p.add_argument("--windows", default="data/laptop_watch_main.jsonl.gz")
+    p.add_argument("--windows", default="data/laptop_watch_big.jsonl.gz")
     a = p.parse_args()
     a.data, a.store = a.data.resolve(), a.store.resolve()
     sys.exit(0 if Run(a).go() else 1)
