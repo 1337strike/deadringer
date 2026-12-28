@@ -252,8 +252,9 @@ things at once: its events come from LSM hooks, and they are grouped by kernel o
 | LSM hooks per object | 0.889 / 0.888 | 0.85 | 0.872 / 0.864 | 0.81 |
 | object view (adds failed opens and counts) | 0.913 / 0.910 | 0.80 | 0.915 / 0.918 | 0.76 |
 
-- **On whole scripts it takes both.** Hooks alone bring back about two thirds of what queued requests cost; grouping them by object brings
-  back the rest. With one request in flight, grouping changes nothing (RF) or costs a little (LR). The VM shows the same steps.
+- **On whole scripts each step helps.** Hooks alone bring back about two thirds of what queued requests cost; grouping them by object brings
+  back the rest. The recordings hold no object identity for calls and ring requests, so grouping without
+  the hooks is untested. With one request in flight, grouping changes nothing (RF) or costs a little (LR). The VM shows the same steps.
 - **Throwing the order away is no substitute**: 1-grams give the same accuracy on every path, but a low one.
 - **In live windows grouping brings no gain.** Hooks in time order do as well as grouped ones, neither differs significantly from
   the unified view, and with every path in training LR is
