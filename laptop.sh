@@ -129,6 +129,9 @@ if have $OUT/watch_eval_deep_fold_all/window_scores.csv; then  # with the sequen
     score $OUT/live_tests.json $OUT/ablation_window_scores.csv -- experiments/live_tests.py --results $OUT
 fi
 
+score $OUT/no_counts.json "${R[@]}" $D/laptop_watch_big.jsonl.gz -- experiments/no_counts.py --train "${R[@]}" \
+    --windows $D/laptop_watch_big.jsonl.gz -o $OUT/no_counts.json
+
 # ---- adaptive attackers
 score $OUT/adaptive/adaptive.json $D/laptop_adaptive.jsonl.gz $T -- experiments/adaptive.py score $D/laptop_adaptive.jsonl.gz \
     -m models/all/rf-object.joblib --retrain --train-data "${R[@]}" -o $OUT/adaptive

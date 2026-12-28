@@ -758,3 +758,14 @@ def test_retraining_on_moved_traces(tmp_path, monkeypatch):
     assert r["LR", "all", "original", "original"]["lost"] == 0
     assert r["LR", "all", "moved", "moved"]["ba"] > 0.9 and r["LR", "all", "both", "original"]["ba"] > 0.9
     assert all(0 <= x["twin"] <= 1 for x in r.values())
+
+
+def test_no_counts_judges_script_windows_per_path():
+    from experiments.no_counts import judge
+    rows = [{"stage": "cal", "kind": "background", "script_path": "syscall", "label": 0, "score": i / 100} for i in range(40)]
+    rows += [{"stage": "test", "kind": "script", "script_path": p, "label": y, "score": s}
+             for p, sep in (("syscall", 0.9), ("uringq", 0.1)) for y, s in ((0, 0.2), (0, 0.3), (1, sep), (1, sep))]
+    rows.append({"stage": "test", "kind": "background", "script_path": "syscall", "label": 0, "score": 1.0})
+    r = judge(rows)
+    assert r["auc_by_path"] == {"syscall": 1.0, "uringq": 0.0} and r["auc_worst"] == 0.0
+    assert r["tpr"] == 0.5 and r["fpr_benign_script"] == 0.0

@@ -37,7 +37,7 @@ do not contain `laptop.sh`, `paper.py` or the results.
 | Fig. 2 (LR, RF), refits, McNemar, unseen families | E1 `deadringer evaluate` | `results/laptop/` |
 | Fig. 2 (other detectors) | E5 `deep_models.py` | `results/deep_models.json` |
 | Real programs | E2, E2b `real_programs.py` | `results/laptop_real*.json`, `results/real2_*.json` |
-| Table III, live windows | E6b `watch_eval.py`, models of E6; tests: `live_tests.py` | `results/watch_eval*/`, `live_tests.json` |
+| Table III, live windows | E6b `watch_eval.py`, models of E6; tests: `live_tests.py`; rows without counts: `no_counts.py` | `results/watch_eval*/`, `live_tests.json`, `no_counts.json` |
 | Table I and the public datasets | E4 `public_data.py` (`retrain` for the third value) | `docs/results/` |
 | Table II, ablation: hooks, grouping, order | E1c `ablation.py` | `docs/results/laptop/ablation.json` |
 | Other machine; unseen attack family | E1b `cross_machine.py` | `docs/results/cross_machine.json` |
@@ -371,6 +371,7 @@ i=2; for b in none fio-psync fio-uring; do
      --first-seed 8${i}0001 --cal-seed 7${i}0001 -o data/laptop_watch_big_$b.jsonl.gz; i=$((i+1)); done
 python experiments/watch_eval.py merge data/laptop_watch_big_{none,fio-psync,fio-uring}.jsonl.gz -o data/laptop_watch_big.jsonl.gz
 python experiments/live_tests.py      # differences between views, bootstrap over scripts, Holm-adjusted
+python experiments/no_counts.py       # LR and RF on the object view without its operation counts
 ```
 
 Fix the models and `--fpr` before the main run, and do not retrain between the two.
