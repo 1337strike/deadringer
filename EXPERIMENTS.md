@@ -374,6 +374,17 @@ python experiments/live_tests.py      # differences between views, bootstrap ove
 python experiments/no_counts.py       # LR and RF on the object view without its operation counts
 ```
 
+A background other than fio tests whether the live-window result depends on the one program that is also in training.
+`--backgrounds build` compiles a small C file in a loop (many header reads and an object write, all system calls, never
+io_uring). It is off by default; recorded on its own and scored with the frozen models of the same regime:
+
+```bash
+sudo python experiments/watch_eval.py record -n 50 --n-cal 12 --backgrounds build \
+     --first-seed 1240001 --cal-seed 1340001 -o data/laptop_watch_build.jsonl.gz       # root, ~37 min
+python experiments/watch_eval.py score data/laptop_watch_build.jsonl.gz -m models/syscall/*.joblib --fpr 0.05 \
+     -o results/watch_build_syscall
+```
+
 Fix the models and `--fpr` before the main run, and do not retrain between the two.
 `score` reports, per model and path: window AUC with a bootstrap interval, the attack
 detection rate and the false-alarm rate on benign scripts at the calibrated threshold,

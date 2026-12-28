@@ -769,3 +769,11 @@ def test_no_counts_judges_script_windows_per_path():
     r = judge(rows)
     assert r["auc_by_path"] == {"syscall": 1.0, "uringq": 0.0} and r["auc_worst"] == 0.0
     assert r["tpr"] == 0.5 and r["fpr_benign_script"] == 0.0
+
+
+def test_background_cmd_build_and_fio():
+    from experiments.watch_eval import background_cmd, BG_CHOICES
+    assert "build" in BG_CHOICES and background_cmd("none", "/tmp/bg", 2000) == ""
+    assert "--ioengine=psync" in background_cmd("fio-psync", "/tmp/bg", 2000)
+    b = background_cmd("build", "/tmp/bg", 2000)
+    assert b.endswith("&") and "cc -O2" in b and "/tmp/bg/b.c" in b and "io_uring" not in b
