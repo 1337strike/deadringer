@@ -90,6 +90,7 @@ Experiment scripts:
 | `experiments/soak.py` | hours of normal work under `watch`: false alarms per hour, and scripts run beside that work (root) |
 | `experiments/watch_eval.py` | the live detector judged window by window: calibrated thresholds, window AUC, false alarms per hour |
 | `experiments/per_process.py` | live windows scored whole and by the script's own process alone |
+| `experiments/busy_host.py` | the busy-host numbers of the paper, from the logs of both two-hour runs |
 | `experiments/live_tests.py` | do two views differ in live windows, on all paths and on the queued ones: bootstrap over whole scripts, Holm-adjusted over the detectors |
 | `experiments/no_counts.py` | LR and RF on the object view without operation counts, in live windows |
 | `experiments/cut_check.py` | how much of a script a sequence model still reads in a live window |
@@ -595,7 +596,8 @@ pickles: load only your own.
   processes, and stops with an error if it ever cannot follow a new one.
 - **`--per-process` has blind spots of its own.** A program that scores high in normal work gets a higher threshold, so
   an attack inside that program (a script run by the system's Python, for one) is harder to see. An attack spread over
-  several processes is seen in parts. A program that calibration never ran gets the default threshold.
+  several processes is seen in parts. A program that calibration never ran gets the default threshold and may well alarm:
+  beside two hours of busy work, 12 of 40 runs of benign scripts did (`docs/results/kvm/soak3`).
 - The rewrite of public traces is checked against real recordings but is still a model
   of what a monitor would see.
 - **The sensor is expensive on cached I/O**, also for processes that it does not record.

@@ -1,0 +1,134 @@
+{
+ "hours": 2.0002081637250053,
+ "models": {
+  "lr-nocount": {
+   "windows": 1350,
+   "alarms": 162,
+   "alarms_per_hour": 80.99157024652173,
+   "ci95": [
+    68.99979670023374,
+    94.46838094315258
+   ],
+   "events_median": 85697,
+   "script_auc": 0.7075,
+   "script_auc_ci95": [
+    0.5821566110397947,
+    0.8156075027995521
+   ],
+   "false_alarms_by_program": {},
+   "alarms_on_sink": 0,
+   "procs_first": [
+    44,
+    28,
+    39,
+    49,
+    27
+   ],
+   "procs_last": [
+    29,
+    40,
+    42,
+    38,
+    13
+   ],
+   "sensor_went_blind": false,
+   "alarmed_with_script": {
+    "attack/sqpoll": "7/10",
+    "attack/syscall": "6/10",
+    "attack/uring": "7/10",
+    "attack/uringq": "7/10",
+    "benign/sqpoll": "4/10",
+    "benign/syscall": "2/10",
+    "benign/uring": "4/10",
+    "benign/uringq": "3/10"
+   }
+  },
+  "own-lr-object": {
+   "windows": 1377,
+   "alarms": 4,
+   "alarms_per_hour": 1.999791857938808,
+   "ci95": [
+    0.5448759751068404,
+    5.120261411357652
+   ],
+   "events_median": 83762,
+   "script_auc": 0.93625,
+   "script_auc_ci95": [
+    0.8822055137844611,
+    0.977510101010101
+   ],
+   "false_alarms_by_program": {
+    "pg_dump": 4,
+    "postgres": 3
+   },
+   "alarms_on_sink": 37,
+   "procs_first": [
+    37,
+    28,
+    36,
+    44,
+    28
+   ],
+   "procs_last": [
+    25,
+    43,
+    36,
+    25,
+    35
+   ],
+   "sensor_went_blind": false,
+   "alarmed_with_script": {
+    "attack/sqpoll": "8/10",
+    "attack/syscall": "9/10",
+    "attack/uring": "7/10",
+    "attack/uringq": "9/10",
+    "benign/sqpoll": "3/10",
+    "benign/syscall": "3/10",
+    "benign/uring": "3/10",
+    "benign/uringq": "3/10"
+   }
+  },
+  "own-rf-object": {
+   "windows": 1365,
+   "alarms": 0,
+   "alarms_per_hour": 0.0,
+   "ci95": [
+    0.0,
+    1.8442477743137007
+   ],
+   "events_median": 84595,
+   "script_auc": 0.909375,
+   "script_auc_ci95": [
+    0.8375141038039975,
+    0.9621306818181818
+   ],
+   "false_alarms_by_program": {},
+   "alarms_on_sink": 37,
+   "procs_first": [
+    37,
+    28,
+    36,
+    45,
+    26
+   ],
+   "procs_last": [
+    30,
+    32,
+    44,
+    27,
+    25
+   ],
+   "sensor_went_blind": false,
+   "alarmed_with_script": {
+    "attack/sqpoll": "9/10",
+    "attack/syscall": "9/10",
+    "attack/uring": "8/10",
+    "attack/uringq": "10/10",
+    "benign/sqpoll": "2/10",
+    "benign/syscall": "2/10",
+    "benign/uring": "3/10",
+    "benign/uringq": "2/10"
+   }
+  }
+ }
+}

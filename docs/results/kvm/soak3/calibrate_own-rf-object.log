@@ -1,0 +1,267 @@
+calibrating on each process under 3390: 240 windows of 5s of normal work; Ctrl-C ends early
+17:05:24  window   1/240    31449 events   23 processes  13 programs
+17:05:29  window   2/240    41491 events   25 processes  22 programs
+17:05:34  window   3/240    33912 events   43 processes  22 programs
+17:05:39  window   4/240    34083 events   36 processes  22 programs
+17:05:44  window   5/240    72398 events   37 processes  23 programs
+17:05:49  window   6/240    41654 events   26 processes  23 programs
+17:05:55  window   7/240    35648 events   44 processes  23 programs
+17:06:00  window   8/240    33949 events   35 processes  23 programs
+17:06:05  window   9/240    70737 events   37 processes  23 programs
+17:06:10  window  10/240    41549 events   27 processes  23 programs
+17:06:15  window  11/240    39309 events   45 processes  23 programs
+17:06:21  window  12/240    36521 events   42 processes  23 programs
+17:06:26  window  13/240    66678 events   36 processes  23 programs
+17:06:31  window  14/240    47289 events   36 processes  23 programs
+17:06:36  window  15/240    38395 events   40 processes  23 programs
+17:06:41  window  16/240    35046 events   42 processes  23 programs
+17:06:47  window  17/240    65807 events   33 processes  23 programs
+17:06:52  window  18/240    41513 events   27 processes  23 programs
+17:06:57  window  19/240    37253 events   46 processes  23 programs
+17:07:02  window  20/240    36642 events   36 processes  23 programs
+17:07:07  window  21/240    72097 events   38 processes  23 programs
+17:07:13  window  22/240    48201 events   35 processes  23 programs
+17:07:18  window  23/240    37340 events   38 processes  23 programs
+17:07:23  window  24/240    39812 events   46 processes  23 programs
+17:07:28  window  25/240    64483 events   30 processes  23 programs
+17:07:33  window  26/240    49113 events   36 processes  23 programs
+17:07:38  window  27/240    36589 events   38 processes  23 programs
+17:07:44  window  28/240    41552 events   46 processes  23 programs
+17:07:49  window  29/240    63868 events   30 processes  23 programs
+17:07:54  window  30/240    41483 events   27 processes  23 programs
+17:07:59  window  31/240    42972 events   47 processes  23 programs
+17:08:04  window  32/240    34417 events   35 processes  23 programs
+17:08:10  window  33/240    74842 events   38 processes  23 programs
+17:08:15  window  34/240    41575 events   27 processes  23 programs
+17:08:20  window  35/240    42290 events   47 processes  23 programs
+17:08:25  window  36/240    36262 events   35 processes  23 programs
+17:08:30  window  37/240    74202 events   37 processes  23 programs
+17:08:36  window  38/240    46895 events   34 processes  23 programs
+17:08:41  window  39/240    41056 events   41 processes  23 programs
+17:08:46  window  40/240    41759 events   46 processes  23 programs
+17:08:51  window  41/240    67515 events   30 processes  23 programs
+17:08:56  window  42/240    49800 events   37 processes  23 programs
+17:09:02  window  43/240    40097 events   37 processes  23 programs
+17:09:07  window  44/240    45015 events   46 processes  23 programs
+17:09:12  window  45/240    63862 events   30 processes  23 programs
+17:09:17  window  46/240    52146 events   38 processes  23 programs
+17:09:23  window  47/240    41634 events   36 processes  23 programs
+17:09:28  window  48/240    58027 events   47 processes  23 programs
+17:09:33  window  49/240    47406 events   30 processes  23 programs
+17:09:38  window  50/240    52668 events   38 processes  23 programs
+17:09:43  window  51/240    44267 events   36 processes  23 programs
+17:09:49  window  52/240    65061 events   48 processes  23 programs
+17:09:54  window  53/240    43136 events   33 processes  23 programs
+17:09:59  window  54/240    49717 events   33 processes  23 programs
+17:10:04  window  55/240    45665 events   36 processes  23 programs
+17:10:10  window  56/240    64068 events   48 processes  23 programs
+17:10:15  window  57/240    40544 events   28 processes  23 programs
+17:10:20  window  58/240    53468 events   38 processes  23 programs
+17:10:25  window  59/240    45973 events   37 processes  23 programs
+17:10:30  window  60/240    64969 events   49 processes  23 programs
+17:10:36  window  61/240    41378 events   29 processes  23 programs
+17:10:41  window  62/240    53755 events   37 processes  23 programs
+17:10:46  window  63/240    45550 events   37 processes  23 programs
+17:10:51  window  64/240    65492 events   49 processes  23 programs
+17:10:57  window  65/240    43401 events   34 processes  23 programs
+17:11:02  window  66/240    52653 events   34 processes  23 programs
+17:11:07  window  67/240    46270 events   38 processes  23 programs
+17:11:12  window  68/240    65452 events   48 processes  23 programs
+17:11:18  window  69/240    42784 events   32 processes  23 programs
+17:11:23  window  70/240    54574 events   36 processes  23 programs
+17:11:28  window  71/240    46145 events   37 processes  23 programs
+17:11:33  window  72/240    69611 events   49 processes  23 programs
+17:11:38  window  73/240    42583 events   30 processes  23 programs
+17:11:44  window  74/240    55325 events   37 processes  23 programs
+17:11:49  window  75/240    46243 events   37 processes  23 programs
+17:11:54  window  76/240    66167 events   49 processes  23 programs
+17:11:59  window  77/240    43370 events   32 processes  23 programs
+17:12:05  window  78/240    55069 events   36 processes  23 programs
+17:12:10  window  79/240    46237 events   37 processes  23 programs
+17:12:15  window  80/240    66956 events   49 processes  23 programs
+17:12:20  window  81/240    43855 events   32 processes  23 programs
+17:12:26  window  82/240    55385 events   35 processes  23 programs
+17:12:31  window  83/240    45910 events   37 processes  23 programs
+17:12:36  window  84/240    68276 events   51 processes  23 programs
+17:12:41  window  85/240    43480 events   27 processes  23 programs
+17:12:47  window  86/240    56328 events   37 processes  23 programs
+17:12:52  window  87/240    44799 events   37 processes  23 programs
+17:12:57  window  88/240    69441 events   51 processes  23 programs
+17:13:02  window  89/240    43892 events   27 processes  23 programs
+17:13:08  window  90/240    56876 events   37 processes  23 programs
+17:13:13  window  91/240    46216 events   37 processes  23 programs
+17:13:18  window  92/240    69021 events   51 processes  23 programs
+17:13:23  window  93/240    44314 events   27 processes  23 programs
+17:13:28  window  94/240    57338 events   37 processes  23 programs
+17:13:34  window  95/240    44846 events   37 processes  23 programs
+17:13:39  window  96/240    70551 events   51 processes  23 programs
+17:13:44  window  97/240    44797 events   27 processes  23 programs
+17:13:49  window  98/240    57767 events   37 processes  23 programs
+17:13:55  window  99/240    44986 events   37 processes  23 programs
+17:14:00  window 100/240    70609 events   51 processes  23 programs
+17:14:05  window 101/240    45134 events   27 processes  23 programs
+17:14:10  window 102/240    58042 events   37 processes  23 programs
+17:14:16  window 103/240    42957 events   37 processes  23 programs
+17:14:21  window 104/240    61956 events   50 processes  23 programs
+17:14:26  window 105/240    55948 events   31 processes  23 programs
+17:14:31  window 106/240    58500 events   37 processes  23 programs
+17:14:37  window 107/240    45005 events   39 processes  23 programs
+17:14:42  window 108/240    69891 events   48 processes  23 programs
+17:14:47  window 109/240    48973 events   31 processes  23 programs
+17:14:52  window 110/240    58617 events   36 processes  23 programs
+17:14:58  window 111/240    44628 events   38 processes  23 programs
+17:15:03  window 112/240    71721 events   48 processes  23 programs
+17:15:08  window 113/240    46049 events   26 processes  23 programs
+17:15:13  window 114/240    59018 events   36 processes  23 programs
+17:15:19  window 115/240    41608 events   39 processes  23 programs
+17:15:24  window 116/240    51648 events   48 processes  23 programs
+17:15:29  window 117/240    70192 events   31 processes  23 programs
+17:15:34  window 118/240    57550 events   36 processes  23 programs
+17:15:39  window 119/240    39519 events   40 processes  23 programs
+17:15:45  window 120/240    49412 events   44 processes  23 programs
+17:15:50  window 121/240    76571 events   34 processes  23 programs
+17:15:55  window 122/240    41790 events   28 processes  23 programs
+17:16:00  window 123/240    52848 events   47 processes  23 programs
+17:16:06  window 124/240    45652 events   36 processes  23 programs
+17:16:11  window 125/240    86288 events   39 processes  23 programs
+17:16:16  window 126/240    41767 events   30 processes  23 programs
+17:16:21  window 127/240    47679 events   45 processes  23 programs
+17:16:27  window 128/240    51323 events   37 processes  23 programs
+17:16:32  window 129/240    82142 events   29 processes  23 programs
+17:16:37  window 130/240    46801 events   40 processes  23 programs
+17:16:42  window 131/240    41338 events   44 processes  23 programs
+17:16:48  window 132/240    58249 events   38 processes  23 programs
+17:16:53  window 133/240    81069 events   29 processes  23 programs
+17:16:58  window 134/240    46728 events   40 processes  23 programs
+17:17:03  window 135/240    41697 events   44 processes  23 programs
+17:17:08  window 136/240    58640 events   38 processes  23 programs
+17:17:14  window 137/240    81107 events   29 processes  23 programs
+17:17:19  window 138/240    46826 events   40 processes  23 programs
+17:17:24  window 139/240    42316 events   44 processes  23 programs
+17:17:29  window 140/240    59102 events   38 processes  23 programs
+17:17:35  window 141/240    80910 events   28 processes  23 programs
+17:17:40  window 142/240    46690 events   39 processes  23 programs
+17:17:45  window 143/240    42375 events   43 processes  23 programs
+17:17:50  window 144/240    55809 events   36 processes  23 programs
+17:17:56  window 145/240    87276 events   31 processes  23 programs
+17:18:01  window 146/240    45802 events   38 processes  23 programs
+17:18:06  window 147/240    43481 events   44 processes  23 programs
+17:18:11  window 148/240    49257 events   26 processes  23 programs
+17:18:17  window 149/240    92402 events   42 processes  23 programs
+17:18:22  window 150/240    42297 events   36 processes  23 programs
+17:18:27  window 151/240    47380 events   44 processes  23 programs
+17:18:32  window 152/240    49576 events   26 processes  23 programs
+17:18:37  window 153/240    72403 events   33 processes  23 programs
+17:18:43  window 154/240    55083 events   45 processes  23 programs
+17:18:48  window 155/240    48207 events   35 processes  23 programs
+17:18:53  window 156/240    57046 events   34 processes  23 programs
+17:18:58  window 157/240    71106 events   33 processes  23 programs
+17:19:04  window 158/240    49823 events   44 processes  23 programs
+17:19:09  window 159/240    54408 events   36 processes  23 programs
+17:19:14  window 160/240    57696 events   34 processes  23 programs
+17:19:19  window 161/240    72163 events   33 processes  23 programs
+17:19:25  window 162/240    44077 events   43 processes  23 programs
+17:19:30  window 163/240    60848 events   37 processes  23 programs
+17:19:35  window 164/240    52931 events   24 processes  23 programs
+17:19:40  window 165/240    76186 events   43 processes  23 programs
+17:19:46  window 166/240    44231 events   43 processes  23 programs
+17:19:51  window 167/240    61078 events   38 processes  23 programs
+17:19:56  window 168/240    53253 events   24 processes  23 programs
+17:20:01  window 169/240    76796 events   43 processes  23 programs
+17:20:06  window 170/240    44536 events   43 processes  23 programs
+17:20:12  window 171/240    56003 events   34 processes  23 programs
+17:20:17  window 172/240    59194 events   31 processes  23 programs
+17:20:22  window 173/240    75893 events   41 processes  23 programs
+17:20:27  window 174/240    47132 events   45 processes  23 programs
+17:20:33  window 175/240    51608 events   27 processes  23 programs
+17:20:38  window 176/240    64750 events   39 processes  23 programs
+17:20:43  window 177/240    69986 events   41 processes  23 programs
+17:20:48  window 178/240    52070 events   45 processes  23 programs
+17:20:54  window 179/240    51872 events   27 processes  23 programs
+17:20:59  window 180/240    63081 events   38 processes  23 programs
+17:21:04  window 181/240    64486 events   42 processes  23 programs
+17:21:09  window 182/240    53050 events   36 processes  23 programs
+17:21:15  window 183/240    59334 events   35 processes  23 programs
+17:21:20  window 184/240    41939 events   30 processes  23 programs
+17:21:25  window 185/240    76700 events   48 processes  23 programs
+17:21:30  window 186/240    62670 events   38 processes  23 programs
+17:21:35  window 187/240    56031 events   28 processes  23 programs
+17:21:41  window 188/240    45718 events   36 processes  23 programs
+17:21:46  window 189/240    74496 events   48 processes  23 programs
+17:21:51  window 190/240    62945 events   38 processes  23 programs
+17:21:57  window 191/240    55236 events   27 processes  23 programs
+17:22:02  window 192/240    46707 events   38 processes  23 programs
+17:22:07  window 193/240    76307 events   48 processes  23 programs
+17:22:12  window 194/240    57856 events   34 processes  23 programs
+17:22:18  window 195/240    60972 events   31 processes  23 programs
+17:22:23  window 196/240    46692 events   38 processes  23 programs
+17:22:28  window 197/240    77554 events   48 processes  23 programs
+17:22:33  window 198/240    53210 events   27 processes  23 programs
+17:22:39  window 199/240    66284 events   39 processes  23 programs
+17:22:44  window 200/240    39189 events   37 processes  23 programs
+17:22:49  window 201/240    54391 events   44 processes  23 programs
+17:22:54  window 202/240    83378 events   34 processes  23 programs
+17:23:00  window 203/240    41935 events   30 processes  23 programs
+17:23:05  window 204/240    53994 events   45 processes  23 programs
+17:23:10  window 205/240    57182 events   37 processes  23 programs
+17:23:15  window 206/240    87477 events   29 processes  23 programs
+17:23:21  window 207/240    46932 events   40 processes  23 programs
+17:23:26  window 208/240    47537 events   44 processes  23 programs
+17:23:31  window 209/240    59954 events   36 processes  23 programs
+17:23:36  window 210/240    90581 events   35 processes  23 programs
+17:23:41  window 211/240    44738 events   38 processes  23 programs
+17:23:47  window 212/240    49479 events   44 processes  23 programs
+17:23:52  window 213/240    54110 events   26 processes  23 programs
+17:23:57  window 214/240    73319 events   36 processes  23 programs
+17:24:02  window 215/240    56888 events   44 processes  23 programs
+17:24:08  window 216/240    53882 events   35 processes  23 programs
+17:24:13  window 217/240    61330 events   34 processes  23 programs
+17:24:18  window 218/240    71729 events   33 processes  23 programs
+17:24:23  window 219/240    52436 events   44 processes  23 programs
+17:24:29  window 220/240    60504 events   36 processes  23 programs
+17:24:34  window 221/240    61887 events   34 processes  23 programs
+17:24:39  window 222/240    71682 events   33 processes  23 programs
+17:24:44  window 223/240    48339 events   43 processes  23 programs
+17:24:50  window 224/240    65117 events   37 processes  23 programs
+17:24:55  window 225/240    57163 events   24 processes  23 programs
+17:25:00  window 226/240    77234 events   43 processes  23 programs
+17:25:05  window 227/240    48679 events   43 processes  23 programs
+17:25:10  window 228/240    63077 events   36 processes  23 programs
+17:25:16  window 229/240    59522 events   26 processes  23 programs
+17:25:21  window 230/240    75265 events   43 processes  23 programs
+17:25:26  window 231/240    50376 events   45 processes  23 programs
+17:25:31  window 232/240    55532 events   27 processes  23 programs
+17:25:37  window 233/240    68392 events   39 processes  23 programs
+17:25:42  window 234/240    72317 events   41 processes  23 programs
+17:25:47  window 235/240    53832 events   45 processes  23 programs
+17:25:52  window 236/240    55810 events   27 processes  23 programs
+17:25:58  window 237/240    68632 events   39 processes  23 programs
+17:26:03  window 238/240    69432 events   41 processes  23 programs
+17:26:08  window 239/240    57377 events   45 processes  23 programs
+17:26:14  window 240/240    66377 events   39 processes  23 programs
+23 programs; default threshold 0.500, higher for 23:
+  rm                  182 windows   highest 0.880   threshold 0.952
+  tar                 181 windows   highest 0.870   threshold 0.948
+  find                179 windows   highest 0.855   threshold 0.941
+  postgres            239 windows   highest 0.835   threshold 0.932
+  clang               184 windows   highest 0.835   threshold 0.932
+  git                 180 windows   highest 0.810   threshold 0.921
+  psql                181 windows   highest 0.805   threshold 0.918
+  pg_dump              67 windows   highest 0.805   threshold 0.918
+  grep                179 windows   highest 0.790   threshold 0.911
+  python3             225 windows   highest 0.785   threshold 0.908
+  ld                  185 windows   highest 0.780   threshold 0.906
+  git                 179 windows   highest 0.770   threshold 0.901
+  collect2            180 windows   highest 0.760   threshold 0.896
+  cc1                 185 windows   highest 0.755   threshold 0.893
+  gcc                 186 windows   highest 0.720   threshold 0.875
+  pgbench             179 windows   highest 0.720   threshold 0.875
+  x86_64-linux-gn     180 windows   highest 0.710   threshold 0.869
+  sleep               240 windows   highest 0.585   threshold 0.793
+  mkdir               179 windows   highest 0.575   threshold 0.786
+  bash                240 windows   highest 0.560   threshold 0.776
+  gzip                195 windows   highest 0.500   threshold 0.731
+  sh                  180 windows   highest 0.475   threshold 0.711
+  sha256sum           179 windows   highest 0.365   threshold 0.610
+{"name": "RF", "view": "object", "paths": ["syscall"], "episodes": 2390, "attacks": 1150, "created": "2026-12-30T00:03:33", "version": "0.18.0"}
+-> /home/ubuntu/deadringer-soak3/results/soak3/own-rf-object.joblib

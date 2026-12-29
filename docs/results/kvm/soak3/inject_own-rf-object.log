@@ -1,0 +1,183 @@
+{"name": "RF", "view": "object", "paths": ["syscall"], "episodes": 2390, "attacks": 1150, "created": "2026-12-30T00:03:33", "version": "0.18.0"}
+watching each process under 3390 every 5s with RF (object view), 23 programs known from calibration; Ctrl-C stops
+19:26:24   134635 events   44 processes  ok
+19:26:29   152121 events   20 processes  ok
+19:26:34    49174 events   44 processes  ALARM cat[67110] 0.57, date[67112] 0.56, workload[67114] 0.86, date[67118] 0.56, mv[67119] 0.81
+19:26:40   128390 events   44 processes  ok
+19:26:45   137720 events   33 processes  ALARM cat[67218] 0.57, date[67220] 0.56, date[67227] 0.56, mv[67228] 0.81
+19:26:50    72740 events   31 processes  ok
+19:26:55   131918 events   50 processes  ALARM cat[67302] 0.57, date[67304] 0.56, workload[67306] 0.65, date[67311] 0.56, mv[67312] 0.81
+19:27:01   135279 events   28 processes  ok
+19:27:06    44273 events   34 processes  ALARM cat[67404] 0.57, date[67406] 0.56, workload[67408] 0.84, date[67414] 0.56, mv[67415] 0.81
+19:27:11   159937 events   48 processes  ok
+19:27:17   138298 events   33 processes  ALARM cat[67489] 0.57, date[67491] 0.56, date[67496] 0.56, mv[67497] 0.81
+19:27:22    45315 events   33 processes  ok
+19:27:27   125078 events   43 processes  ok
+19:27:32   138782 events   33 processes  ALARM cat[67599] 0.57, date[67601] 0.56, workload[67603] 0.89, date[67606] 0.56, mv[67607] 0.81
+19:27:38   108022 events   35 processes  ok
+19:27:43    98860 events   53 processes  ALARM cat[67703] 0.57, date[67705] 0.56, date[67712] 0.56, mv[67713] 0.81
+19:27:48   132753 events   29 processes  ok
+19:27:54   131858 events   31 processes  ok
+19:27:59    76062 events   52 processes  ALARM cat[67800] 0.57, date[67802] 0.56, workload[67804] 0.66, workload[67805] 0.52, date[67806] 0.56, mv[67807] 0.81
+19:28:04   141393 events   36 processes  ok
+19:28:09   138147 events   31 processes  ALARM cat[67902] 0.57, date[67904] 0.56, workload[67907] 0.56, date[67911] 0.56, mv[67912] 0.81
+19:28:15    43630 events   37 processes  ok
+19:28:20   130343 events   46 processes  ALARM cat[67984] 0.57, date[67986] 0.56, workload[67989] 0.55, date[67994] 0.56, mv[67995] 0.81
+19:28:25   168814 events   28 processes  ok
+19:28:30    44344 events   43 processes  ALARM cat[68090] 0.57, date[68092] 0.56, workload[68094] 0.87, date[68100] 0.56, mv[68101] 0.81
+19:28:36   126963 events   35 processes  ok
+19:28:41   137935 events   26 processes  ok
+19:28:46    76656 events   47 processes  ALARM cat[68180] 0.57, date[68182] 0.56, date[68186] 0.56, mv[68187] 0.81
+19:28:52   124159 events   35 processes  ok
+19:28:57   140983 events   31 processes  ALARM cat[68281] 0.57, date[68283] 0.56, workload[68285] 0.65, date[68288] 0.56, mv[68289] 0.81
+19:29:02    46772 events   39 processes  ok
+19:29:07   125673 events   42 processes  ALARM cat[68361] 0.57, date[68363] 0.56, date[68368] 0.56, mv[68369] 0.81
+19:29:13   168287 events   27 processes  ok
+19:29:18    49354 events   45 processes  ALARM cat[68463] 0.57, date[68465] 0.56, workload[68468] 0.55, date[68469] 0.56, mv[68470] 0.81
+19:29:23   129892 events   45 processes  ok
+19:29:29   139090 events   34 processes  ALARM cat[68542] 0.57, date[68544] 0.56, workload[68546] 0.58, workload[68547] 0.55, date[68548] 0.56, mv[68549] 0.81
+19:29:34    70982 events   31 processes  ok
+19:29:39   130486 events   45 processes  ok
+19:29:44   139265 events   34 processes  ALARM cat[68651] 0.57, date[68653] 0.56, workload[68655] 0.53, workload[68656] 0.56, date[68659] 0.56, mv[68660] 0.81
+19:29:50    41487 events   27 processes  ok
+19:29:55   163446 events   55 processes  ALARM cat[68731] 0.57, date[68733] 0.56, workload[68735] 0.52, workload[68736] 0.54, date[68740] 0.56, mv[68741] 0.81
+19:30:00   136947 events   29 processes  ok
+19:30:05    45638 events   37 processes  ALARM cat[68840] 0.57, date[68842] 0.56, date[68849] 0.56, mv[68850] 0.81
+19:30:11   128641 events   42 processes  ok
+19:30:16   140357 events   33 processes  ALARM cat[68921] 0.57, date[68923] 0.56, workload[68925] 0.88, workload[68926] 0.56, date[68927] 0.56, mv[68928] 0.81
+19:30:21    96500 events   37 processes  ok
+19:30:27   111389 events   51 processes  ALARM cat[69023] 0.57, date[69025] 0.56, date[69032] 0.56, mv[69033] 0.81
+19:30:32   138489 events   32 processes  ok
+19:30:37   135751 events   31 processes  ok
+19:30:43    74532 events   51 processes  ALARM cat[69112] 0.57, date[69114] 0.56, workload[69116] 0.65, workload[69117] 0.56, date[69118] 0.56, mv[69119] 0.81
+19:30:48   139243 events   37 processes  ok
+19:30:53   142864 events   33 processes  ALARM cat[69214] 0.57, date[69216] 0.56, workload[69219] 0.56, date[69223] 0.56, mv[69224] 0.81
+19:30:58    46536 events   39 processes  ok
+19:31:04   126727 events   43 processes  ALARM cat[69296] 0.57, date[69298] 0.56, workload[69300] 0.87, date[69306] 0.56, mv[69307] 0.81
+19:31:09   169703 events   29 processes  ok
+19:31:14    48989 events   44 processes  ALARM cat[69401] 0.57, date[69403] 0.56, date[69408] 0.56, mv[69409] 0.81
+19:31:20   124565 events   39 processes  ok
+19:31:25   139791 events   25 processes  ok
+19:31:30    79161 events   49 processes  ALARM cat[69481] 0.57, date[69483] 0.56, date[69494] 0.56, mv[69495] 0.81
+19:31:36   124309 events   35 processes  ok
+19:31:41   142576 events   34 processes  ALARM cat[69590] 0.57, date[69592] 0.56, workload[69594] 0.64, date[69596] 0.56, mv[69597] 0.81
+19:31:46    46819 events   38 processes  ok
+19:31:51   144271 events   54 processes  ALARM cat[69669] 0.57, date[69671] 0.56, date[69678] 0.56, mv[69679] 0.81
+19:31:57   153226 events   24 processes  ok
+19:32:02    48786 events   45 processes  ALARM cat[69774] 0.57, date[69776] 0.56, workload[69778] 0.51, workload[69779] 0.55, date[69781] 0.56, mv[69782] 0.81
+19:32:07   131925 events   44 processes  ok
+19:32:13   140925 events   34 processes  ALARM cat[69854] 0.57, date[69856] 0.56, workload[69858] 0.88, date[69860] 0.56, mv[69861] 0.81
+19:32:18    71185 events   32 processes  ok
+19:32:23   131947 events   46 processes  ok
+19:32:28   141227 events   34 processes  ALARM cat[69963] 0.57, date[69965] 0.56, workload[69967] 0.83, date[69972] 0.56, mv[69973] 0.81
+19:32:34    56181 events   31 processes  ok
+19:32:39   151445 events   57 processes  ALARM cat[70044] 0.57, date[70046] 0.56, workload[70048] 0.53, workload[70049] 0.55, date[70054] 0.56, mv[70055] 0.81
+19:32:44   138611 events   26 processes  ok
+19:32:50    65118 events   39 processes  ALARM cat[70150] 0.57, date[70152] 0.56, workload[70154] 0.57, workload[70155] 0.56, date[70157] 0.56, mv[70158] 0.81
+19:32:55   113005 events   43 processes  ok
+19:33:00   143118 events   41 processes  ALARM cat[70230] 0.57, date[70232] 0.56, workload[70234] 0.55, date[70239] 0.56, mv[70240] 0.81
+19:33:06   128542 events   29 processes  ok
+19:33:11    82840 events   50 processes  ALARM cat[70334] 0.57, date[70336] 0.56, date[70340] 0.56, mv[70341] 0.81
+19:33:16   140754 events   36 processes  ok
+19:33:21   135423 events   25 processes  ok
+19:33:27    69171 events   47 processes  ALARM cat[70422] 0.57, date[70424] 0.56, date[70428] 0.56, mv[70429] 0.81
+19:33:32   140527 events   35 processes  ok
+19:33:37   136766 events   31 processes  ALARM cat[70524] 0.57, date[70526] 0.56, workload[70528] 0.58, workload[70529] 0.53, date[70530] 0.56, mv[70531] 0.81
+19:33:42    46347 events   39 processes  ok
+19:33:48   135820 events   43 processes  ALARM cat[70603] 0.57, date[70605] 0.56, workload[70607] 0.61, workload[70608] 0.57, date[70613] 0.56, mv[70614] 0.81
+19:33:53   162192 events   27 processes  ok
+19:33:58    51742 events   44 processes  ALARM cat[70708] 0.57, date[70710] 0.56, date[70715] 0.56, mv[70716] 0.81
+19:34:04   131993 events   38 processes  ok
+19:34:09   141475 events   24 processes  ok
+19:34:14    77636 events   47 processes  ALARM cat[70795] 0.57, date[70797] 0.56, workload[70799] 0.84, date[70805] 0.56, mv[70806] 0.81
+19:34:20   127914 events   38 processes  ok
+19:34:25   143980 events   31 processes  ALARM cat[70901] 0.57, date[70903] 0.56, date[70910] 0.56, mv[70911] 0.81
+19:34:30    46309 events   37 processes  ok
+19:34:35   128786 events   43 processes  ALARM cat[70982] 0.57, date[70984] 0.56, workload[70986] 0.65, workload[70987] 0.55, date[70988] 0.56, mv[70989] 0.81
+19:34:41   171931 events   29 processes  ok
+19:34:46    48982 events   44 processes  ALARM cat[71084] 0.57, date[71086] 0.56, date[71093] 0.56, mv[71094] 0.81
+19:34:51   133294 events   43 processes  ok
+19:34:57   143116 events   33 processes  ALARM cat[71165] 0.57, date[71167] 0.56, workload[71169] 0.88, date[71172] 0.56, mv[71173] 0.81
+19:35:02    71478 events   33 processes  ok
+19:35:07   133491 events   43 processes  ok
+19:35:12   142491 events   33 processes  ALARM cat[71276] 0.57, date[71278] 0.56, date[71283] 0.56, mv[71284] 0.81
+19:35:18    41683 events   28 processes  ok
+19:35:23   166217 events   56 processes  ALARM cat[71356] 0.57, date[71358] 0.56, date[71365] 0.56, mv[71366] 0.81
+19:35:28   140362 events   26 processes  ok
+19:35:34    47945 events   39 processes  ALARM cat[71460] 0.57, date[71462] 0.56, workload[71464] 0.65, workload[71465] 0.56, date[71467] 0.56, mv[71468] 0.81
+19:35:39   132272 events   45 processes  ok
+19:35:44   143259 events   34 processes  ALARM cat[71540] 0.57, date[71542] 0.56, workload[71544] 0.58, workload[71545] 0.51, date[71549] 0.56, mv[71550] 0.81
+19:35:49    82171 events   35 processes  ok
+19:35:55   124047 events   43 processes  ok
+19:36:00   143952 events   37 processes  ALARM cat[71644] 0.57, date[71646] 0.56, workload[71649] 0.52, date[71651] 0.56, mv[71652] 0.81
+19:36:05   107615 events   35 processes  ok
+19:36:11   102552 events   51 processes  ALARM cat[71731] 0.57, date[71733] 0.56, workload[71736] 0.54, date[71738] 0.56, mv[71739] 0.81
+19:36:16   139786 events   27 processes  ok
+19:36:21   127701 events   44 processes  ALARM cat[71833] 0.57, date[71835] 0.56, workload[71838] 0.55, date[71840] 0.56, mv[71841] 0.81
+19:36:27    65877 events   40 processes  ok
+19:36:32   139615 events   43 processes  ALARM cat[71913] 0.57, date[71915] 0.56, date[71921] 0.56, mv[71922] 0.81
+19:36:37   161899 events   28 processes  ok
+19:36:42    55447 events   47 processes  ALARM cat[72017] 0.57, date[72019] 0.56, date[72023] 0.56, mv[72024] 0.81
+19:36:48   134077 events   36 processes  ok
+19:36:53   143453 events   25 processes  ok
+19:36:58    73833 events   49 processes  ALARM cat[72104] 0.57, date[72106] 0.56, workload[72109] 0.56, date[72113] 0.56, mv[72114] 0.81
+19:37:04   134298 events   39 processes  ok
+19:37:09   146043 events   33 processes  ALARM cat[72209] 0.57, date[72211] 0.56, workload[72214] 0.56, date[72215] 0.56, mv[72216] 0.81
+19:37:14    46821 events   38 processes  ok
+19:37:20   130691 events   46 processes  ALARM cat[72287] 0.57, date[72289] 0.56, workload[72292] 0.55, date[72293] 0.56, mv[72294] 0.81
+19:37:25   173906 events   29 processes  ok
+19:37:30    48487 events   44 processes  ALARM cat[72390] 0.57, date[72392] 0.56, date[72396] 0.56, mv[72397] 0.81
+19:37:35   128813 events   36 processes  ok
+19:37:41   144264 events   27 processes  ok
+19:37:46    72556 events   49 processes  ALARM cat[72476] 0.57, date[72478] 0.56, workload[72480] 0.53, workload[72481] 0.55, date[72485] 0.56, mv[72486] 0.81
+19:37:51   134824 events   35 processes  ok
+19:37:57   146361 events   32 processes  ALARM cat[72580] 0.57, date[72582] 0.56, workload[72584] 0.62, workload[72585] 0.54, date[72589] 0.56, mv[72590] 0.81
+19:38:02    46864 events   39 processes  ok
+19:38:07   131251 events   42 processes  ALARM cat[72662] 0.57, date[72664] 0.56, workload[72666] 0.66, workload[72667] 0.56, date[72672] 0.56, mv[72673] 0.81
+19:38:12   173769 events   28 processes  ok
+19:38:18    48166 events   43 processes  ALARM cat[72767] 0.57, date[72769] 0.56, workload[72771] 0.58, date[72776] 0.56, mv[72777] 0.81
+19:38:23   129161 events   38 processes  ok
+19:38:28   144359 events   24 processes  ok
+19:38:33    77479 events   47 processes  ALARM cat[72856] 0.57, date[72858] 0.56, workload[72860] 0.52, date[72863] 0.56, mv[72864] 0.81
+19:38:39   130685 events   38 processes  ok
+19:38:44   147895 events   32 processes  ALARM cat[72960] 0.57, date[72962] 0.56, workload[72964] 0.88, workload[72965] 0.56, date[72970] 0.56, mv[72971] 0.81
+19:38:49    46639 events   37 processes  ok
+19:38:55   131338 events   42 processes  ALARM cat[73042] 0.57, date[73044] 0.56, workload[73046] 0.68, workload[73047] 0.53, date[73049] 0.56, mv[73050] 0.81
+19:39:00   174693 events   30 processes  ok
+19:39:05    49305 events   45 processes  ALARM cat[73145] 0.57, date[73147] 0.56, workload[73149] 0.86, workload[73150] 0.53, date[73151] 0.56, mv[73152] 0.81
+19:39:10   128829 events   34 processes  ok
+19:39:16   144389 events   24 processes  ok
+19:39:21    79191 events   50 processes  ALARM cat[73223] 0.57, date[73225] 0.56, date[73232] 0.56, mv[73233] 0.81
+19:39:26   129131 events   34 processes  ok
+19:39:32   147328 events   30 processes  ALARM cat[73336] 0.57, date[73338] 0.56, workload[73340] 0.85, date[73343] 0.56, mv[73344] 0.81
+19:39:37    46555 events   37 processes  ok
+19:39:42   152045 events   55 processes  ALARM cat[73416] 0.57, date[73418] 0.56, workload[73420] 0.85, date[73422] 0.56, mv[73423] 0.81
+19:39:48   154584 events   20 processes  ok
+19:39:53    49303 events   44 processes  ALARM cat[73517] 0.57, date[73519] 0.56, date[73526] 0.56, mv[73527] 0.81
+19:39:58   136687 events   43 processes  ok
+19:40:03   146075 events   36 processes  ALARM cat[73603] 0.57, date[73605] 0.56, date[73610] 0.56, mv[73611] 0.81
+19:40:09    71736 events   31 processes  ok
+19:40:14   136691 events   43 processes  ok
+19:40:19   146408 events   38 processes  ALARM cat[73712] 0.57, date[73714] 0.56, workload[73716] 0.57, workload[73717] 0.56, date[73721] 0.56, mv[73722] 0.81
+19:40:25    48091 events   31 processes  ok
+19:40:30   163224 events   55 processes  ALARM cat[73794] 0.57, date[73796] 0.56, workload[73799] 0.55, date[73803] 0.56, mv[73804] 0.81
+19:40:35   143561 events   26 processes  ok
+19:40:41    47361 events   41 processes  ALARM cat[73898] 0.57, date[73900] 0.56, workload[73902] 0.62, workload[73903] 0.57, date[73905] 0.56, mv[73906] 0.81
+19:40:46   135785 events   43 processes  ok
+19:40:51   146354 events   33 processes  ALARM cat[73978] 0.57, date[73980] 0.56, workload[73982] 0.82, date[73987] 0.56, mv[73988] 0.81
+19:40:56   104390 events   35 processes  ok
+19:41:02   112879 events   53 processes  ALARM cat[74083] 0.57, date[74085] 0.56, workload[74087] 0.65, date[74093] 0.56, mv[74094] 0.81
+19:41:07   146313 events   34 processes  ok
+19:41:13   135464 events   27 processes  ok
+19:41:18    78165 events   50 processes  ALARM cat[74172] 0.57, date[74174] 0.56, workload[74176] 0.57, workload[74177] 0.56, date[74181] 0.56, mv[74182] 0.81
+19:41:23   144748 events   37 processes  ok
+19:41:28   136850 events   34 processes  ALARM cat[74277] 0.57, date[74279] 0.56, workload[74281] 0.59, workload[74282] 0.57, date[74284] 0.56, mv[74285] 0.81
+19:41:34    54715 events   40 processes  ok
+19:41:39   142459 events   47 processes  ALARM cat[74356] 0.57, date[74358] 0.56, workload[74360] 0.57, workload[74361] 0.57, date[74362] 0.56, mv[74363] 0.81
+19:41:44   163620 events   28 processes  ok
+19:41:50    53900 events   46 processes  ALARM cat[74458] 0.57, date[74460] 0.56, workload[74462] 0.67, workload[74463] 0.55, date[74467] 0.56, mv[74468] 0.81
+19:41:55   139236 events   36 processes  ok
+19:42:00   146978 events   27 processes  ok
+19:42:05    69100 events   48 processes  ALARM cat[74547] 0.57, date[74549] 0.56, date[74556] 0.56, mv[74557] 0.81
+19:42:11   141872 events   36 processes  ok
+19:42:12     7296 events   13 processes  ok
