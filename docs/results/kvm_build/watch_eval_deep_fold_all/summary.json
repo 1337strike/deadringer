@@ -1,0 +1,7990 @@
+{
+ "recording": {
+  "kernel": "7.0.0-48-generic",
+  "interval": 2.0,
+  "iops": 2000,
+  "n": 50,
+  "n_cal": 12,
+  "first_seed": 1240001,
+  "cal_seed": 1340001,
+  "paths": [
+   "syscall",
+   "uring",
+   "uringq",
+   "sqpoll"
+  ],
+  "backgrounds": [
+   "build"
+  ]
+ },
+ "target_fpr": 0.05,
+ "thresholds": {
+  "cnn-object": 0.959609627723694,
+  "cnn-syscall": 0.6729851961135865,
+  "cnn-unified": 0.9966816306114198,
+  "gru-object": 0.9247451424598695,
+  "gru-syscall": 0.4452930092811585,
+  "gru-unified": 0.9977018237113954,
+  "lstm-object": 0.8345330953598024,
+  "lstm-syscall": 0.21851783990859988,
+  "lstm-unified": 0.9998586177825929,
+  "transformer-object": 0.9999996423721315,
+  "transformer-syscall": 0.717284917831421,
+  "transformer-unified": 0.9998859167099,
+  "bert-object": 0.9992652535438539,
+  "bert-syscall": 0.7059402465820314,
+  "bert-unified": 0.9997292160987855,
+  "deeplog-object": 2.2787847518920903,
+  "deeplog-syscall": 5.740209579467774,
+  "deeplog-unified": 5.034724712371827
+ },
+ "calibrated_on": "all",
+ "trained": {
+  "cnn-object": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "cnn-syscall": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "cnn-unified": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "gru-object": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "gru-syscall": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "gru-unified": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "lstm-object": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "lstm-syscall": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "lstm-unified": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "transformer-object": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "transformer-syscall": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "transformer-unified": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "bert-object": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "bert-syscall": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "bert-unified": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "deeplog-object": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "deeplog-syscall": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  },
+  "deeplog-unified": {
+   "paths": [
+    "all"
+   ],
+   "episodes": 9248
+  }
+ },
+ "unmatched_pairs": [],
+ "calibration_windows": 96,
+ "min_events": 50,
+ "windows_skipped": {
+  "script": 0,
+  "noise": 0
+ },
+ "ms_per_window": {
+  "cnn-object": 86.7382973828125,
+  "cnn-syscall": 77.88422799330361,
+  "cnn-unified": 83.47663230245531,
+  "gru-object": 84.61190189174113,
+  "gru-syscall": 78.81852020200901,
+  "gru-unified": 82.56937221986618,
+  "lstm-object": 82.72748226116074,
+  "lstm-syscall": 79.33568192745533,
+  "lstm-unified": 82.49156624888394,
+  "transformer-object": 85.49004358258928,
+  "transformer-syscall": 80.19044108928571,
+  "transformer-unified": 85.21688430915171,
+  "bert-object": 83.43447570200902,
+  "bert-syscall": 80.06805508258934,
+  "bert-unified": 84.93406256361601,
+  "deeplog-object": 86.1714795624999,
+  "deeplog-syscall": 79.22130327455358,
+  "deeplog-unified": 82.97299653124998
+ },
+ "by_path": [
+  {
+   "model": "cnn-object",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.6660625,
+   "auc_ci": [
+    0.575143219295948,
+    0.7534606711647727
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.685,
+    "fpr_benign_script": 0.48,
+    "noise_alarms": 1,
+    "noise_alarms_per_hour": 4.5,
+    "noise_alarms_per_hour_ci": [
+     0.11393013592930445,
+     25.072395259225043
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.959609627723694,
+    "tpr": 0.16,
+    "fpr_benign_script": 0.06,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     16.59995754351271
+    ]
+   }
+  },
+  {
+   "model": "cnn-object",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.6652,
+   "auc_ci": [
+    0.553163785460993,
+    0.7675150162337662
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.68,
+    "fpr_benign_script": 0.5,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.959609627723694,
+    "tpr": 0.22,
+    "fpr_benign_script": 0.08,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "cnn-object",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.6096,
+   "auc_ci": [
+    0.49541072347621495,
+    0.7214316425120773
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.62,
+    "fpr_benign_script": 0.46,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.959609627723694,
+    "tpr": 0.08,
+    "fpr_benign_script": 0.1,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "cnn-object",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.7136,
+   "auc_ci": [
+    0.6105050505050506,
+    0.8083233293317327
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.76,
+    "fpr_benign_script": 0.5,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.959609627723694,
+    "tpr": 0.18,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "cnn-object",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.679,
+   "auc_ci": [
+    0.5677986968868927,
+    0.7784552307255064
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.68,
+    "fpr_benign_script": 0.46,
+    "noise_alarms": 1,
+    "noise_alarms_per_hour": 18.0,
+    "noise_alarms_per_hour_ci": [
+     0.4557205437172178,
+     100.28958103690017
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.959609627723694,
+    "tpr": 0.16,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "cnn-syscall",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.4486625,
+   "auc_ci": [
+    0.3913550021663054,
+    0.5068266030446756
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.08,
+    "fpr_benign_script": 0.12,
+    "noise_alarms": 49,
+    "noise_alarms_per_hour": 220.5,
+    "noise_alarms_per_hour_ci": [
+     163.12711386973115,
+     291.51269366813233
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.6729851961135865,
+    "tpr": 0.045,
+    "fpr_benign_script": 0.07,
+    "noise_alarms": 28,
+    "noise_alarms_per_hour": 126.0,
+    "noise_alarms_per_hour_ci": [
+     83.7260849513589,
+     182.10508174470687
+    ]
+   }
+  },
+  {
+   "model": "cnn-syscall",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.3726,
+   "auc_ci": [
+    0.26690486539443364,
+    0.48659276507037946
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.04,
+    "fpr_benign_script": 0.18,
+    "noise_alarms": 13,
+    "noise_alarms_per_hour": 234.0,
+    "noise_alarms_per_hour_ci": [
+     124.59514483806844,
+     400.1471265268597
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.6729851961135865,
+    "tpr": 0.04,
+    "fpr_benign_script": 0.12,
+    "noise_alarms": 5,
+    "noise_alarms_per_hour": 90.0,
+    "noise_alarms_per_hour_ci": [
+     29.222755022131572,
+     210.0299774278081
+    ]
+   }
+  },
+  {
+   "model": "cnn-syscall",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5018,
+   "auc_ci": [
+    0.38742705266051386,
+    0.6222036459511341
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.04,
+    "fpr_benign_script": 0.1,
+    "noise_alarms": 11,
+    "noise_alarms_per_hour": 198.0,
+    "noise_alarms_per_hour_ci": [
+     98.84088661026313,
+     354.2766932394352
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.6729851961135865,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 7,
+    "noise_alarms_per_hour": 126.0,
+    "noise_alarms_per_hour_ci": [
+     50.65853492735758,
+     259.6081565106428
+    ]
+   }
+  },
+  {
+   "model": "cnn-syscall",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.511,
+   "auc_ci": [
+    0.39451754385964916,
+    0.6236390650010003
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.18,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 10,
+    "noise_alarms_per_hour": 180.0,
+    "noise_alarms_per_hour_ci": [
+     86.3169965303838,
+     331.02640875632005
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.6729851961135865,
+    "tpr": 0.1,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 8,
+    "noise_alarms_per_hour": 144.0,
+    "noise_alarms_per_hour_ci": [
+     62.16897918147303,
+     283.73740596347966
+    ]
+   }
+  },
+  {
+   "model": "cnn-syscall",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.415,
+   "auc_ci": [
+    0.30635981401265744,
+    0.5327216738375034
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.06,
+    "fpr_benign_script": 0.18,
+    "noise_alarms": 15,
+    "noise_alarms_per_hour": 270.0,
+    "noise_alarms_per_hour_ci": [
+     151.11695039009967,
+     445.32393968674523
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.6729851961135865,
+    "tpr": 0.04,
+    "fpr_benign_script": 0.12,
+    "noise_alarms": 8,
+    "noise_alarms_per_hour": 144.0,
+    "noise_alarms_per_hour_ci": [
+     62.16897918147303,
+     283.73740596347966
+    ]
+   }
+  },
+  {
+   "model": "cnn-unified",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.4559125,
+   "auc_ci": [
+    0.4007959433773509,
+    0.5145641884990414
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 0.995,
+    "noise_alarms": 400,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1627.9033348401458,
+     1985.3399164350417
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9966816306114198,
+    "tpr": 0.03,
+    "fpr_benign_script": 0.055,
+    "noise_alarms": 21,
+    "noise_alarms_per_hour": 94.5,
+    "noise_alarms_per_hour_ci": [
+     58.49698942834284,
+     144.45328830724532
+    ]
+   }
+  },
+  {
+   "model": "cnn-unified",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4222,
+   "auc_ci": [
+    0.30808990036231887,
+    0.5300103041216486
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9966816306114198,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.16,
+    "noise_alarms": 4,
+    "noise_alarms_per_hour": 72.0,
+    "noise_alarms_per_hour_ci": [
+     19.61757672527385,
+     184.3485961572665
+    ]
+   }
+  },
+  {
+   "model": "cnn-unified",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4722,
+   "auc_ci": [
+    0.35566263709611007,
+    0.5867008803521409
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9966816306114198,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 6,
+    "noise_alarms_per_hour": 108.0,
+    "noise_alarms_per_hour_ci": [
+     39.63409656283532,
+     235.07053240533634
+    ]
+   }
+  },
+  {
+   "model": "cnn-unified",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5382,
+   "auc_ci": [
+    0.4172746860635952,
+    0.6465372011318669
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 0.98,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9966816306114198,
+    "tpr": 0.06,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 4,
+    "noise_alarms_per_hour": 72.0,
+    "noise_alarms_per_hour_ci": [
+     19.61757672527385,
+     184.3485961572665
+    ]
+   }
+  },
+  {
+   "model": "cnn-unified",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.3786,
+   "auc_ci": [
+    0.2750769336237104,
+    0.49422196414797803
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9966816306114198,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 7,
+    "noise_alarms_per_hour": 126.0,
+    "noise_alarms_per_hour_ci": [
+     50.65853492735758,
+     259.6081565106428
+    ]
+   }
+  },
+  {
+   "model": "gru-object",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.6149625,
+   "auc_ci": [
+    0.5220092033617424,
+    0.7062643932959126
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.715,
+    "fpr_benign_script": 0.535,
+    "noise_alarms": 4,
+    "noise_alarms_per_hour": 18.0,
+    "noise_alarms_per_hour_ci": [
+     4.904394181318462,
+     46.08714903931663
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9247451424598695,
+    "tpr": 0.19,
+    "fpr_benign_script": 0.105,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     16.59995754351271
+    ]
+   }
+  },
+  {
+   "model": "gru-object",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.6104,
+   "auc_ci": [
+    0.49013924410343845,
+    0.7223089235694278
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.7,
+    "fpr_benign_script": 0.56,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9247451424598695,
+    "tpr": 0.2,
+    "fpr_benign_script": 0.14,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "gru-object",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.562,
+   "auc_ci": [
+    0.4343446166198314,
+    0.6787892777635853
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.76,
+    "fpr_benign_script": 0.54,
+    "noise_alarms": 2,
+    "noise_alarms_per_hour": 36.0,
+    "noise_alarms_per_hour_ci": [
+     4.3597670137913695,
+     130.04437801903129
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9247451424598695,
+    "tpr": 0.1,
+    "fpr_benign_script": 0.14,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "gru-object",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.6484,
+   "auc_ci": [
+    0.5385773312838531,
+    0.7474538466155615
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.66,
+    "fpr_benign_script": 0.5,
+    "noise_alarms": 1,
+    "noise_alarms_per_hour": 18.0,
+    "noise_alarms_per_hour_ci": [
+     0.4557205437172178,
+     100.28958103690017
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9247451424598695,
+    "tpr": 0.2,
+    "fpr_benign_script": 0.06,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "gru-object",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.6286,
+   "auc_ci": [
+    0.5145497938630342,
+    0.735992077294686
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.74,
+    "fpr_benign_script": 0.54,
+    "noise_alarms": 1,
+    "noise_alarms_per_hour": 18.0,
+    "noise_alarms_per_hour_ci": [
+     0.4557205437172178,
+     100.28958103690017
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9247451424598695,
+    "tpr": 0.26,
+    "fpr_benign_script": 0.08,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "gru-syscall",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.4922875,
+   "auc_ci": [
+    0.43282332321356887,
+    0.5474500018224664
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.005,
+    "fpr_benign_script": 0.005,
+    "noise_alarms": 3,
+    "noise_alarms_per_hour": 13.5,
+    "noise_alarms_per_hour_ci": [
+     2.784024553030206,
+     39.45272881384046
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.4452930092811585,
+    "tpr": 0.055,
+    "fpr_benign_script": 0.035,
+    "noise_alarms": 18,
+    "noise_alarms_per_hour": 81.0,
+    "noise_alarms_per_hour_ci": [
+     48.00573351179788,
+     128.01492120387593
+    ]
+   }
+  },
+  {
+   "model": "gru-syscall",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4544,
+   "auc_ci": [
+    0.32898302436189253,
+    0.5764555822328932
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 1,
+    "noise_alarms_per_hour": 18.0,
+    "noise_alarms_per_hour_ci": [
+     0.4557205437172178,
+     100.28958103690017
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.4452930092811585,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 4,
+    "noise_alarms_per_hour": 72.0,
+    "noise_alarms_per_hour_ci": [
+     19.61757672527385,
+     184.3485961572665
+    ]
+   }
+  },
+  {
+   "model": "gru-syscall",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4886,
+   "auc_ci": [
+    0.37673597317714963,
+    0.6048691987964097
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.4452930092811585,
+    "tpr": 0.12,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 6,
+    "noise_alarms_per_hour": 108.0,
+    "noise_alarms_per_hour_ci": [
+     39.63409656283532,
+     235.07053240533634
+    ]
+   }
+  },
+  {
+   "model": "gru-syscall",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5048,
+   "auc_ci": [
+    0.4011475103891416,
+    0.6207083431387478
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.4452930092811585,
+    "tpr": 0.06,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 1,
+    "noise_alarms_per_hour": 18.0,
+    "noise_alarms_per_hour_ci": [
+     0.4557205437172178,
+     100.28958103690017
+    ]
+   }
+  },
+  {
+   "model": "gru-syscall",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5286,
+   "auc_ci": [
+    0.4149611549165121,
+    0.6446533459849397
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 2,
+    "noise_alarms_per_hour": 36.0,
+    "noise_alarms_per_hour_ci": [
+     4.3597670137913695,
+     130.04437801903129
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.4452930092811585,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 7,
+    "noise_alarms_per_hour": 126.0,
+    "noise_alarms_per_hour_ci": [
+     50.65853492735758,
+     259.6081565106428
+    ]
+   }
+  },
+  {
+   "model": "gru-unified",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.51075,
+   "auc_ci": [
+    0.4509733641800759,
+    0.5655432004014305
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.67,
+    "fpr_benign_script": 0.66,
+    "noise_alarms": 244,
+    "noise_alarms_per_hour": 1098.0,
+    "noise_alarms_per_hour_ci": [
+     964.5401563247573,
+     1244.763838140463
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9977018237113954,
+    "tpr": 0.035,
+    "fpr_benign_script": 0.035,
+    "noise_alarms": 18,
+    "noise_alarms_per_hour": 81.0,
+    "noise_alarms_per_hour_ci": [
+     48.00573351179788,
+     128.01492120387593
+    ]
+   }
+  },
+  {
+   "model": "gru-unified",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5206,
+   "auc_ci": [
+    0.3926892996605963,
+    0.6337449924012359
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.7,
+    "fpr_benign_script": 0.58,
+    "noise_alarms": 63,
+    "noise_alarms_per_hour": 1134.0,
+    "noise_alarms_per_hour_ci": [
+     871.3967363187704,
+     1450.878611164029
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9977018237113954,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 3,
+    "noise_alarms_per_hour": 54.0,
+    "noise_alarms_per_hour_ci": [
+     11.136098212120825,
+     157.81091525536183
+    ]
+   }
+  },
+  {
+   "model": "gru-unified",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.457,
+   "auc_ci": [
+    0.34905492500273716,
+    0.5750507703081231
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.72,
+    "fpr_benign_script": 0.76,
+    "noise_alarms": 67,
+    "noise_alarms_per_hour": 1206.0,
+    "noise_alarms_per_hour_ci": [
+     934.6334350536097,
+     1531.5773693003346
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9977018237113954,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 4,
+    "noise_alarms_per_hour": 72.0,
+    "noise_alarms_per_hour_ci": [
+     19.61757672527385,
+     184.3485961572665
+    ]
+   }
+  },
+  {
+   "model": "gru-unified",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5242,
+   "auc_ci": [
+    0.4116748462889767,
+    0.6378592843387355
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.62,
+    "fpr_benign_script": 0.68,
+    "noise_alarms": 58,
+    "noise_alarms_per_hour": 1044.0,
+    "noise_alarms_per_hour_ci": [
+     792.7529702444956,
+     1349.6120954045023
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9977018237113954,
+    "tpr": 0.08,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 3,
+    "noise_alarms_per_hour": 54.0,
+    "noise_alarms_per_hour_ci": [
+     11.136098212120825,
+     157.81091525536183
+    ]
+   }
+  },
+  {
+   "model": "gru-unified",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5558,
+   "auc_ci": [
+    0.44452660374494624,
+    0.669251349188324
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.64,
+    "fpr_benign_script": 0.62,
+    "noise_alarms": 56,
+    "noise_alarms_per_hour": 1008.0,
+    "noise_alarms_per_hour_ci": [
+     761.4323672873439,
+     1308.9718441365292
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9977018237113954,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 8,
+    "noise_alarms_per_hour": 144.0,
+    "noise_alarms_per_hour_ci": [
+     62.16897918147303,
+     283.73740596347966
+    ]
+   }
+  },
+  {
+   "model": "lstm-object",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.6185125,
+   "auc_ci": [
+    0.525990960536859,
+    0.7111822965988005
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.71,
+    "fpr_benign_script": 0.525,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     16.59995754351271
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.8345330953598024,
+    "tpr": 0.26,
+    "fpr_benign_script": 0.155,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     16.59995754351271
+    ]
+   }
+  },
+  {
+   "model": "lstm-object",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5976,
+   "auc_ci": [
+    0.47289879785175354,
+    0.7102493686868686
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.68,
+    "fpr_benign_script": 0.54,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.8345330953598024,
+    "tpr": 0.26,
+    "fpr_benign_script": 0.1,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "lstm-object",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5676,
+   "auc_ci": [
+    0.4483138567927171,
+    0.6856829588558796
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.68,
+    "fpr_benign_script": 0.52,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.8345330953598024,
+    "tpr": 0.14,
+    "fpr_benign_script": 0.2,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "lstm-object",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.6892,
+   "auc_ci": [
+    0.5811254047073375,
+    0.7848808396464647
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.78,
+    "fpr_benign_script": 0.5,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.8345330953598024,
+    "tpr": 0.32,
+    "fpr_benign_script": 0.14,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "lstm-object",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.6162,
+   "auc_ci": [
+    0.5019945632798574,
+    0.7183373349339736
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.7,
+    "fpr_benign_script": 0.54,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.8345330953598024,
+    "tpr": 0.32,
+    "fpr_benign_script": 0.18,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "lstm-syscall",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.468875,
+   "auc_ci": [
+    0.4064686875403779,
+    0.523998001270632
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.005,
+    "fpr_benign_script": 0.01,
+    "noise_alarms": 7,
+    "noise_alarms_per_hour": 31.5,
+    "noise_alarms_per_hour_ci": [
+     12.664633731839395,
+     64.9020391276607
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.21851783990859988,
+    "tpr": 0.01,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 15,
+    "noise_alarms_per_hour": 67.5,
+    "noise_alarms_per_hour_ci": [
+     37.77923759752492,
+     111.33098492168631
+    ]
+   }
+  },
+  {
+   "model": "lstm-syscall",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.383,
+   "auc_ci": [
+    0.2699698473869455,
+    0.49763402356134756
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 1,
+    "noise_alarms_per_hour": 18.0,
+    "noise_alarms_per_hour_ci": [
+     0.4557205437172178,
+     100.28958103690017
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.21851783990859988,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.06,
+    "noise_alarms": 2,
+    "noise_alarms_per_hour": 36.0,
+    "noise_alarms_per_hour_ci": [
+     4.3597670137913695,
+     130.04437801903129
+    ]
+   }
+  },
+  {
+   "model": "lstm-syscall",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4262,
+   "auc_ci": [
+    0.32280343614718615,
+    0.5340291636362562
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 1,
+    "noise_alarms_per_hour": 18.0,
+    "noise_alarms_per_hour_ci": [
+     0.4557205437172178,
+     100.28958103690017
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.21851783990859988,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 6,
+    "noise_alarms_per_hour": 108.0,
+    "noise_alarms_per_hour_ci": [
+     39.63409656283532,
+     235.07053240533634
+    ]
+   }
+  },
+  {
+   "model": "lstm-syscall",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5638,
+   "auc_ci": [
+    0.45064717648423,
+    0.6791681113791348
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 3,
+    "noise_alarms_per_hour": 54.0,
+    "noise_alarms_per_hour_ci": [
+     11.136098212120825,
+     157.81091525536183
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.21851783990859988,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 5,
+    "noise_alarms_per_hour": 90.0,
+    "noise_alarms_per_hour_ci": [
+     29.222755022131572,
+     210.0299774278081
+    ]
+   }
+  },
+  {
+   "model": "lstm-syscall",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5014,
+   "auc_ci": [
+    0.395305764351195,
+    0.6221745163582674
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 2,
+    "noise_alarms_per_hour": 36.0,
+    "noise_alarms_per_hour_ci": [
+     4.3597670137913695,
+     130.04437801903129
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.21851783990859988,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 2,
+    "noise_alarms_per_hour": 36.0,
+    "noise_alarms_per_hour_ci": [
+     4.3597670137913695,
+     130.04437801903129
+    ]
+   }
+  },
+  {
+   "model": "lstm-unified",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.4997375,
+   "auc_ci": [
+    0.4391720426925505,
+    0.5536875293012483
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 399,
+    "noise_alarms_per_hour": 1795.5,
+    "noise_alarms_per_hour_ci": [
+     1623.6240152294959,
+     1980.619508009589
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9998586177825929,
+    "tpr": 0.045,
+    "fpr_benign_script": 0.03,
+    "noise_alarms": 16,
+    "noise_alarms_per_hour": 72.0,
+    "noise_alarms_per_hour_ci": [
+     41.15422104138686,
+     116.92348918902422
+    ]
+   }
+  },
+  {
+   "model": "lstm-unified",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4882,
+   "auc_ci": [
+    0.36591359657721695,
+    0.6123898237179487
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9998586177825929,
+    "tpr": 0.04,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 3,
+    "noise_alarms_per_hour": 54.0,
+    "noise_alarms_per_hour_ci": [
+     11.136098212120825,
+     157.81091525536183
+    ]
+   }
+  },
+  {
+   "model": "lstm-unified",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4668,
+   "auc_ci": [
+    0.35712854853479853,
+    0.5863631810897436
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9998586177825929,
+    "tpr": 0.08,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 2,
+    "noise_alarms_per_hour": 36.0,
+    "noise_alarms_per_hour_ci": [
+     4.3597670137913695,
+     130.04437801903129
+    ]
+   }
+  },
+  {
+   "model": "lstm-unified",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5122,
+   "auc_ci": [
+    0.40076788410681047,
+    0.6310576811594203
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9998586177825929,
+    "tpr": 0.06,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 3,
+    "noise_alarms_per_hour": 54.0,
+    "noise_alarms_per_hour_ci": [
+     11.136098212120825,
+     157.81091525536183
+    ]
+   }
+  },
+  {
+   "model": "lstm-unified",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5474,
+   "auc_ci": [
+    0.4363602747942368,
+    0.6613091894782249
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 99,
+    "noise_alarms_per_hour": 1782.0,
+    "noise_alarms_per_hour_ci": [
+     1448.3216673755169,
+     2169.5210595567983
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9998586177825929,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 8,
+    "noise_alarms_per_hour": 144.0,
+    "noise_alarms_per_hour_ci": [
+     62.16897918147303,
+     283.73740596347966
+    ]
+   }
+  },
+  {
+   "model": "transformer-object",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.4088,
+   "auc_ci": [
+    0.3324711807042907,
+    0.4828822658481232
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 400,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1627.9033348401458,
+     1985.3399164350417
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9999996423721315,
+    "tpr": 0.005,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 67,
+    "noise_alarms_per_hour": 301.5,
+    "noise_alarms_per_hour_ci": [
+     233.65835876340242,
+     382.89434232508364
+    ]
+   }
+  },
+  {
+   "model": "transformer-object",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4266,
+   "auc_ci": [
+    0.31539062500000004,
+    0.5520900974025974
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9999996423721315,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 18,
+    "noise_alarms_per_hour": 324.0,
+    "noise_alarms_per_hour_ci": [
+     192.0229340471915,
+     512.0596848155037
+    ]
+   }
+  },
+  {
+   "model": "transformer-object",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.411,
+   "auc_ci": [
+    0.29709578804347825,
+    0.5320120018115942
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9999996423721315,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 12,
+    "noise_alarms_per_hour": 216.0,
+    "noise_alarms_per_hour_ci": [
+     111.61035195699992,
+     377.3085308671853
+    ]
+   }
+  },
+  {
+   "model": "transformer-object",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4068,
+   "auc_ci": [
+    0.29863287805520217,
+    0.5235365209278362
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9999996423721315,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 13,
+    "noise_alarms_per_hour": 234.0,
+    "noise_alarms_per_hour_ci": [
+     124.59514483806844,
+     400.1471265268597
+    ]
+   }
+  },
+  {
+   "model": "transformer-object",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.3956,
+   "auc_ci": [
+    0.2860164366883117,
+    0.5002253245048018
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9999996423721315,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 24,
+    "noise_alarms_per_hour": 432.0,
+    "noise_alarms_per_hour_ci": [
+     276.7905513843563,
+     642.7817566875578
+    ]
+   }
+  },
+  {
+   "model": "transformer-syscall",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.501525,
+   "auc_ci": [
+    0.4376082589285714,
+    0.567965383552307
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.09,
+    "fpr_benign_script": 0.145,
+    "noise_alarms": 50,
+    "noise_alarms_per_hour": 225.0,
+    "noise_alarms_per_hour_ci": [
+     166.9993368185784,
+     296.6344499895157
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.717284917831421,
+    "tpr": 0.03,
+    "fpr_benign_script": 0.01,
+    "noise_alarms": 13,
+    "noise_alarms_per_hour": 58.5,
+    "noise_alarms_per_hour_ci": [
+     31.14878620951711,
+     100.03678163171493
+    ]
+   }
+  },
+  {
+   "model": "transformer-syscall",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4522,
+   "auc_ci": [
+    0.3474133905296246,
+    0.5724930448717948
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.06,
+    "fpr_benign_script": 0.22,
+    "noise_alarms": 11,
+    "noise_alarms_per_hour": 198.0,
+    "noise_alarms_per_hour_ci": [
+     98.84088661026313,
+     354.2766932394352
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.717284917831421,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 2,
+    "noise_alarms_per_hour": 36.0,
+    "noise_alarms_per_hour_ci": [
+     4.3597670137913695,
+     130.04437801903129
+    ]
+   }
+  },
+  {
+   "model": "transformer-syscall",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4962,
+   "auc_ci": [
+    0.38402984144460867,
+    0.6117944914191088
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.1,
+    "noise_alarms": 13,
+    "noise_alarms_per_hour": 234.0,
+    "noise_alarms_per_hour_ci": [
+     124.59514483806844,
+     400.1471265268597
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.717284917831421,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 5,
+    "noise_alarms_per_hour": 90.0,
+    "noise_alarms_per_hour_ci": [
+     29.222755022131572,
+     210.0299774278081
+    ]
+   }
+  },
+  {
+   "model": "transformer-syscall",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5662,
+   "auc_ci": [
+    0.44737100758177667,
+    0.6775090144230769
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.22,
+    "fpr_benign_script": 0.06,
+    "noise_alarms": 11,
+    "noise_alarms_per_hour": 198.0,
+    "noise_alarms_per_hour_ci": [
+     98.84088661026313,
+     354.2766932394352
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.717284917831421,
+    "tpr": 0.08,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 5,
+    "noise_alarms_per_hour": 90.0,
+    "noise_alarms_per_hour_ci": [
+     29.222755022131572,
+     210.0299774278081
+    ]
+   }
+  },
+  {
+   "model": "transformer-syscall",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5166,
+   "auc_ci": [
+    0.4050389767237593,
+    0.6300807202881152
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.06,
+    "fpr_benign_script": 0.2,
+    "noise_alarms": 15,
+    "noise_alarms_per_hour": 270.0,
+    "noise_alarms_per_hour_ci": [
+     151.11695039009967,
+     445.32393968674523
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.717284917831421,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 1,
+    "noise_alarms_per_hour": 18.0,
+    "noise_alarms_per_hour_ci": [
+     0.4557205437172178,
+     100.28958103690017
+    ]
+   }
+  },
+  {
+   "model": "transformer-unified",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.498625,
+   "auc_ci": [
+    0.4378423929586039,
+    0.560358879167144
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.49,
+    "fpr_benign_script": 0.48,
+    "noise_alarms": 194,
+    "noise_alarms_per_hour": 873.0,
+    "noise_alarms_per_hour_ci": [
+     754.4699785990144,
+     1004.8675898659801
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9998859167099,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 20,
+    "noise_alarms_per_hour": 90.0,
+    "noise_alarms_per_hour_ci": [
+     54.97433813431775,
+     138.9977005620357
+    ]
+   }
+  },
+  {
+   "model": "transformer-unified",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.439,
+   "auc_ci": [
+    0.3238333333333333,
+    0.5548774642411557
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.54,
+    "fpr_benign_script": 0.56,
+    "noise_alarms": 49,
+    "noise_alarms_per_hour": 882.0,
+    "noise_alarms_per_hour_ci": [
+     652.5084554789246,
+     1166.0507746725293
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9998859167099,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.08,
+    "noise_alarms": 4,
+    "noise_alarms_per_hour": 72.0,
+    "noise_alarms_per_hour_ci": [
+     19.61757672527385,
+     184.3485961572665
+    ]
+   }
+  },
+  {
+   "model": "transformer-unified",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5022,
+   "auc_ci": [
+    0.3945393211479694,
+    0.6178534766179199
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.52,
+    "fpr_benign_script": 0.52,
+    "noise_alarms": 43,
+    "noise_alarms_per_hour": 774.0,
+    "noise_alarms_per_hour_ci": [
+     560.1476378154093,
+     1042.5729205869054
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9998859167099,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 5,
+    "noise_alarms_per_hour": 90.0,
+    "noise_alarms_per_hour_ci": [
+     29.222755022131572,
+     210.0299774278081
+    ]
+   }
+  },
+  {
+   "model": "transformer-unified",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5774,
+   "auc_ci": [
+    0.4607151369931754,
+    0.6935004561824729
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.54,
+    "fpr_benign_script": 0.44,
+    "noise_alarms": 50,
+    "noise_alarms_per_hour": 900.0,
+    "noise_alarms_per_hour_ci": [
+     667.9973472743136,
+     1186.5377999580628
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9998859167099,
+    "tpr": 0.04,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 6,
+    "noise_alarms_per_hour": 108.0,
+    "noise_alarms_per_hour_ci": [
+     39.63409656283532,
+     235.07053240533634
+    ]
+   }
+  },
+  {
+   "model": "transformer-unified",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4914,
+   "auc_ci": [
+    0.3825000652434887,
+    0.6087876944464276
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.36,
+    "fpr_benign_script": 0.4,
+    "noise_alarms": 52,
+    "noise_alarms_per_hour": 936.0,
+    "noise_alarms_per_hour_ci": [
+     699.0495696083021,
+     1227.4394713357121
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9998859167099,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 5,
+    "noise_alarms_per_hour": 90.0,
+    "noise_alarms_per_hour_ci": [
+     29.222755022131572,
+     210.0299774278081
+    ]
+   }
+  },
+  {
+   "model": "bert-object",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.5134875,
+   "auc_ci": [
+    0.422780074745675,
+    0.6093049417819609
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.915,
+    "fpr_benign_script": 0.97,
+    "noise_alarms": 400,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1627.9033348401458,
+     1985.3399164350417
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9992652535438539,
+    "tpr": 0.2,
+    "fpr_benign_script": 0.125,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     16.59995754351271
+    ]
+   }
+  },
+  {
+   "model": "bert-object",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5236,
+   "auc_ci": [
+    0.39772112428634165,
+    0.6380916425120773
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.86,
+    "fpr_benign_script": 0.98,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9992652535438539,
+    "tpr": 0.22,
+    "fpr_benign_script": 0.12,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "bert-object",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5228,
+   "auc_ci": [
+    0.4129351740696279,
+    0.6304391374024526
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.92,
+    "fpr_benign_script": 0.96,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9992652535438539,
+    "tpr": 0.2,
+    "fpr_benign_script": 0.12,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "bert-object",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5088,
+   "auc_ci": [
+    0.39436750723439434,
+    0.6230052083333333
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.96,
+    "fpr_benign_script": 0.98,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9992652535438539,
+    "tpr": 0.22,
+    "fpr_benign_script": 0.14,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "bert-object",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4978,
+   "auc_ci": [
+    0.3809144955411785,
+    0.6222440381456474
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.92,
+    "fpr_benign_script": 0.96,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9992652535438539,
+    "tpr": 0.16,
+    "fpr_benign_script": 0.12,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "bert-syscall",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.486125,
+   "auc_ci": [
+    0.43148532515768045,
+    0.5469941419749718
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.17,
+    "fpr_benign_script": 0.17,
+    "noise_alarms": 86,
+    "noise_alarms_per_hour": 387.0,
+    "noise_alarms_per_hour_ci": [
+     309.55004659876494,
+     477.9418517187624
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.7059402465820314,
+    "tpr": 0.055,
+    "fpr_benign_script": 0.055,
+    "noise_alarms": 23,
+    "noise_alarms_per_hour": 103.5,
+    "noise_alarms_per_hour_ci": [
+     65.61012166670105,
+     155.30081802674866
+    ]
+   }
+  },
+  {
+   "model": "bert-syscall",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4954,
+   "auc_ci": [
+    0.3842016681235431,
+    0.6208384867487529
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.16,
+    "fpr_benign_script": 0.18,
+    "noise_alarms": 20,
+    "noise_alarms_per_hour": 360.0,
+    "noise_alarms_per_hour_ci": [
+     219.897352537271,
+     555.9908022481428
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.7059402465820314,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.08,
+    "noise_alarms": 6,
+    "noise_alarms_per_hour": 108.0,
+    "noise_alarms_per_hour_ci": [
+     39.63409656283532,
+     235.07053240533634
+    ]
+   }
+  },
+  {
+   "model": "bert-syscall",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.419,
+   "auc_ci": [
+    0.30959563455973543,
+    0.5294987197777661
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.12,
+    "fpr_benign_script": 0.24,
+    "noise_alarms": 19,
+    "noise_alarms_per_hour": 342.0,
+    "noise_alarms_per_hour_ci": [
+     205.90634095860116,
+     534.0753642885406
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.7059402465820314,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 7,
+    "noise_alarms_per_hour": 126.0,
+    "noise_alarms_per_hour_ci": [
+     50.65853492735758,
+     259.6081565106428
+    ]
+   }
+  },
+  {
+   "model": "bert-syscall",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.563,
+   "auc_ci": [
+    0.4334418222053137,
+    0.6832833133253302
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.26,
+    "fpr_benign_script": 0.06,
+    "noise_alarms": 24,
+    "noise_alarms_per_hour": 432.0,
+    "noise_alarms_per_hour_ci": [
+     276.7905513843563,
+     642.7817566875578
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.7059402465820314,
+    "tpr": 0.14,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 8,
+    "noise_alarms_per_hour": 144.0,
+    "noise_alarms_per_hour_ci": [
+     62.16897918147303,
+     283.73740596347966
+    ]
+   }
+  },
+  {
+   "model": "bert-syscall",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4938,
+   "auc_ci": [
+    0.3845483363800066,
+    0.6091990848312925
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.14,
+    "fpr_benign_script": 0.2,
+    "noise_alarms": 23,
+    "noise_alarms_per_hour": 414.0,
+    "noise_alarms_per_hour_ci": [
+     262.4404866668042,
+     621.2032721069946
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.7059402465820314,
+    "tpr": 0.04,
+    "fpr_benign_script": 0.1,
+    "noise_alarms": 2,
+    "noise_alarms_per_hour": 36.0,
+    "noise_alarms_per_hour_ci": [
+     4.3597670137913695,
+     130.04437801903129
+    ]
+   }
+  },
+  {
+   "model": "bert-unified",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.4962625,
+   "auc_ci": [
+    0.4354997053578259,
+    0.5587901021080369
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.61,
+    "fpr_benign_script": 0.59,
+    "noise_alarms": 232,
+    "noise_alarms_per_hour": 1044.0,
+    "noise_alarms_per_hour_ci": [
+     913.9718566561011,
+     1187.33920252129
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9997292160987855,
+    "tpr": 0.035,
+    "fpr_benign_script": 0.05,
+    "noise_alarms": 25,
+    "noise_alarms_per_hour": 112.5,
+    "noise_alarms_per_hour_ci": [
+     72.80406831523197,
+     166.07219263888666
+    ]
+   }
+  },
+  {
+   "model": "bert-unified",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4342,
+   "auc_ci": [
+    0.32080431006493504,
+    0.5477576996380522
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.64,
+    "fpr_benign_script": 0.68,
+    "noise_alarms": 61,
+    "noise_alarms_per_hour": 1098.0,
+    "noise_alarms_per_hour_ci": [
+     839.8829980976856,
+     1410.4269344670495
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9997292160987855,
+    "tpr": 0.04,
+    "fpr_benign_script": 0.08,
+    "noise_alarms": 6,
+    "noise_alarms_per_hour": 108.0,
+    "noise_alarms_per_hour_ci": [
+     39.63409656283532,
+     235.07053240533634
+    ]
+   }
+  },
+  {
+   "model": "bert-unified",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5222,
+   "auc_ci": [
+    0.4133082096748776,
+    0.638845625
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.7,
+    "fpr_benign_script": 0.58,
+    "noise_alarms": 53,
+    "noise_alarms_per_hour": 954.0,
+    "noise_alarms_per_hour_ci": [
+     714.6114647824345,
+     1247.8554887256767
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9997292160987855,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.04,
+    "noise_alarms": 5,
+    "noise_alarms_per_hour": 90.0,
+    "noise_alarms_per_hour_ci": [
+     29.222755022131572,
+     210.0299774278081
+    ]
+   }
+  },
+  {
+   "model": "bert-unified",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5934,
+   "auc_ci": [
+    0.47999479791916766,
+    0.7029980271464646
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.66,
+    "fpr_benign_script": 0.56,
+    "noise_alarms": 60,
+    "noise_alarms_per_hour": 1080.0,
+    "noise_alarms_per_hour_ci": [
+     824.1537771001308,
+     1390.17408131958
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9997292160987855,
+    "tpr": 0.08,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 7,
+    "noise_alarms_per_hour": 126.0,
+    "noise_alarms_per_hour_ci": [
+     50.65853492735758,
+     259.6081565106428
+    ]
+   }
+  },
+  {
+   "model": "bert-unified",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4408,
+   "auc_ci": [
+    0.33650700336952966,
+    0.555862444409582
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 0.44,
+    "fpr_benign_script": 0.54,
+    "noise_alarms": 58,
+    "noise_alarms_per_hour": 1044.0,
+    "noise_alarms_per_hour_ci": [
+     792.7529702444956,
+     1349.6120954045023
+    ]
+   },
+   "calibrated": {
+    "threshold": 0.9997292160987855,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.08,
+    "noise_alarms": 7,
+    "noise_alarms_per_hour": 126.0,
+    "noise_alarms_per_hour_ci": [
+     50.65853492735758,
+     259.6081565106428
+    ]
+   }
+  },
+  {
+   "model": "deeplog-object",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.5340375,
+   "auc_ci": [
+    0.46690223425476196,
+    0.5935665269971898
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 400,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1627.9033348401458,
+     1985.3399164350417
+    ]
+   },
+   "calibrated": {
+    "threshold": 2.2787847518920903,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 29,
+    "noise_alarms_per_hour": 130.5,
+    "noise_alarms_per_hour_ci": [
+     87.39789811896571,
+     187.4197684736397
+    ]
+   }
+  },
+  {
+   "model": "deeplog-object",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.566,
+   "auc_ci": [
+    0.4419758570234114,
+    0.6796555600160579
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 2.2787847518920903,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 8,
+    "noise_alarms_per_hour": 144.0,
+    "noise_alarms_per_hour_ci": [
+     62.16897918147303,
+     283.73740596347966
+    ]
+   }
+  },
+  {
+   "model": "deeplog-object",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5844,
+   "auc_ci": [
+    0.4708313301282051,
+    0.6916223243677238
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 2.2787847518920903,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 7,
+    "noise_alarms_per_hour": 126.0,
+    "noise_alarms_per_hour_ci": [
+     50.65853492735758,
+     259.6081565106428
+    ]
+   }
+  },
+  {
+   "model": "deeplog-object",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4668,
+   "auc_ci": [
+    0.3569237364468431,
+    0.5856049096880132
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 2.2787847518920903,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 8,
+    "noise_alarms_per_hour": 144.0,
+    "noise_alarms_per_hour_ci": [
+     62.16897918147303,
+     283.73740596347966
+    ]
+   }
+  },
+  {
+   "model": "deeplog-object",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.499,
+   "auc_ci": [
+    0.3897904380401321,
+    0.6070828331332533
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 2.2787847518920903,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 6,
+    "noise_alarms_per_hour": 108.0,
+    "noise_alarms_per_hour_ci": [
+     39.63409656283532,
+     235.07053240533634
+    ]
+   }
+  },
+  {
+   "model": "deeplog-syscall",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.48545,
+   "auc_ci": [
+    0.42429592088721263,
+    0.5435902485994397
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 400,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1627.9033348401458,
+     1985.3399164350417
+    ]
+   },
+   "calibrated": {
+    "threshold": 5.740209579467774,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.005,
+    "noise_alarms": 2,
+    "noise_alarms_per_hour": 9.0,
+    "noise_alarms_per_hour_ci": [
+     1.0899417534478424,
+     32.51109450475782
+    ]
+   }
+  },
+  {
+   "model": "deeplog-syscall",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4966,
+   "auc_ci": [
+    0.3828284518455058,
+    0.6132500017052275
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 5.740209579467774,
+    "tpr": 0.04,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "deeplog-syscall",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.5262,
+   "auc_ci": [
+    0.4089796705640305,
+    0.641175532043401
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 5.740209579467774,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 1,
+    "noise_alarms_per_hour": 18.0,
+    "noise_alarms_per_hour_ci": [
+     0.4557205437172178,
+     100.28958103690017
+    ]
+   }
+  },
+  {
+   "model": "deeplog-syscall",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.417,
+   "auc_ci": [
+    0.3037436207829527,
+    0.5325314480205784
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 5.740209579467774,
+    "tpr": 0.0,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 1,
+    "noise_alarms_per_hour": 18.0,
+    "noise_alarms_per_hour_ci": [
+     0.4557205437172178,
+     100.28958103690017
+    ]
+   }
+  },
+  {
+   "model": "deeplog-syscall",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4946,
+   "auc_ci": [
+    0.3768017205690486,
+    0.6064806094851733
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 5.740209579467774,
+    "tpr": 0.02,
+    "fpr_benign_script": 0.0,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "deeplog-unified",
+   "path": "all",
+   "attack_windows": 200,
+   "benign_windows": 200,
+   "script_windows_skipped": 0,
+   "noise_windows": 400,
+   "scripts": 100,
+   "auc": 0.4807,
+   "auc_ci": [
+    0.4191752586983862,
+    0.5395948551650773
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 400,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1627.9033348401458,
+     1985.3399164350417
+    ]
+   },
+   "calibrated": {
+    "threshold": 5.034724712371827,
+    "tpr": 0.065,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 4,
+    "noise_alarms_per_hour": 18.0,
+    "noise_alarms_per_hour_ci": [
+     4.904394181318462,
+     46.08714903931663
+    ]
+   }
+  },
+  {
+   "model": "deeplog-unified",
+   "path": "syscall",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4486,
+   "auc_ci": [
+    0.32732034575193714,
+    0.5628375757575758
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 5.034724712371827,
+    "tpr": 0.06,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "deeplog-unified",
+   "path": "uring",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.543,
+   "auc_ci": [
+    0.4303920858115974,
+    0.6582951084767945
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 5.034724712371827,
+    "tpr": 0.06,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 0,
+    "noise_alarms_per_hour": 0.0,
+    "noise_alarms_per_hour_ci": [
+     0.0,
+     66.39983017405083
+    ]
+   }
+  },
+  {
+   "model": "deeplog-unified",
+   "path": "uringq",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.439,
+   "auc_ci": [
+    0.3232680061484409,
+    0.5594837393006179
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 5.034724712371827,
+    "tpr": 0.08,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 1,
+    "noise_alarms_per_hour": 18.0,
+    "noise_alarms_per_hour_ci": [
+     0.4557205437172178,
+     100.28958103690017
+    ]
+   }
+  },
+  {
+   "model": "deeplog-unified",
+   "path": "sqpoll",
+   "attack_windows": 50,
+   "benign_windows": 50,
+   "script_windows_skipped": 0,
+   "noise_windows": 100,
+   "scripts": 100,
+   "auc": 0.4898,
+   "auc_ci": [
+    0.3738904259991217,
+    0.5978392866493288
+   ],
+   "default": {
+    "threshold": 0.5,
+    "tpr": 1.0,
+    "fpr_benign_script": 1.0,
+    "noise_alarms": 100,
+    "noise_alarms_per_hour": 1800.0,
+    "noise_alarms_per_hour_ci": [
+     1464.5518425166165,
+     2189.282288263675
+    ]
+   },
+   "calibrated": {
+    "threshold": 5.034724712371827,
+    "tpr": 0.06,
+    "fpr_benign_script": 0.02,
+    "noise_alarms": 3,
+    "noise_alarms_per_hour": 54.0,
+    "noise_alarms_per_hour_ci": [
+     11.136098212120825,
+     157.81091525536183
+    ]
+   }
+  }
+ ],
+ "by_background": {
+  "build": [
+   {
+    "model": "cnn-object",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.6660625,
+    "auc_ci": [
+     0.575143219295948,
+     0.7534606711647727
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.685,
+     "fpr_benign_script": 0.48,
+     "noise_alarms": 1,
+     "noise_alarms_per_hour": 4.5,
+     "noise_alarms_per_hour_ci": [
+      0.11393013592930445,
+      25.072395259225043
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.959609627723694,
+     "tpr": 0.16,
+     "fpr_benign_script": 0.06,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      16.59995754351271
+     ]
+    }
+   },
+   {
+    "model": "cnn-object",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.6652,
+    "auc_ci": [
+     0.553163785460993,
+     0.7675150162337662
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.68,
+     "fpr_benign_script": 0.5,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.959609627723694,
+     "tpr": 0.22,
+     "fpr_benign_script": 0.08,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "cnn-object",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.6096,
+    "auc_ci": [
+     0.49541072347621495,
+     0.7214316425120773
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.62,
+     "fpr_benign_script": 0.46,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.959609627723694,
+     "tpr": 0.08,
+     "fpr_benign_script": 0.1,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "cnn-object",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.7136,
+    "auc_ci": [
+     0.6105050505050506,
+     0.8083233293317327
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.76,
+     "fpr_benign_script": 0.5,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.959609627723694,
+     "tpr": 0.18,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "cnn-object",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.679,
+    "auc_ci": [
+     0.5677986968868927,
+     0.7784552307255064
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.68,
+     "fpr_benign_script": 0.46,
+     "noise_alarms": 1,
+     "noise_alarms_per_hour": 18.0,
+     "noise_alarms_per_hour_ci": [
+      0.4557205437172178,
+      100.28958103690017
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.959609627723694,
+     "tpr": 0.16,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "cnn-syscall",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.4486625,
+    "auc_ci": [
+     0.3913550021663054,
+     0.5068266030446756
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.08,
+     "fpr_benign_script": 0.12,
+     "noise_alarms": 49,
+     "noise_alarms_per_hour": 220.5,
+     "noise_alarms_per_hour_ci": [
+      163.12711386973115,
+      291.51269366813233
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.6729851961135865,
+     "tpr": 0.045,
+     "fpr_benign_script": 0.07,
+     "noise_alarms": 28,
+     "noise_alarms_per_hour": 126.0,
+     "noise_alarms_per_hour_ci": [
+      83.7260849513589,
+      182.10508174470687
+     ]
+    }
+   },
+   {
+    "model": "cnn-syscall",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.3726,
+    "auc_ci": [
+     0.26690486539443364,
+     0.48659276507037946
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.04,
+     "fpr_benign_script": 0.18,
+     "noise_alarms": 13,
+     "noise_alarms_per_hour": 234.0,
+     "noise_alarms_per_hour_ci": [
+      124.59514483806844,
+      400.1471265268597
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.6729851961135865,
+     "tpr": 0.04,
+     "fpr_benign_script": 0.12,
+     "noise_alarms": 5,
+     "noise_alarms_per_hour": 90.0,
+     "noise_alarms_per_hour_ci": [
+      29.222755022131572,
+      210.0299774278081
+     ]
+    }
+   },
+   {
+    "model": "cnn-syscall",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5018,
+    "auc_ci": [
+     0.38742705266051386,
+     0.6222036459511341
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.04,
+     "fpr_benign_script": 0.1,
+     "noise_alarms": 11,
+     "noise_alarms_per_hour": 198.0,
+     "noise_alarms_per_hour_ci": [
+      98.84088661026313,
+      354.2766932394352
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.6729851961135865,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 7,
+     "noise_alarms_per_hour": 126.0,
+     "noise_alarms_per_hour_ci": [
+      50.65853492735758,
+      259.6081565106428
+     ]
+    }
+   },
+   {
+    "model": "cnn-syscall",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.511,
+    "auc_ci": [
+     0.39451754385964916,
+     0.6236390650010003
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.18,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 10,
+     "noise_alarms_per_hour": 180.0,
+     "noise_alarms_per_hour_ci": [
+      86.3169965303838,
+      331.02640875632005
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.6729851961135865,
+     "tpr": 0.1,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 8,
+     "noise_alarms_per_hour": 144.0,
+     "noise_alarms_per_hour_ci": [
+      62.16897918147303,
+      283.73740596347966
+     ]
+    }
+   },
+   {
+    "model": "cnn-syscall",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.415,
+    "auc_ci": [
+     0.30635981401265744,
+     0.5327216738375034
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.06,
+     "fpr_benign_script": 0.18,
+     "noise_alarms": 15,
+     "noise_alarms_per_hour": 270.0,
+     "noise_alarms_per_hour_ci": [
+      151.11695039009967,
+      445.32393968674523
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.6729851961135865,
+     "tpr": 0.04,
+     "fpr_benign_script": 0.12,
+     "noise_alarms": 8,
+     "noise_alarms_per_hour": 144.0,
+     "noise_alarms_per_hour_ci": [
+      62.16897918147303,
+      283.73740596347966
+     ]
+    }
+   },
+   {
+    "model": "cnn-unified",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.4559125,
+    "auc_ci": [
+     0.4007959433773509,
+     0.5145641884990414
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 0.995,
+     "noise_alarms": 400,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1627.9033348401458,
+      1985.3399164350417
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9966816306114198,
+     "tpr": 0.03,
+     "fpr_benign_script": 0.055,
+     "noise_alarms": 21,
+     "noise_alarms_per_hour": 94.5,
+     "noise_alarms_per_hour_ci": [
+      58.49698942834284,
+      144.45328830724532
+     ]
+    }
+   },
+   {
+    "model": "cnn-unified",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4222,
+    "auc_ci": [
+     0.30808990036231887,
+     0.5300103041216486
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9966816306114198,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.16,
+     "noise_alarms": 4,
+     "noise_alarms_per_hour": 72.0,
+     "noise_alarms_per_hour_ci": [
+      19.61757672527385,
+      184.3485961572665
+     ]
+    }
+   },
+   {
+    "model": "cnn-unified",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4722,
+    "auc_ci": [
+     0.35566263709611007,
+     0.5867008803521409
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9966816306114198,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 6,
+     "noise_alarms_per_hour": 108.0,
+     "noise_alarms_per_hour_ci": [
+      39.63409656283532,
+      235.07053240533634
+     ]
+    }
+   },
+   {
+    "model": "cnn-unified",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5382,
+    "auc_ci": [
+     0.4172746860635952,
+     0.6465372011318669
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 0.98,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9966816306114198,
+     "tpr": 0.06,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 4,
+     "noise_alarms_per_hour": 72.0,
+     "noise_alarms_per_hour_ci": [
+      19.61757672527385,
+      184.3485961572665
+     ]
+    }
+   },
+   {
+    "model": "cnn-unified",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.3786,
+    "auc_ci": [
+     0.2750769336237104,
+     0.49422196414797803
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9966816306114198,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 7,
+     "noise_alarms_per_hour": 126.0,
+     "noise_alarms_per_hour_ci": [
+      50.65853492735758,
+      259.6081565106428
+     ]
+    }
+   },
+   {
+    "model": "gru-object",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.6149625,
+    "auc_ci": [
+     0.5220092033617424,
+     0.7062643932959126
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.715,
+     "fpr_benign_script": 0.535,
+     "noise_alarms": 4,
+     "noise_alarms_per_hour": 18.0,
+     "noise_alarms_per_hour_ci": [
+      4.904394181318462,
+      46.08714903931663
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9247451424598695,
+     "tpr": 0.19,
+     "fpr_benign_script": 0.105,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      16.59995754351271
+     ]
+    }
+   },
+   {
+    "model": "gru-object",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.6104,
+    "auc_ci": [
+     0.49013924410343845,
+     0.7223089235694278
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.7,
+     "fpr_benign_script": 0.56,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9247451424598695,
+     "tpr": 0.2,
+     "fpr_benign_script": 0.14,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "gru-object",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.562,
+    "auc_ci": [
+     0.4343446166198314,
+     0.6787892777635853
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.76,
+     "fpr_benign_script": 0.54,
+     "noise_alarms": 2,
+     "noise_alarms_per_hour": 36.0,
+     "noise_alarms_per_hour_ci": [
+      4.3597670137913695,
+      130.04437801903129
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9247451424598695,
+     "tpr": 0.1,
+     "fpr_benign_script": 0.14,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "gru-object",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.6484,
+    "auc_ci": [
+     0.5385773312838531,
+     0.7474538466155615
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.66,
+     "fpr_benign_script": 0.5,
+     "noise_alarms": 1,
+     "noise_alarms_per_hour": 18.0,
+     "noise_alarms_per_hour_ci": [
+      0.4557205437172178,
+      100.28958103690017
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9247451424598695,
+     "tpr": 0.2,
+     "fpr_benign_script": 0.06,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "gru-object",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.6286,
+    "auc_ci": [
+     0.5145497938630342,
+     0.735992077294686
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.74,
+     "fpr_benign_script": 0.54,
+     "noise_alarms": 1,
+     "noise_alarms_per_hour": 18.0,
+     "noise_alarms_per_hour_ci": [
+      0.4557205437172178,
+      100.28958103690017
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9247451424598695,
+     "tpr": 0.26,
+     "fpr_benign_script": 0.08,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "gru-syscall",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.4922875,
+    "auc_ci": [
+     0.43282332321356887,
+     0.5474500018224664
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.005,
+     "fpr_benign_script": 0.005,
+     "noise_alarms": 3,
+     "noise_alarms_per_hour": 13.5,
+     "noise_alarms_per_hour_ci": [
+      2.784024553030206,
+      39.45272881384046
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.4452930092811585,
+     "tpr": 0.055,
+     "fpr_benign_script": 0.035,
+     "noise_alarms": 18,
+     "noise_alarms_per_hour": 81.0,
+     "noise_alarms_per_hour_ci": [
+      48.00573351179788,
+      128.01492120387593
+     ]
+    }
+   },
+   {
+    "model": "gru-syscall",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4544,
+    "auc_ci": [
+     0.32898302436189253,
+     0.5764555822328932
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 1,
+     "noise_alarms_per_hour": 18.0,
+     "noise_alarms_per_hour_ci": [
+      0.4557205437172178,
+      100.28958103690017
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.4452930092811585,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 4,
+     "noise_alarms_per_hour": 72.0,
+     "noise_alarms_per_hour_ci": [
+      19.61757672527385,
+      184.3485961572665
+     ]
+    }
+   },
+   {
+    "model": "gru-syscall",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4886,
+    "auc_ci": [
+     0.37673597317714963,
+     0.6048691987964097
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.4452930092811585,
+     "tpr": 0.12,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 6,
+     "noise_alarms_per_hour": 108.0,
+     "noise_alarms_per_hour_ci": [
+      39.63409656283532,
+      235.07053240533634
+     ]
+    }
+   },
+   {
+    "model": "gru-syscall",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5048,
+    "auc_ci": [
+     0.4011475103891416,
+     0.6207083431387478
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.4452930092811585,
+     "tpr": 0.06,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 1,
+     "noise_alarms_per_hour": 18.0,
+     "noise_alarms_per_hour_ci": [
+      0.4557205437172178,
+      100.28958103690017
+     ]
+    }
+   },
+   {
+    "model": "gru-syscall",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5286,
+    "auc_ci": [
+     0.4149611549165121,
+     0.6446533459849397
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 2,
+     "noise_alarms_per_hour": 36.0,
+     "noise_alarms_per_hour_ci": [
+      4.3597670137913695,
+      130.04437801903129
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.4452930092811585,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 7,
+     "noise_alarms_per_hour": 126.0,
+     "noise_alarms_per_hour_ci": [
+      50.65853492735758,
+      259.6081565106428
+     ]
+    }
+   },
+   {
+    "model": "gru-unified",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.51075,
+    "auc_ci": [
+     0.4509733641800759,
+     0.5655432004014305
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.67,
+     "fpr_benign_script": 0.66,
+     "noise_alarms": 244,
+     "noise_alarms_per_hour": 1098.0,
+     "noise_alarms_per_hour_ci": [
+      964.5401563247573,
+      1244.763838140463
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9977018237113954,
+     "tpr": 0.035,
+     "fpr_benign_script": 0.035,
+     "noise_alarms": 18,
+     "noise_alarms_per_hour": 81.0,
+     "noise_alarms_per_hour_ci": [
+      48.00573351179788,
+      128.01492120387593
+     ]
+    }
+   },
+   {
+    "model": "gru-unified",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5206,
+    "auc_ci": [
+     0.3926892996605963,
+     0.6337449924012359
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.7,
+     "fpr_benign_script": 0.58,
+     "noise_alarms": 63,
+     "noise_alarms_per_hour": 1134.0,
+     "noise_alarms_per_hour_ci": [
+      871.3967363187704,
+      1450.878611164029
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9977018237113954,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 3,
+     "noise_alarms_per_hour": 54.0,
+     "noise_alarms_per_hour_ci": [
+      11.136098212120825,
+      157.81091525536183
+     ]
+    }
+   },
+   {
+    "model": "gru-unified",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.457,
+    "auc_ci": [
+     0.34905492500273716,
+     0.5750507703081231
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.72,
+     "fpr_benign_script": 0.76,
+     "noise_alarms": 67,
+     "noise_alarms_per_hour": 1206.0,
+     "noise_alarms_per_hour_ci": [
+      934.6334350536097,
+      1531.5773693003346
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9977018237113954,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 4,
+     "noise_alarms_per_hour": 72.0,
+     "noise_alarms_per_hour_ci": [
+      19.61757672527385,
+      184.3485961572665
+     ]
+    }
+   },
+   {
+    "model": "gru-unified",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5242,
+    "auc_ci": [
+     0.4116748462889767,
+     0.6378592843387355
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.62,
+     "fpr_benign_script": 0.68,
+     "noise_alarms": 58,
+     "noise_alarms_per_hour": 1044.0,
+     "noise_alarms_per_hour_ci": [
+      792.7529702444956,
+      1349.6120954045023
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9977018237113954,
+     "tpr": 0.08,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 3,
+     "noise_alarms_per_hour": 54.0,
+     "noise_alarms_per_hour_ci": [
+      11.136098212120825,
+      157.81091525536183
+     ]
+    }
+   },
+   {
+    "model": "gru-unified",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5558,
+    "auc_ci": [
+     0.44452660374494624,
+     0.669251349188324
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.64,
+     "fpr_benign_script": 0.62,
+     "noise_alarms": 56,
+     "noise_alarms_per_hour": 1008.0,
+     "noise_alarms_per_hour_ci": [
+      761.4323672873439,
+      1308.9718441365292
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9977018237113954,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 8,
+     "noise_alarms_per_hour": 144.0,
+     "noise_alarms_per_hour_ci": [
+      62.16897918147303,
+      283.73740596347966
+     ]
+    }
+   },
+   {
+    "model": "lstm-object",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.6185125,
+    "auc_ci": [
+     0.525990960536859,
+     0.7111822965988005
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.71,
+     "fpr_benign_script": 0.525,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      16.59995754351271
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.8345330953598024,
+     "tpr": 0.26,
+     "fpr_benign_script": 0.155,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      16.59995754351271
+     ]
+    }
+   },
+   {
+    "model": "lstm-object",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5976,
+    "auc_ci": [
+     0.47289879785175354,
+     0.7102493686868686
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.68,
+     "fpr_benign_script": 0.54,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.8345330953598024,
+     "tpr": 0.26,
+     "fpr_benign_script": 0.1,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "lstm-object",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5676,
+    "auc_ci": [
+     0.4483138567927171,
+     0.6856829588558796
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.68,
+     "fpr_benign_script": 0.52,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.8345330953598024,
+     "tpr": 0.14,
+     "fpr_benign_script": 0.2,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "lstm-object",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.6892,
+    "auc_ci": [
+     0.5811254047073375,
+     0.7848808396464647
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.78,
+     "fpr_benign_script": 0.5,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.8345330953598024,
+     "tpr": 0.32,
+     "fpr_benign_script": 0.14,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "lstm-object",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.6162,
+    "auc_ci": [
+     0.5019945632798574,
+     0.7183373349339736
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.7,
+     "fpr_benign_script": 0.54,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.8345330953598024,
+     "tpr": 0.32,
+     "fpr_benign_script": 0.18,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "lstm-syscall",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.468875,
+    "auc_ci": [
+     0.4064686875403779,
+     0.523998001270632
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.005,
+     "fpr_benign_script": 0.01,
+     "noise_alarms": 7,
+     "noise_alarms_per_hour": 31.5,
+     "noise_alarms_per_hour_ci": [
+      12.664633731839395,
+      64.9020391276607
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.21851783990859988,
+     "tpr": 0.01,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 15,
+     "noise_alarms_per_hour": 67.5,
+     "noise_alarms_per_hour_ci": [
+      37.77923759752492,
+      111.33098492168631
+     ]
+    }
+   },
+   {
+    "model": "lstm-syscall",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.383,
+    "auc_ci": [
+     0.2699698473869455,
+     0.49763402356134756
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 1,
+     "noise_alarms_per_hour": 18.0,
+     "noise_alarms_per_hour_ci": [
+      0.4557205437172178,
+      100.28958103690017
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.21851783990859988,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.06,
+     "noise_alarms": 2,
+     "noise_alarms_per_hour": 36.0,
+     "noise_alarms_per_hour_ci": [
+      4.3597670137913695,
+      130.04437801903129
+     ]
+    }
+   },
+   {
+    "model": "lstm-syscall",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4262,
+    "auc_ci": [
+     0.32280343614718615,
+     0.5340291636362562
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 1,
+     "noise_alarms_per_hour": 18.0,
+     "noise_alarms_per_hour_ci": [
+      0.4557205437172178,
+      100.28958103690017
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.21851783990859988,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 6,
+     "noise_alarms_per_hour": 108.0,
+     "noise_alarms_per_hour_ci": [
+      39.63409656283532,
+      235.07053240533634
+     ]
+    }
+   },
+   {
+    "model": "lstm-syscall",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5638,
+    "auc_ci": [
+     0.45064717648423,
+     0.6791681113791348
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 3,
+     "noise_alarms_per_hour": 54.0,
+     "noise_alarms_per_hour_ci": [
+      11.136098212120825,
+      157.81091525536183
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.21851783990859988,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 5,
+     "noise_alarms_per_hour": 90.0,
+     "noise_alarms_per_hour_ci": [
+      29.222755022131572,
+      210.0299774278081
+     ]
+    }
+   },
+   {
+    "model": "lstm-syscall",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5014,
+    "auc_ci": [
+     0.395305764351195,
+     0.6221745163582674
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 2,
+     "noise_alarms_per_hour": 36.0,
+     "noise_alarms_per_hour_ci": [
+      4.3597670137913695,
+      130.04437801903129
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.21851783990859988,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 2,
+     "noise_alarms_per_hour": 36.0,
+     "noise_alarms_per_hour_ci": [
+      4.3597670137913695,
+      130.04437801903129
+     ]
+    }
+   },
+   {
+    "model": "lstm-unified",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.4997375,
+    "auc_ci": [
+     0.4391720426925505,
+     0.5536875293012483
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 399,
+     "noise_alarms_per_hour": 1795.5,
+     "noise_alarms_per_hour_ci": [
+      1623.6240152294959,
+      1980.619508009589
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9998586177825929,
+     "tpr": 0.045,
+     "fpr_benign_script": 0.03,
+     "noise_alarms": 16,
+     "noise_alarms_per_hour": 72.0,
+     "noise_alarms_per_hour_ci": [
+      41.15422104138686,
+      116.92348918902422
+     ]
+    }
+   },
+   {
+    "model": "lstm-unified",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4882,
+    "auc_ci": [
+     0.36591359657721695,
+     0.6123898237179487
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9998586177825929,
+     "tpr": 0.04,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 3,
+     "noise_alarms_per_hour": 54.0,
+     "noise_alarms_per_hour_ci": [
+      11.136098212120825,
+      157.81091525536183
+     ]
+    }
+   },
+   {
+    "model": "lstm-unified",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4668,
+    "auc_ci": [
+     0.35712854853479853,
+     0.5863631810897436
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9998586177825929,
+     "tpr": 0.08,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 2,
+     "noise_alarms_per_hour": 36.0,
+     "noise_alarms_per_hour_ci": [
+      4.3597670137913695,
+      130.04437801903129
+     ]
+    }
+   },
+   {
+    "model": "lstm-unified",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5122,
+    "auc_ci": [
+     0.40076788410681047,
+     0.6310576811594203
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9998586177825929,
+     "tpr": 0.06,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 3,
+     "noise_alarms_per_hour": 54.0,
+     "noise_alarms_per_hour_ci": [
+      11.136098212120825,
+      157.81091525536183
+     ]
+    }
+   },
+   {
+    "model": "lstm-unified",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5474,
+    "auc_ci": [
+     0.4363602747942368,
+     0.6613091894782249
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 99,
+     "noise_alarms_per_hour": 1782.0,
+     "noise_alarms_per_hour_ci": [
+      1448.3216673755169,
+      2169.5210595567983
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9998586177825929,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 8,
+     "noise_alarms_per_hour": 144.0,
+     "noise_alarms_per_hour_ci": [
+      62.16897918147303,
+      283.73740596347966
+     ]
+    }
+   },
+   {
+    "model": "transformer-object",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.4088,
+    "auc_ci": [
+     0.3324711807042907,
+     0.4828822658481232
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 400,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1627.9033348401458,
+      1985.3399164350417
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9999996423721315,
+     "tpr": 0.005,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 67,
+     "noise_alarms_per_hour": 301.5,
+     "noise_alarms_per_hour_ci": [
+      233.65835876340242,
+      382.89434232508364
+     ]
+    }
+   },
+   {
+    "model": "transformer-object",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4266,
+    "auc_ci": [
+     0.31539062500000004,
+     0.5520900974025974
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9999996423721315,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 18,
+     "noise_alarms_per_hour": 324.0,
+     "noise_alarms_per_hour_ci": [
+      192.0229340471915,
+      512.0596848155037
+     ]
+    }
+   },
+   {
+    "model": "transformer-object",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.411,
+    "auc_ci": [
+     0.29709578804347825,
+     0.5320120018115942
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9999996423721315,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 12,
+     "noise_alarms_per_hour": 216.0,
+     "noise_alarms_per_hour_ci": [
+      111.61035195699992,
+      377.3085308671853
+     ]
+    }
+   },
+   {
+    "model": "transformer-object",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4068,
+    "auc_ci": [
+     0.29863287805520217,
+     0.5235365209278362
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9999996423721315,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 13,
+     "noise_alarms_per_hour": 234.0,
+     "noise_alarms_per_hour_ci": [
+      124.59514483806844,
+      400.1471265268597
+     ]
+    }
+   },
+   {
+    "model": "transformer-object",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.3956,
+    "auc_ci": [
+     0.2860164366883117,
+     0.5002253245048018
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9999996423721315,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 24,
+     "noise_alarms_per_hour": 432.0,
+     "noise_alarms_per_hour_ci": [
+      276.7905513843563,
+      642.7817566875578
+     ]
+    }
+   },
+   {
+    "model": "transformer-syscall",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.501525,
+    "auc_ci": [
+     0.4376082589285714,
+     0.567965383552307
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.09,
+     "fpr_benign_script": 0.145,
+     "noise_alarms": 50,
+     "noise_alarms_per_hour": 225.0,
+     "noise_alarms_per_hour_ci": [
+      166.9993368185784,
+      296.6344499895157
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.717284917831421,
+     "tpr": 0.03,
+     "fpr_benign_script": 0.01,
+     "noise_alarms": 13,
+     "noise_alarms_per_hour": 58.5,
+     "noise_alarms_per_hour_ci": [
+      31.14878620951711,
+      100.03678163171493
+     ]
+    }
+   },
+   {
+    "model": "transformer-syscall",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4522,
+    "auc_ci": [
+     0.3474133905296246,
+     0.5724930448717948
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.06,
+     "fpr_benign_script": 0.22,
+     "noise_alarms": 11,
+     "noise_alarms_per_hour": 198.0,
+     "noise_alarms_per_hour_ci": [
+      98.84088661026313,
+      354.2766932394352
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.717284917831421,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 2,
+     "noise_alarms_per_hour": 36.0,
+     "noise_alarms_per_hour_ci": [
+      4.3597670137913695,
+      130.04437801903129
+     ]
+    }
+   },
+   {
+    "model": "transformer-syscall",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4962,
+    "auc_ci": [
+     0.38402984144460867,
+     0.6117944914191088
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.1,
+     "noise_alarms": 13,
+     "noise_alarms_per_hour": 234.0,
+     "noise_alarms_per_hour_ci": [
+      124.59514483806844,
+      400.1471265268597
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.717284917831421,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 5,
+     "noise_alarms_per_hour": 90.0,
+     "noise_alarms_per_hour_ci": [
+      29.222755022131572,
+      210.0299774278081
+     ]
+    }
+   },
+   {
+    "model": "transformer-syscall",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5662,
+    "auc_ci": [
+     0.44737100758177667,
+     0.6775090144230769
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.22,
+     "fpr_benign_script": 0.06,
+     "noise_alarms": 11,
+     "noise_alarms_per_hour": 198.0,
+     "noise_alarms_per_hour_ci": [
+      98.84088661026313,
+      354.2766932394352
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.717284917831421,
+     "tpr": 0.08,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 5,
+     "noise_alarms_per_hour": 90.0,
+     "noise_alarms_per_hour_ci": [
+      29.222755022131572,
+      210.0299774278081
+     ]
+    }
+   },
+   {
+    "model": "transformer-syscall",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5166,
+    "auc_ci": [
+     0.4050389767237593,
+     0.6300807202881152
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.06,
+     "fpr_benign_script": 0.2,
+     "noise_alarms": 15,
+     "noise_alarms_per_hour": 270.0,
+     "noise_alarms_per_hour_ci": [
+      151.11695039009967,
+      445.32393968674523
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.717284917831421,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 1,
+     "noise_alarms_per_hour": 18.0,
+     "noise_alarms_per_hour_ci": [
+      0.4557205437172178,
+      100.28958103690017
+     ]
+    }
+   },
+   {
+    "model": "transformer-unified",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.498625,
+    "auc_ci": [
+     0.4378423929586039,
+     0.560358879167144
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.49,
+     "fpr_benign_script": 0.48,
+     "noise_alarms": 194,
+     "noise_alarms_per_hour": 873.0,
+     "noise_alarms_per_hour_ci": [
+      754.4699785990144,
+      1004.8675898659801
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9998859167099,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 20,
+     "noise_alarms_per_hour": 90.0,
+     "noise_alarms_per_hour_ci": [
+      54.97433813431775,
+      138.9977005620357
+     ]
+    }
+   },
+   {
+    "model": "transformer-unified",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.439,
+    "auc_ci": [
+     0.3238333333333333,
+     0.5548774642411557
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.54,
+     "fpr_benign_script": 0.56,
+     "noise_alarms": 49,
+     "noise_alarms_per_hour": 882.0,
+     "noise_alarms_per_hour_ci": [
+      652.5084554789246,
+      1166.0507746725293
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9998859167099,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.08,
+     "noise_alarms": 4,
+     "noise_alarms_per_hour": 72.0,
+     "noise_alarms_per_hour_ci": [
+      19.61757672527385,
+      184.3485961572665
+     ]
+    }
+   },
+   {
+    "model": "transformer-unified",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5022,
+    "auc_ci": [
+     0.3945393211479694,
+     0.6178534766179199
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.52,
+     "fpr_benign_script": 0.52,
+     "noise_alarms": 43,
+     "noise_alarms_per_hour": 774.0,
+     "noise_alarms_per_hour_ci": [
+      560.1476378154093,
+      1042.5729205869054
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9998859167099,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 5,
+     "noise_alarms_per_hour": 90.0,
+     "noise_alarms_per_hour_ci": [
+      29.222755022131572,
+      210.0299774278081
+     ]
+    }
+   },
+   {
+    "model": "transformer-unified",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5774,
+    "auc_ci": [
+     0.4607151369931754,
+     0.6935004561824729
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.54,
+     "fpr_benign_script": 0.44,
+     "noise_alarms": 50,
+     "noise_alarms_per_hour": 900.0,
+     "noise_alarms_per_hour_ci": [
+      667.9973472743136,
+      1186.5377999580628
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9998859167099,
+     "tpr": 0.04,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 6,
+     "noise_alarms_per_hour": 108.0,
+     "noise_alarms_per_hour_ci": [
+      39.63409656283532,
+      235.07053240533634
+     ]
+    }
+   },
+   {
+    "model": "transformer-unified",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4914,
+    "auc_ci": [
+     0.3825000652434887,
+     0.6087876944464276
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.36,
+     "fpr_benign_script": 0.4,
+     "noise_alarms": 52,
+     "noise_alarms_per_hour": 936.0,
+     "noise_alarms_per_hour_ci": [
+      699.0495696083021,
+      1227.4394713357121
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9998859167099,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 5,
+     "noise_alarms_per_hour": 90.0,
+     "noise_alarms_per_hour_ci": [
+      29.222755022131572,
+      210.0299774278081
+     ]
+    }
+   },
+   {
+    "model": "bert-object",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.5134875,
+    "auc_ci": [
+     0.422780074745675,
+     0.6093049417819609
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.915,
+     "fpr_benign_script": 0.97,
+     "noise_alarms": 400,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1627.9033348401458,
+      1985.3399164350417
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9992652535438539,
+     "tpr": 0.2,
+     "fpr_benign_script": 0.125,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      16.59995754351271
+     ]
+    }
+   },
+   {
+    "model": "bert-object",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5236,
+    "auc_ci": [
+     0.39772112428634165,
+     0.6380916425120773
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.86,
+     "fpr_benign_script": 0.98,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9992652535438539,
+     "tpr": 0.22,
+     "fpr_benign_script": 0.12,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "bert-object",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5228,
+    "auc_ci": [
+     0.4129351740696279,
+     0.6304391374024526
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.92,
+     "fpr_benign_script": 0.96,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9992652535438539,
+     "tpr": 0.2,
+     "fpr_benign_script": 0.12,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "bert-object",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5088,
+    "auc_ci": [
+     0.39436750723439434,
+     0.6230052083333333
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.96,
+     "fpr_benign_script": 0.98,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9992652535438539,
+     "tpr": 0.22,
+     "fpr_benign_script": 0.14,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "bert-object",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4978,
+    "auc_ci": [
+     0.3809144955411785,
+     0.6222440381456474
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.92,
+     "fpr_benign_script": 0.96,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9992652535438539,
+     "tpr": 0.16,
+     "fpr_benign_script": 0.12,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "bert-syscall",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.486125,
+    "auc_ci": [
+     0.43148532515768045,
+     0.5469941419749718
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.17,
+     "fpr_benign_script": 0.17,
+     "noise_alarms": 86,
+     "noise_alarms_per_hour": 387.0,
+     "noise_alarms_per_hour_ci": [
+      309.55004659876494,
+      477.9418517187624
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.7059402465820314,
+     "tpr": 0.055,
+     "fpr_benign_script": 0.055,
+     "noise_alarms": 23,
+     "noise_alarms_per_hour": 103.5,
+     "noise_alarms_per_hour_ci": [
+      65.61012166670105,
+      155.30081802674866
+     ]
+    }
+   },
+   {
+    "model": "bert-syscall",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4954,
+    "auc_ci": [
+     0.3842016681235431,
+     0.6208384867487529
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.16,
+     "fpr_benign_script": 0.18,
+     "noise_alarms": 20,
+     "noise_alarms_per_hour": 360.0,
+     "noise_alarms_per_hour_ci": [
+      219.897352537271,
+      555.9908022481428
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.7059402465820314,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.08,
+     "noise_alarms": 6,
+     "noise_alarms_per_hour": 108.0,
+     "noise_alarms_per_hour_ci": [
+      39.63409656283532,
+      235.07053240533634
+     ]
+    }
+   },
+   {
+    "model": "bert-syscall",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.419,
+    "auc_ci": [
+     0.30959563455973543,
+     0.5294987197777661
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.12,
+     "fpr_benign_script": 0.24,
+     "noise_alarms": 19,
+     "noise_alarms_per_hour": 342.0,
+     "noise_alarms_per_hour_ci": [
+      205.90634095860116,
+      534.0753642885406
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.7059402465820314,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 7,
+     "noise_alarms_per_hour": 126.0,
+     "noise_alarms_per_hour_ci": [
+      50.65853492735758,
+      259.6081565106428
+     ]
+    }
+   },
+   {
+    "model": "bert-syscall",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.563,
+    "auc_ci": [
+     0.4334418222053137,
+     0.6832833133253302
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.26,
+     "fpr_benign_script": 0.06,
+     "noise_alarms": 24,
+     "noise_alarms_per_hour": 432.0,
+     "noise_alarms_per_hour_ci": [
+      276.7905513843563,
+      642.7817566875578
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.7059402465820314,
+     "tpr": 0.14,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 8,
+     "noise_alarms_per_hour": 144.0,
+     "noise_alarms_per_hour_ci": [
+      62.16897918147303,
+      283.73740596347966
+     ]
+    }
+   },
+   {
+    "model": "bert-syscall",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4938,
+    "auc_ci": [
+     0.3845483363800066,
+     0.6091990848312925
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.14,
+     "fpr_benign_script": 0.2,
+     "noise_alarms": 23,
+     "noise_alarms_per_hour": 414.0,
+     "noise_alarms_per_hour_ci": [
+      262.4404866668042,
+      621.2032721069946
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.7059402465820314,
+     "tpr": 0.04,
+     "fpr_benign_script": 0.1,
+     "noise_alarms": 2,
+     "noise_alarms_per_hour": 36.0,
+     "noise_alarms_per_hour_ci": [
+      4.3597670137913695,
+      130.04437801903129
+     ]
+    }
+   },
+   {
+    "model": "bert-unified",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.4962625,
+    "auc_ci": [
+     0.4354997053578259,
+     0.5587901021080369
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.61,
+     "fpr_benign_script": 0.59,
+     "noise_alarms": 232,
+     "noise_alarms_per_hour": 1044.0,
+     "noise_alarms_per_hour_ci": [
+      913.9718566561011,
+      1187.33920252129
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9997292160987855,
+     "tpr": 0.035,
+     "fpr_benign_script": 0.05,
+     "noise_alarms": 25,
+     "noise_alarms_per_hour": 112.5,
+     "noise_alarms_per_hour_ci": [
+      72.80406831523197,
+      166.07219263888666
+     ]
+    }
+   },
+   {
+    "model": "bert-unified",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4342,
+    "auc_ci": [
+     0.32080431006493504,
+     0.5477576996380522
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.64,
+     "fpr_benign_script": 0.68,
+     "noise_alarms": 61,
+     "noise_alarms_per_hour": 1098.0,
+     "noise_alarms_per_hour_ci": [
+      839.8829980976856,
+      1410.4269344670495
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9997292160987855,
+     "tpr": 0.04,
+     "fpr_benign_script": 0.08,
+     "noise_alarms": 6,
+     "noise_alarms_per_hour": 108.0,
+     "noise_alarms_per_hour_ci": [
+      39.63409656283532,
+      235.07053240533634
+     ]
+    }
+   },
+   {
+    "model": "bert-unified",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5222,
+    "auc_ci": [
+     0.4133082096748776,
+     0.638845625
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.7,
+     "fpr_benign_script": 0.58,
+     "noise_alarms": 53,
+     "noise_alarms_per_hour": 954.0,
+     "noise_alarms_per_hour_ci": [
+      714.6114647824345,
+      1247.8554887256767
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9997292160987855,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.04,
+     "noise_alarms": 5,
+     "noise_alarms_per_hour": 90.0,
+     "noise_alarms_per_hour_ci": [
+      29.222755022131572,
+      210.0299774278081
+     ]
+    }
+   },
+   {
+    "model": "bert-unified",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5934,
+    "auc_ci": [
+     0.47999479791916766,
+     0.7029980271464646
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.66,
+     "fpr_benign_script": 0.56,
+     "noise_alarms": 60,
+     "noise_alarms_per_hour": 1080.0,
+     "noise_alarms_per_hour_ci": [
+      824.1537771001308,
+      1390.17408131958
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9997292160987855,
+     "tpr": 0.08,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 7,
+     "noise_alarms_per_hour": 126.0,
+     "noise_alarms_per_hour_ci": [
+      50.65853492735758,
+      259.6081565106428
+     ]
+    }
+   },
+   {
+    "model": "bert-unified",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4408,
+    "auc_ci": [
+     0.33650700336952966,
+     0.555862444409582
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 0.44,
+     "fpr_benign_script": 0.54,
+     "noise_alarms": 58,
+     "noise_alarms_per_hour": 1044.0,
+     "noise_alarms_per_hour_ci": [
+      792.7529702444956,
+      1349.6120954045023
+     ]
+    },
+    "calibrated": {
+     "threshold": 0.9997292160987855,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.08,
+     "noise_alarms": 7,
+     "noise_alarms_per_hour": 126.0,
+     "noise_alarms_per_hour_ci": [
+      50.65853492735758,
+      259.6081565106428
+     ]
+    }
+   },
+   {
+    "model": "deeplog-object",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.5340375,
+    "auc_ci": [
+     0.46690223425476196,
+     0.5935665269971898
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 400,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1627.9033348401458,
+      1985.3399164350417
+     ]
+    },
+    "calibrated": {
+     "threshold": 2.2787847518920903,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 29,
+     "noise_alarms_per_hour": 130.5,
+     "noise_alarms_per_hour_ci": [
+      87.39789811896571,
+      187.4197684736397
+     ]
+    }
+   },
+   {
+    "model": "deeplog-object",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.566,
+    "auc_ci": [
+     0.4419758570234114,
+     0.6796555600160579
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 2.2787847518920903,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 8,
+     "noise_alarms_per_hour": 144.0,
+     "noise_alarms_per_hour_ci": [
+      62.16897918147303,
+      283.73740596347966
+     ]
+    }
+   },
+   {
+    "model": "deeplog-object",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5844,
+    "auc_ci": [
+     0.4708313301282051,
+     0.6916223243677238
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 2.2787847518920903,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 7,
+     "noise_alarms_per_hour": 126.0,
+     "noise_alarms_per_hour_ci": [
+      50.65853492735758,
+      259.6081565106428
+     ]
+    }
+   },
+   {
+    "model": "deeplog-object",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4668,
+    "auc_ci": [
+     0.3569237364468431,
+     0.5856049096880132
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 2.2787847518920903,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 8,
+     "noise_alarms_per_hour": 144.0,
+     "noise_alarms_per_hour_ci": [
+      62.16897918147303,
+      283.73740596347966
+     ]
+    }
+   },
+   {
+    "model": "deeplog-object",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.499,
+    "auc_ci": [
+     0.3897904380401321,
+     0.6070828331332533
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 2.2787847518920903,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 6,
+     "noise_alarms_per_hour": 108.0,
+     "noise_alarms_per_hour_ci": [
+      39.63409656283532,
+      235.07053240533634
+     ]
+    }
+   },
+   {
+    "model": "deeplog-syscall",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.48545,
+    "auc_ci": [
+     0.42429592088721263,
+     0.5435902485994397
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 400,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1627.9033348401458,
+      1985.3399164350417
+     ]
+    },
+    "calibrated": {
+     "threshold": 5.740209579467774,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.005,
+     "noise_alarms": 2,
+     "noise_alarms_per_hour": 9.0,
+     "noise_alarms_per_hour_ci": [
+      1.0899417534478424,
+      32.51109450475782
+     ]
+    }
+   },
+   {
+    "model": "deeplog-syscall",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4966,
+    "auc_ci": [
+     0.3828284518455058,
+     0.6132500017052275
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 5.740209579467774,
+     "tpr": 0.04,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "deeplog-syscall",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.5262,
+    "auc_ci": [
+     0.4089796705640305,
+     0.641175532043401
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 5.740209579467774,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 1,
+     "noise_alarms_per_hour": 18.0,
+     "noise_alarms_per_hour_ci": [
+      0.4557205437172178,
+      100.28958103690017
+     ]
+    }
+   },
+   {
+    "model": "deeplog-syscall",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.417,
+    "auc_ci": [
+     0.3037436207829527,
+     0.5325314480205784
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 5.740209579467774,
+     "tpr": 0.0,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 1,
+     "noise_alarms_per_hour": 18.0,
+     "noise_alarms_per_hour_ci": [
+      0.4557205437172178,
+      100.28958103690017
+     ]
+    }
+   },
+   {
+    "model": "deeplog-syscall",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4946,
+    "auc_ci": [
+     0.3768017205690486,
+     0.6064806094851733
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 5.740209579467774,
+     "tpr": 0.02,
+     "fpr_benign_script": 0.0,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "deeplog-unified",
+    "path": "all",
+    "attack_windows": 200,
+    "benign_windows": 200,
+    "script_windows_skipped": 0,
+    "noise_windows": 400,
+    "scripts": 100,
+    "auc": 0.4807,
+    "auc_ci": [
+     0.4191752586983862,
+     0.5395948551650773
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 400,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1627.9033348401458,
+      1985.3399164350417
+     ]
+    },
+    "calibrated": {
+     "threshold": 5.034724712371827,
+     "tpr": 0.065,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 4,
+     "noise_alarms_per_hour": 18.0,
+     "noise_alarms_per_hour_ci": [
+      4.904394181318462,
+      46.08714903931663
+     ]
+    }
+   },
+   {
+    "model": "deeplog-unified",
+    "path": "syscall",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4486,
+    "auc_ci": [
+     0.32732034575193714,
+     0.5628375757575758
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 5.034724712371827,
+     "tpr": 0.06,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "deeplog-unified",
+    "path": "uring",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.543,
+    "auc_ci": [
+     0.4303920858115974,
+     0.6582951084767945
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 5.034724712371827,
+     "tpr": 0.06,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 0,
+     "noise_alarms_per_hour": 0.0,
+     "noise_alarms_per_hour_ci": [
+      0.0,
+      66.39983017405083
+     ]
+    }
+   },
+   {
+    "model": "deeplog-unified",
+    "path": "uringq",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.439,
+    "auc_ci": [
+     0.3232680061484409,
+     0.5594837393006179
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 5.034724712371827,
+     "tpr": 0.08,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 1,
+     "noise_alarms_per_hour": 18.0,
+     "noise_alarms_per_hour_ci": [
+      0.4557205437172178,
+      100.28958103690017
+     ]
+    }
+   },
+   {
+    "model": "deeplog-unified",
+    "path": "sqpoll",
+    "attack_windows": 50,
+    "benign_windows": 50,
+    "script_windows_skipped": 0,
+    "noise_windows": 100,
+    "scripts": 100,
+    "auc": 0.4898,
+    "auc_ci": [
+     0.3738904259991217,
+     0.5978392866493288
+    ],
+    "default": {
+     "threshold": 0.5,
+     "tpr": 1.0,
+     "fpr_benign_script": 1.0,
+     "noise_alarms": 100,
+     "noise_alarms_per_hour": 1800.0,
+     "noise_alarms_per_hour_ci": [
+      1464.5518425166165,
+      2189.282288263675
+     ]
+    },
+    "calibrated": {
+     "threshold": 5.034724712371827,
+     "tpr": 0.06,
+     "fpr_benign_script": 0.02,
+     "noise_alarms": 3,
+     "noise_alarms_per_hour": 54.0,
+     "noise_alarms_per_hour_ci": [
+      11.136098212120825,
+      157.81091525536183
+     ]
+    }
+   }
+  ]
+ },
+ "tests": [
+  {
+   "a": "cnn-object",
+   "b": "cnn-syscall",
+   "path": "syscall",
+   "n": 100,
+   "only_a_correct": 17,
+   "only_b_correct": 6,
+   "p": 0.03468966484069824,
+   "p_holm": 0.10406899452209473
+  },
+  {
+   "a": "cnn-object",
+   "b": "cnn-syscall",
+   "path": "uring",
+   "n": 100,
+   "only_a_correct": 6,
+   "only_b_correct": 5,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "cnn-object",
+   "b": "cnn-syscall",
+   "path": "uringq",
+   "n": 100,
+   "only_a_correct": 8,
+   "only_b_correct": 6,
+   "p": 0.79052734375,
+   "p_holm": 1.0
+  },
+  {
+   "a": "cnn-object",
+   "b": "cnn-syscall",
+   "path": "sqpoll",
+   "n": 100,
+   "only_a_correct": 14,
+   "only_b_correct": 3,
+   "p": 0.012725830078125,
+   "p_holm": 0.0509033203125
+  },
+  {
+   "a": "cnn-object",
+   "b": "cnn-unified",
+   "path": "syscall",
+   "n": 100,
+   "only_a_correct": 19,
+   "only_b_correct": 5,
+   "p": 0.006610751152038574,
+   "p_holm": 0.026443004608154297
+  },
+  {
+   "a": "cnn-object",
+   "b": "cnn-unified",
+   "path": "uring",
+   "n": 100,
+   "only_a_correct": 5,
+   "only_b_correct": 6,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "cnn-object",
+   "b": "cnn-unified",
+   "path": "uringq",
+   "n": 100,
+   "only_a_correct": 9,
+   "only_b_correct": 5,
+   "p": 0.4239501953125,
+   "p_holm": 0.847900390625
+  },
+  {
+   "a": "cnn-object",
+   "b": "cnn-unified",
+   "path": "sqpoll",
+   "n": 100,
+   "only_a_correct": 10,
+   "only_b_correct": 2,
+   "p": 0.03857421875,
+   "p_holm": 0.11572265625
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-syscall",
+   "path": "syscall",
+   "n": 100,
+   "only_a_correct": 11,
+   "only_b_correct": 8,
+   "p": 0.6476058959960938,
+   "p_holm": 0.6476058959960938
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-syscall",
+   "path": "uring",
+   "n": 100,
+   "only_a_correct": 7,
+   "only_b_correct": 13,
+   "p": 0.26317596435546875,
+   "p_holm": 0.5263519287109375
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-syscall",
+   "path": "uringq",
+   "n": 100,
+   "only_a_correct": 9,
+   "only_b_correct": 3,
+   "p": 0.14599609375,
+   "p_holm": 0.43798828125
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-syscall",
+   "path": "sqpoll",
+   "n": 100,
+   "only_a_correct": 15,
+   "only_b_correct": 5,
+   "p": 0.04138946533203125,
+   "p_holm": 0.165557861328125
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-unified",
+   "path": "syscall",
+   "n": 100,
+   "only_a_correct": 11,
+   "only_b_correct": 7,
+   "p": 0.480682373046875,
+   "p_holm": 0.96136474609375
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-unified",
+   "path": "uring",
+   "n": 100,
+   "only_a_correct": 7,
+   "only_b_correct": 8,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-unified",
+   "path": "uringq",
+   "n": 100,
+   "only_a_correct": 8,
+   "only_b_correct": 3,
+   "p": 0.2265625,
+   "p_holm": 0.6796875
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-unified",
+   "path": "sqpoll",
+   "n": 100,
+   "only_a_correct": 14,
+   "only_b_correct": 5,
+   "p": 0.063568115234375,
+   "p_holm": 0.2542724609375
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-syscall",
+   "path": "syscall",
+   "n": 100,
+   "only_a_correct": 16,
+   "only_b_correct": 5,
+   "p": 0.02660369873046875,
+   "p_holm": 0.106414794921875
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-syscall",
+   "path": "uring",
+   "n": 100,
+   "only_a_correct": 7,
+   "only_b_correct": 10,
+   "p": 0.629058837890625,
+   "p_holm": 0.6538791656494141
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-syscall",
+   "path": "uringq",
+   "n": 100,
+   "only_a_correct": 17,
+   "only_b_correct": 8,
+   "p": 0.10775214433670044,
+   "p_holm": 0.3232564330101013
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-syscall",
+   "path": "sqpoll",
+   "n": 100,
+   "only_a_correct": 16,
+   "only_b_correct": 10,
+   "p": 0.32693958282470703,
+   "p_holm": 0.6538791656494141
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-unified",
+   "path": "syscall",
+   "n": 100,
+   "only_a_correct": 14,
+   "only_b_correct": 6,
+   "p": 0.11531829833984375,
+   "p_holm": 0.461273193359375
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-unified",
+   "path": "uring",
+   "n": 100,
+   "only_a_correct": 8,
+   "only_b_correct": 13,
+   "p": 0.38331031799316406,
+   "p_holm": 0.5059126317501068
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-unified",
+   "path": "uringq",
+   "n": 100,
+   "only_a_correct": 15,
+   "only_b_correct": 8,
+   "p": 0.21003961563110352,
+   "p_holm": 0.5059126317501068
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-unified",
+   "path": "sqpoll",
+   "n": 100,
+   "only_a_correct": 17,
+   "only_b_correct": 9,
+   "p": 0.16863754391670227,
+   "p_holm": 0.5059126317501068
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-syscall",
+   "path": "syscall",
+   "n": 100,
+   "only_a_correct": 1,
+   "only_b_correct": 2,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-syscall",
+   "path": "uring",
+   "n": 100,
+   "only_a_correct": 0,
+   "only_b_correct": 0,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-syscall",
+   "path": "uringq",
+   "n": 100,
+   "only_a_correct": 1,
+   "only_b_correct": 6,
+   "p": 0.125,
+   "p_holm": 0.5
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-syscall",
+   "path": "sqpoll",
+   "n": 100,
+   "only_a_correct": 1,
+   "only_b_correct": 2,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-unified",
+   "path": "syscall",
+   "n": 100,
+   "only_a_correct": 4,
+   "only_b_correct": 2,
+   "p": 0.6875,
+   "p_holm": 1.0
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-unified",
+   "path": "uring",
+   "n": 100,
+   "only_a_correct": 2,
+   "only_b_correct": 0,
+   "p": 0.5,
+   "p_holm": 1.0
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-unified",
+   "path": "uringq",
+   "n": 100,
+   "only_a_correct": 1,
+   "only_b_correct": 4,
+   "p": 0.375,
+   "p_holm": 1.0
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-unified",
+   "path": "sqpoll",
+   "n": 100,
+   "only_a_correct": 2,
+   "only_b_correct": 2,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-syscall",
+   "path": "syscall",
+   "n": 100,
+   "only_a_correct": 13,
+   "only_b_correct": 5,
+   "p": 0.09625244140625,
+   "p_holm": 0.385009765625
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-syscall",
+   "path": "uring",
+   "n": 100,
+   "only_a_correct": 12,
+   "only_b_correct": 7,
+   "p": 0.359283447265625,
+   "p_holm": 1.0
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-syscall",
+   "path": "uringq",
+   "n": 100,
+   "only_a_correct": 10,
+   "only_b_correct": 13,
+   "p": 0.6776394844055176,
+   "p_holm": 1.0
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-syscall",
+   "path": "sqpoll",
+   "n": 100,
+   "only_a_correct": 13,
+   "only_b_correct": 8,
+   "p": 0.38331031799316406,
+   "p_holm": 1.0
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-unified",
+   "path": "syscall",
+   "n": 100,
+   "only_a_correct": 14,
+   "only_b_correct": 7,
+   "p": 0.18924713134765625,
+   "p_holm": 0.756988525390625
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-unified",
+   "path": "uring",
+   "n": 100,
+   "only_a_correct": 12,
+   "only_b_correct": 6,
+   "p": 0.237884521484375,
+   "p_holm": 0.756988525390625
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-unified",
+   "path": "uringq",
+   "n": 100,
+   "only_a_correct": 11,
+   "only_b_correct": 11,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-unified",
+   "path": "sqpoll",
+   "n": 100,
+   "only_a_correct": 12,
+   "only_b_correct": 7,
+   "p": 0.359283447265625,
+   "p_holm": 0.756988525390625
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-syscall",
+   "path": "syscall",
+   "n": 100,
+   "only_a_correct": 1,
+   "only_b_correct": 2,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-syscall",
+   "path": "uring",
+   "n": 100,
+   "only_a_correct": 0,
+   "only_b_correct": 1,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-syscall",
+   "path": "uringq",
+   "n": 100,
+   "only_a_correct": 0,
+   "only_b_correct": 0,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-syscall",
+   "path": "sqpoll",
+   "n": 100,
+   "only_a_correct": 0,
+   "only_b_correct": 1,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-unified",
+   "path": "syscall",
+   "n": 100,
+   "only_a_correct": 1,
+   "only_b_correct": 3,
+   "p": 0.625,
+   "p_holm": 1.0
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-unified",
+   "path": "uring",
+   "n": 100,
+   "only_a_correct": 1,
+   "only_b_correct": 3,
+   "p": 0.625,
+   "p_holm": 1.0
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-unified",
+   "path": "uringq",
+   "n": 100,
+   "only_a_correct": 1,
+   "only_b_correct": 4,
+   "p": 0.375,
+   "p_holm": 1.0
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-unified",
+   "path": "sqpoll",
+   "n": 100,
+   "only_a_correct": 1,
+   "only_b_correct": 3,
+   "p": 0.625,
+   "p_holm": 1.0
+  }
+ ],
+ "delta_auc": [
+  {
+   "a": "cnn-object",
+   "b": "cnn-syscall",
+   "path": "all",
+   "scripts": 100,
+   "windows": 400,
+   "delta_auc": 0.21739999999999998,
+   "ci": [
+    0.10921136752488654,
+    0.3246632934815335
+   ],
+   "p": 0.0,
+   "p_holm": 0.0
+  },
+  {
+   "a": "cnn-object",
+   "b": "cnn-syscall",
+   "path": "syscall",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.2926,
+   "ci": [
+    0.13901105346417847,
+    0.4385812537575416
+   ],
+   "p": 0.0,
+   "p_holm": 0.0
+  },
+  {
+   "a": "cnn-object",
+   "b": "cnn-syscall",
+   "path": "uring",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.1078,
+   "ci": [
+    -0.05078008975928194,
+    0.24823749699879935
+   ],
+   "p": 0.161,
+   "p_holm": 0.161
+  },
+  {
+   "a": "cnn-object",
+   "b": "cnn-syscall",
+   "path": "uringq",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.2026,
+   "ci": [
+    0.060399661835748804,
+    0.3482756224906719
+   ],
+   "p": 0.007,
+   "p_holm": 0.014
+  },
+  {
+   "a": "cnn-object",
+   "b": "cnn-syscall",
+   "path": "sqpoll",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.26400000000000007,
+   "ci": [
+    0.0874747421962096,
+    0.4327362292879531
+   ],
+   "p": 0.002,
+   "p_holm": 0.006
+  },
+  {
+   "a": "cnn-object",
+   "b": "cnn-unified",
+   "path": "all",
+   "scripts": 100,
+   "windows": 400,
+   "delta_auc": 0.21015,
+   "ci": [
+    0.0978613855950812,
+    0.32100625
+   ],
+   "p": 0.001,
+   "p_holm": 0.001
+  },
+  {
+   "a": "cnn-object",
+   "b": "cnn-unified",
+   "path": "syscall",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.243,
+   "ci": [
+    0.09340873224289717,
+    0.3905303030303029
+   ],
+   "p": 0.001,
+   "p_holm": 0.003
+  },
+  {
+   "a": "cnn-object",
+   "b": "cnn-unified",
+   "path": "uring",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.13740000000000002,
+   "ci": [
+    -0.029811209935897375,
+    0.3046951673464926
+   ],
+   "p": 0.098,
+   "p_holm": 0.098
+  },
+  {
+   "a": "cnn-object",
+   "b": "cnn-unified",
+   "path": "uringq",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.1754,
+   "ci": [
+    0.030820549242424302,
+    0.31492619775182795
+   ],
+   "p": 0.02,
+   "p_holm": 0.04
+  },
+  {
+   "a": "cnn-object",
+   "b": "cnn-unified",
+   "path": "sqpoll",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.30040000000000006,
+   "ci": [
+    0.13485130395825437,
+    0.46828701659306843
+   ],
+   "p": 0.0,
+   "p_holm": 0.0
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-syscall",
+   "path": "all",
+   "scripts": 100,
+   "windows": 400,
+   "delta_auc": 0.12267499999999998,
+   "ci": [
+    0.030847970008051544,
+    0.21502851140456175
+   ],
+   "p": 0.008,
+   "p_holm": 0.008
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-syscall",
+   "path": "syscall",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.15600000000000003,
+   "ci": [
+    -0.0022009464843630077,
+    0.31927707729468585
+   ],
+   "p": 0.057,
+   "p_holm": 0.228
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-syscall",
+   "path": "uring",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.07340000000000008,
+   "ci": [
+    -0.08994531249999999,
+    0.23303978959671484
+   ],
+   "p": 0.388,
+   "p_holm": 0.388
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-syscall",
+   "path": "uringq",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.14359999999999995,
+   "ci": [
+    -0.00481192476990796,
+    0.2897329891956782
+   ],
+   "p": 0.058,
+   "p_holm": 0.228
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-syscall",
+   "path": "sqpoll",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.10000000000000009,
+   "ci": [
+    -0.04778816384040566,
+    0.24613905885780846
+   ],
+   "p": 0.183,
+   "p_holm": 0.366
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-unified",
+   "path": "all",
+   "scripts": 100,
+   "windows": 400,
+   "delta_auc": 0.10421249999999993,
+   "ci": [
+    0.00921416906606388,
+    0.20268176176422617
+   ],
+   "p": 0.033,
+   "p_holm": 0.033
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-unified",
+   "path": "syscall",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.0898000000000001,
+   "ci": [
+    -0.07833338433292526,
+    0.2614838277800076
+   ],
+   "p": 0.288,
+   "p_holm": 0.636
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-unified",
+   "path": "uring",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.10500000000000004,
+   "ci": [
+    -0.05304054621848744,
+    0.25868855897710497
+   ],
+   "p": 0.212,
+   "p_holm": 0.636
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-unified",
+   "path": "uringq",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.12419999999999998,
+   "ci": [
+    -0.02003021208483395,
+    0.26862201298701294
+   ],
+   "p": 0.088,
+   "p_holm": 0.352
+  },
+  {
+   "a": "gru-object",
+   "b": "gru-unified",
+   "path": "sqpoll",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.07280000000000009,
+   "ci": [
+    -0.07698195657573383,
+    0.2208022088835534
+   ],
+   "p": 0.339,
+   "p_holm": 0.636
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-syscall",
+   "path": "all",
+   "scripts": 100,
+   "windows": 400,
+   "delta_auc": 0.14963750000000003,
+   "ci": [
+    0.044138869041193386,
+    0.24913953252542484
+   ],
+   "p": 0.003,
+   "p_holm": 0.003
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-syscall",
+   "path": "syscall",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.2146,
+   "ci": [
+    0.05888652146464648,
+    0.3733449519230769
+   ],
+   "p": 0.01,
+   "p_holm": 0.04
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-syscall",
+   "path": "uring",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.14139999999999997,
+   "ci": [
+    -0.019999349258452693,
+    0.2944650742673625
+   ],
+   "p": 0.087,
+   "p_holm": 0.261
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-syscall",
+   "path": "uringq",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.12540000000000007,
+   "ci": [
+    -0.025651095494005807,
+    0.27201057621540087
+   ],
+   "p": 0.09,
+   "p_holm": 0.261
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-syscall",
+   "path": "sqpoll",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.11480000000000001,
+   "ci": [
+    -0.044065299324896,
+    0.2718106521739127
+   ],
+   "p": 0.15,
+   "p_holm": 0.261
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-unified",
+   "path": "all",
+   "scripts": 100,
+   "windows": 400,
+   "delta_auc": 0.11877500000000002,
+   "ci": [
+    0.0246078099959936,
+    0.21440036546396932
+   ],
+   "p": 0.013,
+   "p_holm": 0.013
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-unified",
+   "path": "syscall",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.1094,
+   "ci": [
+    -0.05851684423769509,
+    0.281260146103896
+   ],
+   "p": 0.195,
+   "p_holm": 0.585
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-unified",
+   "path": "uring",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.1008,
+   "ci": [
+    -0.061420394791236003,
+    0.25182376217532454
+   ],
+   "p": 0.236,
+   "p_holm": 0.585
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-unified",
+   "path": "uringq",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.17700000000000005,
+   "ci": [
+    0.03801571527062638,
+    0.31272913921826967
+   ],
+   "p": 0.014,
+   "p_holm": 0.056
+  },
+  {
+   "a": "lstm-object",
+   "b": "lstm-unified",
+   "path": "sqpoll",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.06879999999999997,
+   "ci": [
+    -0.08485651472127315,
+    0.21335714285714277
+   ],
+   "p": 0.368,
+   "p_holm": 0.585
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-syscall",
+   "path": "all",
+   "scripts": 100,
+   "windows": 400,
+   "delta_auc": -0.092725,
+   "ci": [
+    -0.19639262974211422,
+    -0.00033570459433775955
+   ],
+   "p": 0.049,
+   "p_holm": 0.049
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-syscall",
+   "path": "syscall",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": -0.02560000000000001,
+   "ci": [
+    -0.19511742272179852,
+    0.141656912765106
+   ],
+   "p": 0.75,
+   "p_holm": 0.75
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-syscall",
+   "path": "uring",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": -0.0852,
+   "ci": [
+    -0.24962756322761942,
+    0.0754451780712284
+   ],
+   "p": 0.299,
+   "p_holm": 0.598
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-syscall",
+   "path": "uringq",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": -0.15940000000000004,
+   "ci": [
+    -0.30262172220392325,
+    -0.012014815837013337
+   ],
+   "p": 0.036,
+   "p_holm": 0.144
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-syscall",
+   "path": "sqpoll",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": -0.12099999999999994,
+   "ci": [
+    -0.26798630920673394,
+    0.029416204887752182
+   ],
+   "p": 0.11,
+   "p_holm": 0.33
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-unified",
+   "path": "all",
+   "scripts": 100,
+   "windows": 400,
+   "delta_auc": -0.08982499999999999,
+   "ci": [
+    -0.18748282944513397,
+    -0.0021075859574942683
+   ],
+   "p": 0.047,
+   "p_holm": 0.047
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-unified",
+   "path": "syscall",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": -0.012400000000000022,
+   "ci": [
+    -0.178264291707797,
+    0.1497659933538632
+   ],
+   "p": 0.877,
+   "p_holm": 0.877
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-unified",
+   "path": "uring",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": -0.0912,
+   "ci": [
+    -0.25563966256678305,
+    0.0632467244912896
+   ],
+   "p": 0.245,
+   "p_holm": 0.621
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-unified",
+   "path": "uringq",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": -0.17060000000000003,
+   "ci": [
+    -0.30216112209046986,
+    -0.03893668004817345
+   ],
+   "p": 0.008,
+   "p_holm": 0.032
+  },
+  {
+   "a": "transformer-object",
+   "b": "transformer-unified",
+   "path": "sqpoll",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": -0.0958,
+   "ci": [
+    -0.24872288830773065,
+    0.05569509893920851
+   ],
+   "p": 0.207,
+   "p_holm": 0.621
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-syscall",
+   "path": "all",
+   "scripts": 100,
+   "windows": 400,
+   "delta_auc": 0.027362500000000012,
+   "ci": [
+    -0.08832569590336137,
+    0.13958934367451686
+   ],
+   "p": 0.671,
+   "p_holm": 0.671
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-syscall",
+   "path": "syscall",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.028199999999999947,
+   "ci": [
+    -0.13225290116046418,
+    0.184597208129246
+   ],
+   "p": 0.712,
+   "p_holm": 1.0
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-syscall",
+   "path": "uring",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.10380000000000006,
+   "ci": [
+    -0.05840212584714444,
+    0.2585350298288725
+   ],
+   "p": 0.23,
+   "p_holm": 0.92
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-syscall",
+   "path": "uringq",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": -0.054199999999999915,
+   "ci": [
+    -0.21154211684673865,
+    0.10772609032025628
+   ],
+   "p": 0.53,
+   "p_holm": 1.0
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-syscall",
+   "path": "sqpoll",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.0040000000000000036,
+   "ci": [
+    -0.1652145898937474,
+    0.17014894971749314
+   ],
+   "p": 0.951,
+   "p_holm": 1.0
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-unified",
+   "path": "all",
+   "scripts": 100,
+   "windows": 400,
+   "delta_auc": 0.01722499999999999,
+   "ci": [
+    -0.09509499148854617,
+    0.13172313473296401
+   ],
+   "p": 0.782,
+   "p_holm": 0.782
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-unified",
+   "path": "syscall",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.08939999999999998,
+   "ci": [
+    -0.0654331444116108,
+    0.24430333935972068
+   ],
+   "p": 0.256,
+   "p_holm": 1.0
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-unified",
+   "path": "uring",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.0006000000000000449,
+   "ci": [
+    -0.15114458562452737,
+    0.1550629456903678
+   ],
+   "p": 0.973,
+   "p_holm": 1.0
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-unified",
+   "path": "uringq",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": -0.08460000000000001,
+   "ci": [
+    -0.24121200487012984,
+    0.08321009740259729
+   ],
+   "p": 0.314,
+   "p_holm": 1.0
+  },
+  {
+   "a": "bert-object",
+   "b": "bert-unified",
+   "path": "sqpoll",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.056999999999999995,
+   "ci": [
+    -0.10236523758210181,
+    0.21158986727118695
+   ],
+   "p": 0.457,
+   "p_holm": 1.0
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-syscall",
+   "path": "all",
+   "scripts": 100,
+   "windows": 400,
+   "delta_auc": 0.04858750000000006,
+   "ci": [
+    -0.0033209536773989674,
+    0.09656555784822216
+   ],
+   "p": 0.066,
+   "p_holm": 0.066
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-syscall",
+   "path": "syscall",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.06939999999999996,
+   "ci": [
+    -0.02918764508438418,
+    0.16482646464646444
+   ],
+   "p": 0.168,
+   "p_holm": 0.664
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-syscall",
+   "path": "uring",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.05820000000000003,
+   "ci": [
+    -0.020751304939327454,
+    0.13748558272946856
+   ],
+   "p": 0.166,
+   "p_holm": 0.664
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-syscall",
+   "path": "uringq",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.04980000000000001,
+   "ci": [
+    -0.045458181818181835,
+    0.16179232384687686
+   ],
+   "p": 0.326,
+   "p_holm": 0.664
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-syscall",
+   "path": "sqpoll",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.004400000000000015,
+   "ci": [
+    -0.09120060821980953,
+    0.10071113782051276
+   ],
+   "p": 0.898,
+   "p_holm": 0.898
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-unified",
+   "path": "all",
+   "scripts": 100,
+   "windows": 400,
+   "delta_auc": 0.05333750000000004,
+   "ci": [
+    -0.008318664406300668,
+    0.11215634753513837
+   ],
+   "p": 0.092,
+   "p_holm": 0.092
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-unified",
+   "path": "syscall",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.11739999999999995,
+   "ci": [
+    0.011495074029611797,
+    0.22824346755193825
+   ],
+   "p": 0.038,
+   "p_holm": 0.152
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-unified",
+   "path": "uring",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.04139999999999999,
+   "ci": [
+    -0.04833435367322361,
+    0.13448742395701446
+   ],
+   "p": 0.365,
+   "p_holm": 1.0
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-unified",
+   "path": "uringq",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.02779999999999999,
+   "ci": [
+    -0.08343753901560626,
+    0.14393105639238454
+   ],
+   "p": 0.594,
+   "p_holm": 1.0
+  },
+  {
+   "a": "deeplog-object",
+   "b": "deeplog-unified",
+   "path": "sqpoll",
+   "scripts": 100,
+   "windows": 100,
+   "delta_auc": 0.009199999999999986,
+   "ci": [
+    -0.09215078654741772,
+    0.1189477723378212
+   ],
+   "p": 0.888,
+   "p_holm": 1.0
+  }
+ ],
+ "note": "AUC intervals and delta_auc resample whole scripts; McNemar treats windows as independent"
+}

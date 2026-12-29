@@ -86,6 +86,7 @@ Experiment scripts:
 | `experiments/watch_eval.py` | the live detector judged window by window: calibrated thresholds, window AUC, false alarms per hour |
 | `experiments/live_tests.py` | do two views differ in live windows, on all paths and on the queued ones: bootstrap over whole scripts, Holm-adjusted over the detectors |
 | `experiments/no_counts.py` | LR and RF on the object view without operation counts, in live windows |
+| `experiments/cut_check.py` | how much of a script a sequence model still reads in a live window |
 
 ## Data
 
@@ -106,6 +107,14 @@ Experiment scripts:
 `./laptop.sh score` recomputes the results in `docs/results/laptop/` from them, except the sequence models (Colab) and the
 overhead (a measurement); it skips what exists, so remove a result first to see it made again;
 [`EXPERIMENTS.md`](EXPERIMENTS.md) lists the command behind each one.
+
+### KVM guest on the laptop (Ubuntu, kernel 7.0, eBPF sensor)
+
+| File | What | Rows |
+|---|---|---|
+| `data/kvm_train.jsonl.gz`, `kvm_test.jsonl.gz` | 1,000 + 1,000 scripts (seeds from 1400001) and 500 + 500 (from 1500001) | 8,000 / 4,000 |
+| `data/kvm_watch.jsonl.gz` | live windows, 300 test scripts, backgrounds none and fio (seeds from 1210001) | 2,688 |
+| `data/kvm_watch_build.jsonl.gz` | live windows, 100 test scripts beside a compiler (from 1240001) | 896 |
 
 ### Emulated VM (kernel 7.0, eBPF sensor)
 
@@ -208,6 +217,43 @@ These windows replace a first set of 36 scripts (0.14.2 and before; its summarie
 recordings in training, and we wrongly read this as "no gain from grouping". The size of the new set and its seeds were fixed before it was recorded.
 On the first set, without io_uring recordings in training, the object view differed from the unified view by -0.06 (LR),
 0.00 (RF) and 0.06 (XGBoost) in AUC, and every 95% interval held zero.
+
+**A second system and a background never seen.** The same frozen models, AUC on the worst path, on 300 new scripts recorded in a
+KVM guest (Ubuntu, kernel 7.0), and on 100 recorded there beside a compiler in a loop. fio is in the training data, the compiler is not.
+
+| Trained on | Detector | `unified`: laptop | KVM | compiler | `object`: laptop | KVM | compiler |
+|---|---|---|---|---|---|---|---|
+| syscall path | LR | 0.70 | 0.74 | 0.72 | 0.85 | 0.85 | 0.88 |
+| syscall path | RF | 0.72 | 0.75 | 0.74 | 0.84 | 0.82 | 0.82 |
+| syscall path | XGBoost | 0.76 | 0.74 | 0.75 | 0.81 | 0.84 | 0.83 |
+| syscall path | CNN | 0.76 | 0.80 | 0.42 | 0.84 | 0.86 | 0.58 |
+| syscall path | GRU | 0.84 | 0.84 | 0.48 | 0.86 | 0.86 | 0.53 |
+| syscall path | LSTM | 0.82 | 0.85 | 0.43 | 0.83 | 0.84 | 0.55 |
+| syscall path | Transformer | 0.51 | 0.51 | 0.44 | 0.73 | 0.73 | 0.56 |
+| syscall path | BERT | 0.52 | 0.51 | 0.44 | 0.77 | 0.78 | 0.38 |
+| syscall path | DeepLog | 0.46 | 0.49 | 0.38 | 0.71 | 0.73 | 0.50 |
+| syscall path | LR, no counts | | | | 0.90 | 0.89 | 0.89 |
+| syscall path | RF, no counts | | | | 0.87 | 0.85 | 0.86 |
+| every path | LR | 0.86 | 0.90 | 0.83 | 0.84 | 0.84 | 0.88 |
+| every path | RF | 0.90 | 0.91 | 0.78 | 0.86 | 0.87 | 0.86 |
+| every path | XGBoost | 0.92 | 0.93 | 0.87 | 0.82 | 0.83 | 0.86 |
+| every path | CNN | 0.95 | 0.96 | 0.38 | 0.83 | 0.86 | 0.61 |
+| every path | GRU | 0.90 | 0.90 | 0.46 | 0.89 | 0.89 | 0.56 |
+| every path | LSTM | 0.98 | 0.98 | 0.47 | 0.86 | 0.86 | 0.57 |
+| every path | Transformer | 0.52 | 0.53 | 0.44 | 0.77 | 0.76 | 0.40 |
+| every path | BERT | 0.55 | 0.54 | 0.43 | 0.70 | 0.72 | 0.50 |
+| every path | DeepLog | 0.54 | 0.51 | 0.44 | 0.70 | 0.74 | 0.47 |
+| every path | LR, no counts | | | | 0.92 | 0.90 | 0.89 |
+| every path | RF, no counts | | | | 0.87 | 0.83 | 0.88 |
+
+- Beside fio the guest repeats the laptop: the object view beats the syscall view for all nine detectors.
+- Beside the compiler the unified view loses its lead, and **every sequence model fails** (at most 0.67 over all paths). It reads only both
+  ends of a window, and the compiler's later processes push the script out: [`cut_check.py`](experiments/cut_check.py) finds none of its ring
+  requests left in 60 of 60 windows. LR, RF and XGBoost read the whole window and keep 0.84 to 0.89 over all paths on the object view.
+- Thresholds carry over less well. The LSTM on the unified view raises 5% false alarms on benign scripts on the laptop and 12% in the guest,
+  where it also alarms on 17% of the windows that hold only fio.
+
+Results: [`docs/results/kvm`](docs/results/kvm) (with the protocol fixed before the recording) and [`docs/results/kvm_build`](docs/results/kvm_build).
 
 **Ways around the hooks.** Share of attacks caught at 5% false alarms by the RF on the object view:
 

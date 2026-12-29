@@ -1,0 +1,18 @@
+[
+ {
+  "data": "data/kvm_watch.jsonl.gz",
+  "background": "fio-psync",
+  "windows": 60,
+  "requests_median": 284.0,
+  "read_median": 180.0,
+  "windows_with_none_read": 0
+ },
+ {
+  "data": "data/kvm_watch_build.jsonl.gz",
+  "background": "build",
+  "windows": 60,
+  "requests_median": 299.5,
+  "read_median": 0.0,
+  "windows_with_none_read": 60
+ }
+]

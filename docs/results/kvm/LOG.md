@@ -1,0 +1,67 @@
+# Replication Execution Log (`results/kvm/LOG.md`)
+
+- **2026-12-28 23:49 (+07:00) — Phase 0 completed:**
+  - Verified git tag `v0.15.1` (`bfb78b9676c65d2a5a24b4eb330c67eb9bc20e4f`) and clean `git status --short`.
+  - Verified `/dev/kvm` read/write access for user `pantheon`, QEMU `11.2.0`, `xorrisofs` `1.5.8.pl02`, 250 GiB free on `/home`.
+  - Verified `.venv/bin/python` (Python `3.12.10`) packages match `requirements-paper.txt` (`numpy 2.5.5`, `scipy 1.18.1`, `scikit-learn 1.10.0`, `xgboost 3.5.0`, `joblib 1.6.0`, `matplotlib 3.11.2`).
+  - Verified all 18 models in `models/syscall/` and `models/all/` exist; saved SHA-256 hashes of all 30 model files under `models/` to `results/kvm/models.sha256`.
+  - Note on guest RAM: Host `MemTotal` is `16,116,668 kB` (`15.37 GiB`, < 16 GiB usable) with ~5.5 GiB active on host; guest RAM set to `6144 MiB` (6 GB) as agreed with user and pre-registered in `PROTOCOL.md`.
+  - User confirmed full end-to-end unattended execution; host AC power verified online (`AC/online=1`, battery `Full`).
+- **2026-12-28 23:54 (+07:00) — Phase 1 completed:**
+  - Created `results/kvm/PROTOCOL.md` and locked its SHA-256 in `results/kvm/PROTOCOL.sha256`.
+- **2026-12-28 23:58–00:02 (+07:00) — Phase 2 guest build & test note:**
+  - Verified SHA-256 of `ubuntu-26.04-server-cloudimg-amd64.img` (`3deac6366b7ab3a2f0c60e96292362ec707ea245c8a5d3cbdff02f5afaa6f1c0`) against official `SHA256SUMS`.
+  - Booted Ubuntu 26.04.1 LTS (`7.0.0-48-generic`) with 4 vCPUs, 6144 MiB RAM, 30 GB virtio disk, SSH forwarded on `127.0.0.1:2222` only (`systemd-detect-virt` = `kvm`).
+  - `/sys/kernel/security/lsm` already included `bpf` (`lockdown,capability,landlock,yama,apparmor,bpf,ima,evm`) out of the box; `/proc/sys/kernel/io_uring_disabled` = `0`.
+  - Exported `v0.15.1` via `git archive v0.15.1 -- . ':(exclude)data'` into `~/deadringer` in guest (verified no `.git`, no `models`, no `data`).
+  - `make && make sensor` succeeded; `sudo python3 -m deadringer check` reported `[ok]` on all 11 required and eBPF items.
+  - `python3 -m pytest -q tests` in guest: 53 passed, 9 skipped (optional `torch`/`playwright`), 1 failed (`tests/test_cross_machine.py::test_cross_machine_never_trains_on_the_held_out_family` raised `FileNotFoundError` for `data/laptop_test.jsonl.gz` because `data/` is excluded from the guest archive as required and `test_cross_machine.py` has no `pytest.skip` check when `data/` is absent). No code was modified.
+  - Smoke test (`collect -n 5 --first-seed 1490001 -o data/smoke.jsonl.gz`) recorded 40 episodes (10 per path); verified every episode has `l:` LSM hook events and all `uring`/`uringq`/`sqpoll` episodes have `u:` io_uring events; deleted `data/smoke.jsonl.gz`.
+  - Powered off guest cleanly and created qcow2 snapshot `clean-phase2`.
+- **2026-12-29 00:07–01:58 (+07:00) — Phase 3 recordings completed inside guest `tmux`:**
+  - `data/kvm_train.jsonl.gz` (`-n 1000 --first-seed 1400001`): 8,000 episodes recorded, no errors.
+  - `data/kvm_test.jsonl.gz` (`-n 500 --first-seed 1500001`): 4,000 episodes recorded, no errors.
+  - Live seeds verified against Phase 1 protocol table prior to starting `watch_eval.py record` (`none`: 1210001 / 1310001; `fio-psync`: 1220001 / 1320001; `fio-uring`: 1230001 / 1330001 — all matched).
+  - `data/kvm_watch_none.jsonl.gz`: 448/448 trials (896 windows), **0 trials dropped** for lost kernel events.
+  - `data/kvm_watch_fio-psync.jsonl.gz`: 448/448 trials (896 windows), **0 trials dropped** for lost kernel events.
+  - `data/kvm_watch_fio-uring.jsonl.gz`: 448/448 trials (896 windows), **0 trials dropped** for lost kernel events.
+  - Merged `data/kvm_watch.jsonl.gz`: 1,344 trials (2,688 windows), **0 trials dropped** across all live recordings. None of the recordings required repetition.
+  - Verified all 6 `data/kvm_*.jsonl.gz` files with `deadringer.collect.load` in guest and host (8,000 train episodes; 4,000 test episodes; 896 windows per background; 2,688 merged windows).
+  - Copied `data/kvm_*.jsonl.gz` to `~/deadringer/data/` and guest logs to `results/kvm/guest_logs/`; verified SHA-256 checksums match identically on guest and host.
+  - Powered off guest VM cleanly (leaving VM disk and snapshot intact in `~/vm/deadringer-kvm`) to free host RAM before Phase 4 scoring.
+- **2026-12-29 02:01–02:49 (+07:00) — Phase 4 host scoring completed:**
+  - Ran `deadringer evaluate` -> `results/kvm/paired/`
+  - Ran `experiments/cross_machine.py` -> `results/kvm/cross_machine.json`
+  - Ran `experiments/watch_eval.py score` for `models/syscall/*.joblib` and `models/all/*.joblib` (`--fpr 0.05`) -> `results/kvm/watch_eval_syscall/` and `results/kvm/watch_eval_all/`
+  - Ran `experiments/no_counts.py` -> `results/kvm/no_counts.json` (and `results/kvm/no_counts_scores.csv`)
+  - Verified `git status --short` shows zero modified tracked files, and verified `results/kvm/models.sha256` and `results/kvm/PROTOCOL.sha256` pass `sha256sum -c`.
+- **2026-12-29 02:51 (+07:00) — Phase 5 completed:**
+  - Wrote `results/kvm/REPORT.md` with exact metrics and intervals from `docs/results/` and `results/kvm/`.
+  - Packaged `data/kvm_*.jsonl.gz`, all of `results/kvm/` (including `guest_logs/`), and root `SHA256SUMS` into `~/deadringer-kvm-results.zip`.
+  - Left guest VM disk and `clean-phase2` snapshot intact in `~/vm/deadringer-kvm` (powered off).
+
+---
+
+## Build-Background Extension (`v0.15.2`, `data/kvm_watch_build.jsonl.gz`)
+
+- **2026-12-29 05:31 (+07:00) — Phase A completed on host:**
+  - Verified clean `git status --short` (only untracked `data/kvm_*.jsonl.gz` files); confirmed tag `v0.15.2` (`632e045 Merge pull request #15 from 1337strike/feat/build-background`, already checked out on host; `git fetch origin --tags` rejected clobbering older tag `v0.10.0`, left untouched).
+  - Verified all 30 model files pass `sha256sum -c results/kvm/models.sha256` and saved `results/kvm/build/models_before.sha256`.
+  - Verified `.venv/bin/python` matches `requirements-paper.txt` (`numpy 2.5.5`, `scipy 1.18.1`, `scikit-learn 1.10.0`, `xgboost 3.5.0`, `joblib 1.6.0`, `matplotlib 3.11.2`).
+  - Exported `/tmp/deadringer-build-bg.tar` from `v0.15.2` excluding `data` and `docs`; verified `experiments/watch_eval.py` present and `.git/`, `data/`, `docs/` absent.
+- **2026-12-29 05:32 (+07:00) — Phase B completed in guest:**
+  - Booted `~/vm/deadringer-kvm` (`systemd-detect-virt` = `kvm`, kernel `7.0.0-48-generic`, `bpf` in `/sys/kernel/security/lsm`, `io_uring_disabled` = `0`).
+  - Unpacked `/tmp/deadringer-build-bg.tar` into fresh `~/deadringer-build/` (leaving `~/deadringer` untouched); built `build/workload` and `build/sensor`; all 11 required & eBPF lines in `sudo python3 -m deadringer check` returned `[ok]`; `cc` (`15.2.0`) 3-second compile loop smoke test produced `/tmp/bg/b.o` (`1280` bytes ELF relocatable) and cleaned up `/tmp/bg`.
+- **2026-12-29 05:34–06:11 (+07:00) — Phase C recording completed inside guest `tmux`:**
+  - Verified seeds (`first-seed=1240001`, `cal-seed=1340001`, `n=50`, `n-cal=12`, disjoint from all earlier recordings).
+  - Recorded `data/kvm_watch_build.jsonl.gz` (`--backgrounds build`): `448/448` trials (`896` windows: `800` test + `96` calibration), **0 trials dropped** for lost kernel events.
+  - Verified `data/kvm_watch_build.jsonl.gz` (`896` windows: `800` test, `96` calibration; all `background="build"`, `kernel="7.0.0-48-generic"`), SHA-256 `ab57e61a82c8e58c719a5e8c6a8dd9981151abf87533d0b4d1d15801d0f4045c` matched on guest and host, and full `deadringer.collect.load` verified on host (`results/kvm/build/event_volume.json`: median ~66,943 events/window).
+  - Powered off guest VM cleanly (leaving VM intact in `~/vm/deadringer-kvm`) prior to Phase D host scoring.
+- **2026-12-29 06:13–07:00 (+07:00) — Phase D host scoring completed:**
+  - Ran `watch_eval.py score` for `models/syscall/*.joblib` -> `results/kvm/build/watch_eval_syscall/`
+  - Note: IDE window briefly restarted after `watch_eval_syscall` completed; resumed cleanly from `watch_eval.py score` for `models/all/*.joblib` -> `results/kvm/build/watch_eval_all/` and `no_counts.py` -> `results/kvm/build/no_counts.json` (and `results/kvm/build/no_counts_scores.csv`).
+  - Verified `git status --short` shows zero modified tracked files and `sha256sum -c results/kvm/build/models_before.sha256` passed for all 30 model files.
+- **2026-12-29 07:02 (+07:00) — Phase E completed:**
+  - Wrote `results/kvm/build/REPORT.md`.
+  - Packaged `~/deadringer-kvm-build-results.zip` (build-background deliverables + `SHA256SUMS`) and `~/deadringer-kvm-all-results.zip` (combined archive containing all Phase 0–5 and Phase A–E datasets, results, logs, and `SHA256SUMS`).
+  - Left guest VM intact (powered off) in `~/vm/deadringer-kvm`.

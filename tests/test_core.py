@@ -777,3 +777,13 @@ def test_background_cmd_build_and_fio():
     assert "--ioengine=psync" in background_cmd("fio-psync", "/tmp/bg", 2000)
     b = background_cmd("build", "/tmp/bg", 2000)
     assert b.endswith("&") and "cc -O2" in b and "/tmp/bg/b.c" in b and "io_uring" not in b
+
+
+def test_cut_check_keeps_what_the_model_reads():
+    from experiments.cut_check import fold_index, ring_requests
+    x = list("aaaabababc")
+    assert "".join(x[i] for i in fold_index(x)) == "aababc"
+    ep = {"events": ["u:READ"] * 3 + [f"s:n{i}" for i in range(3000)], "procs": [1] * 3 + [0] * 1500 + [2] * 1500,
+          "objects": [0] * 3003}
+    assert ring_requests(ep) == (3, 0)  # processes 0 and 2 fill both halves
+    assert ring_requests({**ep, "procs": [2] * 3 + [0] * 1500 + [1] * 1500})[1] == 2  # last, folded to two
