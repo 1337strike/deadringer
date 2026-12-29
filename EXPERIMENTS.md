@@ -37,7 +37,7 @@ do not contain `laptop.sh`, `paper.py` or the results.
 | Fig. 2 (LR, RF), refits, McNemar, unseen families | E1 `deadringer evaluate` | `results/laptop/` |
 | Fig. 2 (other detectors) | E5 `deep_models.py` | `results/deep_models.json` |
 | Real programs | E2, E2b `real_programs.py` | `results/laptop_real*.json`, `results/real2_*.json` |
-| Table III, live windows | E6b `watch_eval.py`, models of E6; tests: `live_tests.py`; rows without counts: `no_counts.py` | `results/watch_eval*/`, `live_tests.json`, `no_counts.json` |
+| Table III, live windows | E6b `watch_eval.py`, models of E6; tests: `live_tests.py`; rows without counts: `no_counts.py`; the cut: `cut_check.py` | `results/watch_eval*/`, `live_tests.json`, `no_counts.json`; the same in `docs/results/kvm`, `kvm_build` |
 | Table I and the public datasets | E4 `public_data.py` (`retrain` for the third value) | `docs/results/` |
 | Table II, ablation: hooks, grouping, order | E1c `ablation.py` | `docs/results/laptop/ablation.json` |
 | Other machine; unseen attack family | E1b `cross_machine.py` | `docs/results/cross_machine.json` |
@@ -380,8 +380,8 @@ io_uring). It is off by default; recorded on its own and scored with the frozen 
 
 ```bash
 sudo python experiments/watch_eval.py record -n 50 --n-cal 12 --backgrounds build \
-     --first-seed 1240001 --cal-seed 1340001 -o data/laptop_watch_build.jsonl.gz       # root, ~37 min
-python experiments/watch_eval.py score data/laptop_watch_build.jsonl.gz -m models/syscall/*.joblib --fpr 0.05 \
+     --first-seed 1240001 --cal-seed 1340001 -o data/kvm_watch_build.jsonl.gz       # root, ~37 min
+python experiments/watch_eval.py score data/kvm_watch_build.jsonl.gz -m models/syscall/*.joblib --fpr 0.05 \
      -o results/watch_build_syscall
 ```
 

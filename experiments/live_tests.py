@@ -10,6 +10,9 @@ with the unified view and with the full object view.
 An attacker picks the path, so the object and the unified view are also compared on the queued paths alone
 (`uringq` and `sqpoll`).
 
+With the scores that `no_counts.py` saves, LR and RF are compared with and without the operation counts, four tests in one
+Holm family.
+
 One script runs on all four paths, so its windows are resampled together. A p-value is twice the share of
 resamples on the other side of zero, and at least one over their number.
 """
@@ -88,7 +91,7 @@ def main():
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("-o", "--out", type=Path)
     a = p.parse_args()
-    res, rng = {"resamples": a.n, "views": [], "queued": [], "ablation": []}, np.random.default_rng(a.seed)
+    res, rng = {"resamples": a.n, "views": [], "queued": [], "counts": [], "ablation": []}, np.random.default_rng(a.seed)
     for regime, dirs in SOURCES.items():
         y, s, script = read([a.results / d / "window_scores.csv" for d in dirs], lambda r: r["model"],
                             lambda r: r["kind"] == "script")
@@ -103,6 +106,17 @@ def main():
         point, boot = resampled(y, s, script, rng, a.n)
         res["queued"] += [{"train": regime, "scripts": len(set(script)), "windows": len(y), **r} for r in adjust(
             [difference(f"{d}-object", f"{d}-unified", point, boot) for d in DETECTORS if f"{d}-object" in s])]
+    f = a.results / "no_counts_scores.csv"
+    if f.exists():
+        for regime, dirs in SOURCES.items():
+            y, s, script = read([a.results / dirs[0] / "window_scores.csv"], lambda r: r["model"], lambda r: r["kind"] == "script")
+            y2, s2, script2 = read([f], lambda r: r["detector"].lower() + "-nocount",
+                                   lambda r: r["train"] == regime and r["stage"] == "test" and r["kind"] == "script")
+            assert (y == y2).all() and script == script2
+            s = {**{m: v for m, v in s.items() if m in ("lr-object", "rf-object")}, **s2}
+            point, boot = resampled(y, s, script, np.random.default_rng(a.seed), a.n)
+            res["counts"] += [{"train": regime, **difference(f"{d}-nocount", f"{d}-object", point, boot)} for d in ("lr", "rf")]
+        adjust(res["counts"])
     f = a.results / "ablation_window_scores.csv"
     if f.exists():
         rng, rows = np.random.default_rng(a.seed), []
@@ -117,7 +131,7 @@ def main():
             res["ablation"] += adjust([r for r in rows if r["b"] == b])
     out = a.out or a.results / "live_tests.json"
     out.write_text(json.dumps(res, indent=1))
-    for part, r in [(k, r) for k in ("views", "queued", "ablation") for r in res[k]]:
+    for part, r in [(k, r) for k in ("views", "queued", "counts", "ablation") for r in res[k]]:
         print(f"{part:<9}{r['train']:<8}{r.get('detector', ''):<3}{r['a']:<19}- {r['b']:<20}{r['delta_auc']:+.3f} "
               f"[{r['ci'][0]:+.3f}, {r['ci'][1]:+.3f}]  Holm p {r['p_holm']:.2g}")
     print(f"-> {out}")

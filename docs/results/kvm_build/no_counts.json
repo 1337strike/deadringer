@@ -1,0 +1,62 @@
+[
+ {
+  "train": "syscall",
+  "detector": "LR",
+  "threshold": 0.2170957633335896,
+  "auc": 0.9002,
+  "auc_by_path": {
+   "syscall": 0.8892,
+   "uring": 0.9024,
+   "uringq": 0.91,
+   "sqpoll": 0.9
+  },
+  "auc_worst": 0.8892,
+  "tpr": 0.81,
+  "fpr_benign_script": 0.215
+ },
+ {
+  "train": "syscall",
+  "detector": "RF",
+  "threshold": 0.5250000000000001,
+  "auc": 0.8791125,
+  "auc_by_path": {
+   "syscall": 0.8658,
+   "uring": 0.8776,
+   "uringq": 0.9164,
+   "sqpoll": 0.8554
+  },
+  "auc_worst": 0.8554,
+  "tpr": 0.655,
+  "fpr_benign_script": 0.11
+ },
+ {
+  "train": "all",
+  "detector": "LR",
+  "threshold": 0.4885980134831793,
+  "auc": 0.9013,
+  "auc_by_path": {
+   "syscall": 0.8976,
+   "uring": 0.9024,
+   "uringq": 0.908,
+   "sqpoll": 0.8936
+  },
+  "auc_worst": 0.8936,
+  "tpr": 0.67,
+  "fpr_benign_script": 0.1
+ },
+ {
+  "train": "all",
+  "detector": "RF",
+  "threshold": 0.5600000000000002,
+  "auc": 0.8935375,
+  "auc_by_path": {
+   "syscall": 0.8786,
+   "uring": 0.8876,
+   "uringq": 0.9262,
+   "sqpoll": 0.884
+  },
+  "auc_worst": 0.8786,
+  "tpr": 0.675,
+  "fpr_benign_script": 0.05
+ }
+]
