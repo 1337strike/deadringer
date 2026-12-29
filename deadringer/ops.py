@@ -156,8 +156,16 @@ def view_lsm_once(ep):
 
 
 MAIN_VIEWS = ["syscall", "concat", "unified", "object"]  # the views every detector is evaluated on
+def view_object_nocount(ep):
+    """The first part of the object view alone: no failed opens, no operation counts. For live windows."""
+    ops = view_unified(ep)
+    failed = max(0, ops.count("open") - ep["events"].count("l:file_open"))
+    return view_object(ep)[:-(failed + 2 + len(ops))]  # 2: the separator
+
+
 VIEWS = {"syscall": view_syscall, "concat": view_concat, "unified": view_unified, "object": view_object,
-         "lsm": view_lsm, "lsm_once": view_lsm_once, "objdir": view_objdir}
+         "lsm": view_lsm, "lsm_once": view_lsm_once, "objdir": view_objdir,
+         "object_nocount": view_object_nocount}
 
 
 def available_views(ep):

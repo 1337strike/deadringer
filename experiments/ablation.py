@@ -35,16 +35,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from deadringer.collect import PATHS, load  # noqa: E402
 from deadringer.detectors import SEED, Supervised, logistic  # noqa: E402
 from deadringer.evaluate import holm, mcnemar, metrics  # noqa: E402
-from deadringer.ops import VIEWS, view_object  # noqa: E402
+from deadringer.ops import VIEWS  # noqa: E402
 from experiments.watch_eval import auc, auc_ci, delta_auc  # noqa: E402
 
-
-def per_object(ep):
-    """The first part of the object view alone: no failed opens, no operation counts."""
-    ops = VIEWS["unified"](ep)
-    failed = max(0, ops.count("open") - ep["events"].count("l:file_open"))
-    return view_object(ep)[:-(failed + 2 + len(ops))]  # 2: the separator
-
+per_object = VIEWS["object_nocount"]
 
 VARIANTS = {  # name -> (tokens, n-grams)
     "unified": (VIEWS["unified"], (1, 3)),

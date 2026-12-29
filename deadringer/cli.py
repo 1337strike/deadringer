@@ -47,7 +47,7 @@ def main(argv=None):
     c = sub.add_parser("train", help="train a detector and save it, for detect and watch")
     c.add_argument("data", nargs="+", help="recordings (.jsonl.gz) from collect or experiments")
     c.add_argument("-o", "--out", default="models/model.joblib")
-    c.add_argument("--view", default="object", choices=["syscall", "concat", "unified", "object", "lsm", "lsm_once", "objdir"])
+    c.add_argument("--view", default="object", choices=["syscall", "concat", "unified", "object", "lsm", "lsm_once", "objdir", "object_nocount"])
     c.add_argument("--detector", default="RF", choices=["LR", "RF", "STIDE", "IForest", "PCA-LR", "SVM", "XGB", "Rules", "RingRule",
                                                     "GRU", "LSTM", "CNN", "Transformer", "BERT", "DeepLog"])
     c.add_argument("--paths", nargs="+", default=["syscall"], help="paths to train on, or: all")
