@@ -84,6 +84,7 @@ Experiment scripts:
 | `experiments/adaptive.py` | an adaptive attacker: lower dose, benign life cycles, both, file mappings, or truncation; and retraining on it |
 | `experiments/paper.py` | tables (LaTeX rows) and figures of the paper, straight from the result files |
 | `experiments/overhead.py` | throughput of fio with the sensor off, idle and recording; repeated, with intervals |
+| `experiments/curing_score.py` | scores the Curing recordings in `docs/results/kvm_curing` with saved models |
 | `experiments/soak.py` | hours of normal work under `watch`: false alarms per hour, and scripts run beside that work (root) |
 | `experiments/watch_eval.py` | the live detector judged window by window: calibrated thresholds, window AUC, false alarms per hour |
 | `experiments/live_tests.py` | do two views differ in live windows, on all paths and on the queued ones: bootstrap over whole scripts, Holm-adjusted over the detectors |

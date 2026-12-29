@@ -1,0 +1,9 @@
+[2026-12-29T05:16:27+00:00] Starting mixed developer + PostgreSQL workload shell
+WORK_PID=4642
+[2026-12-29T05:16:28+00:00] Phase 1/3: Calibrating rf-object on 120 x 5s normal windows (--fpr 0.01)
+[2026-12-29T05:26:42+00:00] Phase 2/3: Starting 2.0-hour (7200s) live watch --log soak test
+[2026-12-29T07:26:42+00:00] Sending SIGINT to stop 2.0-hour normal watch cleanly
+[2026-12-29T07:26:43+00:00] Phase 3/3: Starting post-soak positive-control watch (~3 min)
+[2026-12-29T07:29:17+00:00] Stopping workload shell cleanly
+[2026-12-29T07:29:18+00:00] Soak experiment completed cleanly
+2026-12-29T07:29:18+00:00

@@ -1,0 +1,61 @@
+=== VERIFY VERSION & MODELS ===
+__version__ = "0.17.0"
+models/soak/lr-nocount.joblib: OK
+models/soak/lr-object.joblib: OK
+models/soak/rf-object.joblib: OK
+=== VERIFY WORKLOAD PREREQUISITES (/usr/bin/python3, git, gcc, clang, tar, postgresql) ===
+system python3 deps ok: 9.0.2 2.3.5 1.16.3
+/usr/bin/git
+/usr/bin/gcc
+/usr/bin/clang
+/usr/bin/tar
+-rwxr-xr-x 1 root root 126768 Nov 10 17:29 /usr/lib/postgresql/18/bin/initdb
+=== CREATE GUEST .venv (scikit-learn==1.10.0 + pytest) ===
+Loaded cleanly: lr-nocount LR object_nocount 0.17.0
+Loaded cleanly: lr-object LR object 0.17.0
+Loaded cleanly: rf-object RF object 0.17.0
+=== BUILD SENSOR FROM v0.17.0 SOURCE ===
+rm -rf build
+cc -O2 -Wall -Wextra -o build/workload src/workload.c
+bpftool btf dump file /sys/kernel/btf/vmlinux format c > build/vmlinux.h
+clang -g -O2 -Wno-missing-declarations -fms-extensions -target bpf -D__TARGET_ARCH_x86 -Ibuild -c src/bpf/sensor.bpf.c -o build/sensor.bpf.o
+In file included from src/bpf/sensor.bpf.c:6:
+build/vmlinux.h:42487:2: warning: anonymous structs are a Microsoft extension [-Wmicrosoft-anon-tag]
+ 42487 |         struct aes_enckey;
+       |         ^~~~~~~~~~~~~~~~~
+build/vmlinux.h:58201:3: warning: anonymous structs are a Microsoft extension [-Wmicrosoft-anon-tag]
+ 58201 |                 struct ns_tree;
+       |                 ^~~~~~~~~~~~~~
+build/vmlinux.h:80683:2: warning: anonymous structs are a Microsoft extension [-Wmicrosoft-anon-tag]
+ 80683 |         struct __filename_head;
+       |         ^~~~~~~~~~~~~~~~~~~~~~
+build/vmlinux.h:121567:2: warning: anonymous unions are a Microsoft extension [-Wmicrosoft-anon-tag]
+ 121567 |         union pipe_index;
+        |         ^~~~~~~~~~~~~~~~
+build/vmlinux.h:135124:4: warning: anonymous structs are a Microsoft extension [-Wmicrosoft-anon-tag]
+ 135124 |                         struct freelist_counters;
+        |                         ^~~~~~~~~~~~~~~~~~~~~~~~
+5 warnings generated.
+bpftool gen skeleton build/sensor.bpf.o name sensor_bpf > build/sensor.skel.h
+cc -O2 -Wall -Wextra -Ibuild -o build/sensor src/sensor.c -lbpf -lelf -lz
+=== DEADRINGER CHECK ===
+required
+  [ok] x86_64            
+  [ok] kernel >= 6.0     
+  [ok] io_uring enabled  
+  [ok] C compiler        
+  [ok] build/workload    
+eBPF sensor (recommended)
+  [ok] kernel BTF        
+  [ok] BPF LSM active    
+  [ok] clang             
+  [ok] bpftool           
+  [ok] libbpf            
+  [ok] build/sensor      
+optional
+  [--] torch              GRU and Transformer: pip install torch, or use Colab
+  [--] py7zr              2026 dataset: pip install py7zr multivolumefile
+=== PYTEST -k old_limit ===
+.                                                                        [100%]
+1 passed, 66 deselected in 8.80s
+OLD_LIMIT_TEST_VERIFIED=1_passed_not_skipped

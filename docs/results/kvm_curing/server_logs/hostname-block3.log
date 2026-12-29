@@ -1,0 +1,106 @@
+2026/12/29 09:19:59 INFO Starting server port=8888
+2026/12/29 09:20:03 INFO Received request type=GetCommands
+2026/12/29 09:20:03 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2026/12/29 09:20:03 INFO Successfully encoded to buffer size=141
+2026/12/29 09:20:03 INFO Successfully encoded to connection
+2026/12/29 09:20:03 INFO Received request type=SendResults
+2026/12/29 09:20:03 INFO Received result result="read hostname" returnCode=0
+2026/12/29 09:20:03 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:20:05 INFO Received request type=GetCommands
+2026/12/29 09:20:05 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2026/12/29 09:20:05 INFO Successfully encoded to buffer size=141
+2026/12/29 09:20:05 INFO Successfully encoded to connection
+2026/12/29 09:20:05 INFO Received request type=SendResults
+2026/12/29 09:20:05 INFO Received result result="read hostname" returnCode=0
+2026/12/29 09:20:05 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:20:07 INFO Received request type=GetCommands
+2026/12/29 09:20:07 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2026/12/29 09:20:07 INFO Successfully encoded to buffer size=141
+2026/12/29 09:20:07 INFO Successfully encoded to connection
+2026/12/29 09:20:07 INFO Received request type=SendResults
+2026/12/29 09:20:07 INFO Received result result="read hostname" returnCode=0
+2026/12/29 09:20:07 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:20:12 INFO Received request type=GetCommands
+2026/12/29 09:20:12 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2026/12/29 09:20:12 INFO Successfully encoded to buffer size=141
+2026/12/29 09:20:12 INFO Successfully encoded to connection
+2026/12/29 09:20:12 INFO Received request type=SendResults
+2026/12/29 09:20:12 INFO Received result result="read hostname" returnCode=0
+2026/12/29 09:20:12 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:20:14 INFO Received request type=GetCommands
+2026/12/29 09:20:14 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2026/12/29 09:20:14 INFO Successfully encoded to buffer size=141
+2026/12/29 09:20:14 INFO Successfully encoded to connection
+2026/12/29 09:20:14 INFO Received request type=SendResults
+2026/12/29 09:20:14 INFO Received result result="read hostname" returnCode=0
+2026/12/29 09:20:14 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:20:16 INFO Received request type=GetCommands
+2026/12/29 09:20:16 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2026/12/29 09:20:16 INFO Successfully encoded to buffer size=141
+2026/12/29 09:20:16 INFO Successfully encoded to connection
+2026/12/29 09:20:16 INFO Received request type=SendResults
+2026/12/29 09:20:16 INFO Received result result="read hostname" returnCode=0
+2026/12/29 09:20:16 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:20:22 INFO Received request type=GetCommands
+2026/12/29 09:20:22 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2026/12/29 09:20:22 INFO Successfully encoded to buffer size=141
+2026/12/29 09:20:22 INFO Successfully encoded to connection
+2026/12/29 09:20:22 INFO Received request type=SendResults
+2026/12/29 09:20:22 INFO Received result result="read hostname" returnCode=0
+2026/12/29 09:20:22 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:20:24 INFO Received request type=GetCommands
+2026/12/29 09:20:24 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2026/12/29 09:20:24 INFO Successfully encoded to buffer size=141
+2026/12/29 09:20:24 INFO Successfully encoded to connection
+2026/12/29 09:20:24 INFO Received request type=SendResults
+2026/12/29 09:20:24 INFO Received result result="read hostname" returnCode=0
+2026/12/29 09:20:24 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:20:26 INFO Received request type=GetCommands
+2026/12/29 09:20:26 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2026/12/29 09:20:26 INFO Successfully encoded to buffer size=141
+2026/12/29 09:20:26 INFO Successfully encoded to connection
+2026/12/29 09:20:26 INFO Received request type=SendResults
+2026/12/29 09:20:26 INFO Received result result="read hostname" returnCode=0
+2026/12/29 09:20:26 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:20:31 INFO Received request type=GetCommands
+2026/12/29 09:20:31 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2026/12/29 09:20:31 INFO Successfully encoded to buffer size=141
+2026/12/29 09:20:31 INFO Successfully encoded to connection
+2026/12/29 09:20:31 INFO Received request type=SendResults
+2026/12/29 09:20:31 INFO Received result result="read hostname" returnCode=0
+2026/12/29 09:20:31 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:20:33 INFO Received request type=GetCommands
+2026/12/29 09:20:33 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2026/12/29 09:20:33 INFO Successfully encoded to buffer size=141
+2026/12/29 09:20:33 INFO Successfully encoded to connection
+2026/12/29 09:20:33 INFO Received request type=SendResults
+2026/12/29 09:20:33 INFO Received result result="read hostname" returnCode=0
+2026/12/29 09:20:33 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:20:35 INFO Received request type=GetCommands
+2026/12/29 09:20:35 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2026/12/29 09:20:35 INFO Successfully encoded to buffer size=141
+2026/12/29 09:20:35 INFO Successfully encoded to connection
+2026/12/29 09:20:35 INFO Received request type=SendResults
+2026/12/29 09:20:35 INFO Received result result="read hostname" returnCode=0
+2026/12/29 09:20:35 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:20:40 INFO Received request type=GetCommands
+2026/12/29 09:20:40 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2026/12/29 09:20:40 INFO Successfully encoded to buffer size=141
+2026/12/29 09:20:40 INFO Successfully encoded to connection
+2026/12/29 09:20:40 INFO Received request type=SendResults
+2026/12/29 09:20:40 INFO Received result result="read hostname" returnCode=0
+2026/12/29 09:20:40 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:20:42 INFO Received request type=GetCommands
+2026/12/29 09:20:42 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2026/12/29 09:20:42 INFO Successfully encoded to buffer size=141
+2026/12/29 09:20:42 INFO Successfully encoded to connection
+2026/12/29 09:20:42 INFO Received request type=SendResults
+2026/12/29 09:20:42 INFO Received result result="read hostname" returnCode=0
+2026/12/29 09:20:42 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:20:44 INFO Received request type=GetCommands
+2026/12/29 09:20:44 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2026/12/29 09:20:44 INFO Successfully encoded to buffer size=141
+2026/12/29 09:20:44 INFO Successfully encoded to connection
+2026/12/29 09:20:44 INFO Received request type=SendResults
+2026/12/29 09:20:44 INFO Received result result="read hostname" returnCode=0
+2026/12/29 09:20:44 INFO Output preview output="[removed: file contents]"
