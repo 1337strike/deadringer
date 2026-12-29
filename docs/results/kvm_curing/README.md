@@ -3,7 +3,7 @@
 Run by the authors in a guest on the laptop (Ubuntu 24.04, kernel 6.8, BPF LSM), with ARMO's Curing.
 Three servers send the client a different command list: read `/etc/shadow`, read `/etc/hostname`, or
 nothing. 20 runs each, in four interleaved blocks of five; `PROTOCOL.md` was written and hashed first.
-Each run is recorded once with `deadringer run -o` and scored afterwards by three models trained on the
+`experiments/curing_record.sh` made the recordings. Each run is recorded once with `deadringer run -o` and scored afterwards by three models trained on the
 `syscall` path of the laptop data (`experiments/curing_score.py`).
 
 `server_logs/` are the servers' logs with the file contents that Curing sent back removed; `SHA256SUMS`
