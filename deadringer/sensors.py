@@ -101,13 +101,15 @@ class EbpfSensor:
 
     name = "ebpf"
 
-    def __init__(self, binary="build/sensor", mmap=False, truncate=False):
+    def __init__(self, binary="build/sensor", mmap=False, truncate=False, programs=False):
         """mmap: also record file mappings; truncate: also record truncation. Off by default,
-        because recordings with and without these hooks have different tokens and must not be mixed."""
-        self.binary, self.mmap, self.truncate = binary, mmap, truncate
+        because recordings with and without these hooks have different tokens and must not be mixed.
+        programs: also report which program each process runs; stream() then hands out both."""
+        self.binary, self.mmap, self.truncate, self.programs = binary, mmap, truncate, programs
 
     def __enter__(self):
-        self.p = subprocess.Popen([self.binary] + (["mmap"] if self.mmap else []) + (["truncate"] if self.truncate else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.p = subprocess.Popen([self.binary] + (["mmap"] if self.mmap else []) + (["truncate"] if self.truncate else [])
+                                  + (["programs"] if self.programs else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         if self.p.stdout.readline().strip() != "ready":
             raise RuntimeError("eBPF sensor did not start (see the message above)")
         return self
@@ -141,6 +143,20 @@ class EbpfSensor:
         """What was recorded since start() or the last flush(); recording goes on."""
         return self._read(".")
 
+    def stream(self):
+        """Like flush(), for deadringer.processes: (pid, token, address) or (pid, kind, a, b), in time order."""
+        self._send(".")
+        out = []
+        for line in self.p.stdout:
+            f = line.split()
+            if f[0] == "end":
+                if int(f[1]):
+                    raise LostEvents(f"{f[1]} events")
+                return out
+            out.append((int(f[3]), int(f[1]), int(f[2], 16), int(f[5])) if f[0] == "3" else
+                       (int(f[3]), token(int(f[0]), int(f[1])), f[2]))
+        raise RuntimeError("eBPF sensor exited")
+
     def _read(self, cmd):
         self._send(cmd)
         out, addr, procs, ids, parents = [], [], [], {}, []
@@ -153,6 +169,8 @@ class EbpfSensor:
                 if len(parents) == len(out):  # a sensor built from this version
                     rec["parents"] = parents
                 return rec
+            if f[0] == "3":  # which program a process runs: not an event of its own
+                continue
             out.append(token(int(f[0]), int(f[1])))
             addr.append(f[2])
             procs.append(ids.setdefault(f[3], len(ids)))

@@ -1,0 +1,143 @@
+"""Judge every process on its own instead of everything a shell started.
+
+`watch` scores one window of a whole process tree. On a busy host an attack is then a few hundred events among a
+hundred thousand. Here the unit is one process running one program: from its exec to its end, over as many windows as
+it lives. That is also what the detectors learned from.
+
+Each process is compared with a threshold of its own program:
+
+* a program seen in calibration gets the highest score of its own normal work plus a margin, never less than the default,
+* any other program gets the default: the model's calibrated threshold, else 0.5.
+
+The scores must be probabilities, as those of LR, RF and XGB are. The margin is in log-odds.
+
+A program is known by the file it executes (inode and device) together with the name it was started under: a name alone
+can be chosen freely, and one file can hold many programs (busybox, coreutils).
+"""
+
+import math
+import os
+import struct
+from collections import deque
+from pathlib import Path
+
+from .ops import VIEWS
+from .sensors import number_objects
+
+FILE, NAME, FORK = 0, 1, 2  # enum program_event in src/event.h
+MARGIN = 1.0
+
+
+def comm(a, b):
+    return struct.pack("<QQ", a, b).split(b"\0")[0].decode(errors="replace")
+
+
+def program_of(pid):
+    """(key, name) of a running process, from /proc. Children the sensor sees starting need no look-up."""
+    try:
+        s = os.stat(f"/proc/{pid}/exe")
+        name = Path(f"/proc/{pid}/comm").read_text().strip()
+        return f"{s.st_ino}:{os.major(s.st_dev) << 20 | os.minor(s.st_dev)}:{name}", name
+    except OSError:
+        return "?", "?"
+
+
+class Process:
+    __slots__ = ("pid", "key", "name", "events", "addr", "seen", "new", "forked")
+
+    def __init__(self, pid, key, name, keep, forked=False):
+        self.pid, self.key, self.name = pid, key, name
+        self.forked = forked  # a copy of its parent that has executed nothing yet
+        self.events, self.addr = deque(maxlen=keep), deque(maxlen=keep)
+        self.seen = self.new = 0  # events in all, and since the last verdict
+
+    def episode(self):
+        ev = list(self.events)
+        return {"events": ev, "objects": number_objects(ev, self.addr), "path": None}
+
+
+class Processes:
+    """Keeps the events of each live process. keep: a long-lived one is judged on its last `keep` events."""
+
+    def __init__(self, keep=4000, min_events=50, lookup=program_of):
+        self.keep, self.min_events, self.lookup = keep, min_events, lookup
+        self.live, self.done, self.gone = {}, [], set()
+
+    def register(self, pids):
+        """Look up processes that ran before the sensor did, while they still exist."""
+        for pid in pids:
+            self._process(pid)
+
+    def _process(self, pid):
+        p = self.live.get(pid)
+        if p is None:
+            p = self.live[pid] = Process(pid, *self.lookup(pid), self.keep)
+        return p
+
+    def _replace(self, pid, key, name, forked=False):
+        old = self.live.get(pid)
+        if old is not None and old.new:
+            self.done.append(old)  # what it did before the exec is judged too
+        self.live[pid] = Process(pid, key, name, self.keep, forked)
+        self.gone.discard(pid)
+
+    def add(self, stream):
+        """stream: (pid, token, address) for an event, (pid, kind, a, b) for a program event, in order."""
+        for x in stream:
+            if len(x) == 3:
+                p = self._process(x[0])
+                p.events.append(x[1])
+                p.addr.append(x[2])
+                p.seen += 1
+                p.new += 1
+                continue
+            pid, kind, a, b = x
+            if kind == FORK:  # runs its parent's program until it executes another
+                parent = self._process(a)
+                self._replace(pid, parent.key, parent.name, True)
+            elif kind == FILE:
+                self._replace(pid, f"{a}:{b}", "?")  # its name follows
+            elif kind == NAME:
+                p = self._process(pid)
+                p.name = comm(a, b)
+                p.key += ":" + p.name
+
+    def judge(self):
+        """Processes with something new and enough events, once per window. Forgets those that have ended."""
+        out = [p for p in self.done + list(self.live.values()) if p.new and p.seen >= self.min_events]
+        self.done = []
+        for p in out:
+            p.new = 0
+        return out
+
+    def forget_ended(self):
+        """Drop processes that had already ended a window ago: the last events of others may still be on their way."""
+        ended = {q for q in self.live if not os.path.exists(f"/proc/{q}")}
+        for pid in ended & self.gone:
+            del self.live[pid]
+        self.gone = ended - self.gone
+
+
+def verdicts(model, procs, default=None):
+    """[(process, score, threshold)] of one window."""
+    if not procs:
+        return []
+    s = model["detector"].score([VIEWS[model["view"]](p.episode()) for p in procs])
+    known, t = model.get("programs", {}), default if default is not None else model.get("threshold")
+    t = 0.5 if t is None else t
+    return [(p, float(x), max(t, known.get(p.key, {}).get("threshold", t))) for p, x in zip(procs, s)]
+
+
+def raised(score, margin=MARGIN):
+    """score moved up by margin in log-odds."""
+    s = min(max(score, 1e-9), 1 - 1e-9)
+    return 1 / (1 + math.exp(-(math.log(s / (1 - s)) + margin)))
+
+
+def calibrate_programs(model, seen, margin=MARGIN):
+    """seen: {program key: (name, scores in normal work)}. Stores one threshold per program."""
+    if any(not 0 <= x <= 1 for _, s in seen.values() for x in s):
+        raise SystemExit(f"--per-process needs a detector whose scores are probabilities, not {model['name']}")
+    programs = {k: {"name": n, "windows": len(s), "highest": max(s), "threshold": raised(max(s), margin)}
+                for k, (n, s) in seen.items() if s}
+    return {**model, "programs": programs}

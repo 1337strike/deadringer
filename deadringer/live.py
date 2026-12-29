@@ -91,6 +91,74 @@ def watch(sensor, model, pid, interval=5.0, threshold=None, log=None, count=0, m
             out.close()
 
 
+def process_windows(sensor, pid, interval=5.0, count=0, min_events=50, keep=4000, stop=None):
+    """Like windows(), but yields (time, events, processes to judge). Needs EbpfSensor(programs=True)."""
+    from .processes import Processes
+    if not Path(f"/proc/{pid}").exists():
+        raise SystemExit(f"no process {pid}")
+    stop = stop if stop is not None else {"now": False}
+    table = Processes(keep, min_events)
+    there = descendants(pid)
+    table.register(there)
+    sensor.attach(there)
+    n = 0
+    try:
+        while not stop["now"] and (not count or n < count):
+            end = time.time() + interval
+            while time.time() < end and not stop["now"]:
+                time.sleep(0.2)
+                if not os.path.exists(f"/proc/{pid}"):
+                    stop["now"] = True
+            got = sensor.stream()
+            now = time.time()
+            table.add(got)
+            procs = table.judge()
+            table.forget_ended()
+            n += 1
+            yield now, sum(len(x) == 3 for x in got), procs
+    finally:
+        sensor.stop()
+
+
+def watch_processes(sensor, model, pid, interval=5.0, threshold=None, log=None, count=0, min_events=50):
+    """Judge each process under pid on its own. A window alarms if any process in it does."""
+    from .processes import verdicts
+    print(f"watching each process under {pid} every {interval:g}s with {model['name']} ({model['view']} view), "
+          f"{len(model.get('programs', {}))} programs known from calibration; Ctrl-C stops", flush=True)
+    out = open(log, "a") if log else None
+    try:
+        for now, events, procs in process_windows(sensor, pid, interval, count, min_events, stop=_interrupt()):
+            v = verdicts(model, procs, threshold)
+            bad = [(p, s, t) for p, s, t in v if s >= t]
+            print(f"{time.strftime('%H:%M:%S', time.localtime(now))}  {events:>7} events  {len(v):>3} processes  "
+                  + ("ALARM " + ", ".join(f"{p.name}[{p.pid}] {s:.2f}" for p, s, _ in bad) if bad else "ok"), flush=True)
+            if out:
+                out.write(json.dumps({"time": now, "events": events, "procs": len(v), "alarm": int(bool(bad)),
+                                      "judged": [[p.pid, p.name, p.key, p.seen, round(s, 5), round(t, 5), int(p.forked)] for p, s, t in v]}) + "\n")
+                out.flush()
+    finally:
+        if out:
+            out.close()
+
+
+def calibrate_processes(sensor, model, pid, interval=5.0, count=60, min_events=50):
+    """{program: (name, its highest score in each window)} over count windows of normal work under pid."""
+    from .processes import verdicts
+    print(f"calibrating on each process under {pid}: {count} windows of {interval:g}s of normal work; Ctrl-C ends early",
+          flush=True)
+    seen, n = {}, 0
+    for now, events, procs in process_windows(sensor, pid, interval, count, min_events, stop=_interrupt()):
+        top = {}
+        for p, s, _ in verdicts(model, procs, 1.0):
+            top[p.key] = (p.name, max(s, top.get(p.key, ("", 0.0))[1]))
+        for k, (name, s) in top.items():
+            seen.setdefault(k, (name, []))[1].append(s)
+        n += 1
+        print(f"{time.strftime('%H:%M:%S', time.localtime(now))}  window {n:>3}/{count}  {events:>7} events  "
+              f"{len(procs):>3} processes  {len(seen)} programs", flush=True)
+    return seen
+
+
 def calibrate_live(sensor, model, pid, interval=5.0, count=60, min_events=50):
     """Scores of count windows of pid, which must be doing only normal work."""
     print(f"calibrating on {pid}: {count} windows of {interval:g}s of normal work; Ctrl-C ends early", flush=True)

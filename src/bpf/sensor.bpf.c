@@ -25,6 +25,24 @@ struct {
 } events SEC(".maps");
 
 __u64 lost = 0;
+const volatile int programs = 0; // set by `sensor programs` before loading
+
+// Which program a process runs, for a watcher that judges each process on its own.
+static __always_inline void tell(u32 tgid, int id, u64 a, u64 b) {
+    struct event *e = bpf_ringbuf_reserve(&events, sizeof(*e), 0);
+    if (!e) {
+        __sync_fetch_and_add(&lost, 1);
+        return;
+    }
+    e->ts = bpf_ktime_get_ns();
+    e->obj = a;
+    e->dir = b;
+    e->tgid = tgid;
+    e->tid = tgid;
+    e->id = id;
+    e->src = SRC_PROGRAM;
+    bpf_ringbuf_submit(e, 0);
+}
 
 static __always_inline void emit(u32 src, int id, const void *obj, u64 dir) {
     u64 p = bpf_get_current_pid_tgid();
@@ -62,8 +80,24 @@ SEC("tp_btf/sched_process_fork")
 int BPF_PROG(on_fork, struct task_struct *parent, struct task_struct *child) {
     u32 from = parent->tgid, to = child->tgid;
     u8 one = 1;
-    if (from != to && bpf_map_lookup_elem(&targets, &from) && bpf_map_update_elem(&targets, &to, &one, BPF_ANY))
+    if (from == to || !bpf_map_lookup_elem(&targets, &from)) return 0;
+    if (bpf_map_update_elem(&targets, &to, &one, BPF_ANY))
         __sync_fetch_and_add(&lost, 1); // too many live processes: say so, never go blind in silence
+    if (programs) tell(to, PROGRAM_FORK, from, 0);
+    return 0;
+}
+
+// Loaded on request (`sensor programs`). The file that is executed names a program better than its command
+// name, which any program can choose.
+SEC("tp_btf/sched_process_exec")
+int BPF_PROG(on_exec, struct task_struct *p, int old, struct linux_binprm *bprm) {
+    u32 tgid = p->tgid;
+    u64 name[2] = {0, 0};
+    if (!bpf_map_lookup_elem(&targets, &tgid)) return 0;
+    struct inode *exe = BPF_CORE_READ(p, mm, exe_file, f_inode);
+    tell(tgid, PROGRAM_FILE, BPF_CORE_READ(exe, i_ino), BPF_CORE_READ(exe, i_sb, s_dev));
+    bpf_core_read_str(name, sizeof(name), &p->comm);
+    tell(tgid, PROGRAM_NAME, name[0], name[1]);
     return 0;
 }
 

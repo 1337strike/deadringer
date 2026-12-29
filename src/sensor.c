@@ -6,7 +6,8 @@
 // Events are kept in memory until "-", so a slow reader cannot cause losses.
 // They are printed as "SRC ID OBJ TGID TS DIR". See event.h for SRC and ID.
 // "sensor mmap" also loads the hook on file mappings, "sensor truncate" those on truncation;
-// both can be given (see src/bpf/sensor.bpf.c).
+// "sensor programs" also reports forks and which program each process executes (SRC_PROGRAM);
+// they can be combined (see src/bpf/sensor.bpf.c).
 #include <bpf/bpf.h>
 #include <bpf/libbpf.h>
 #include <errno.h>
@@ -48,14 +49,16 @@ static void clear_targets(int map) {
 }
 
 int main(int argc, char **argv) {
-    int maps = 0, cuts = 0;
+    int maps = 0, cuts = 0, names = 0;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "mmap"))
             maps = 1;
         else if (!strcmp(argv[i], "truncate"))
             cuts = 1;
+        else if (!strcmp(argv[i], "programs"))
+            names = 1;
         else {
-            fprintf(stderr, "usage: %s [mmap] [truncate]\n", argv[0]);
+            fprintf(stderr, "usage: %s [mmap] [truncate] [programs]\n", argv[0]);
             return 2;
         }
     }
@@ -65,6 +68,8 @@ int main(int argc, char **argv) {
         bpf_program__set_autoload(s->progs.on_mmap_file, maps);
         bpf_program__set_autoload(s->progs.on_file_truncate, cuts);
         bpf_program__set_autoload(s->progs.on_path_truncate, cuts);
+        bpf_program__set_autoload(s->progs.on_exec, names);
+        s->rodata->programs = names;
     }
     if (!s || sensor_bpf__load(s)) {
         fprintf(stderr, "sensor: load failed: %s (root? BTF? kernel >= 6.0?)\n", strerror(errno));

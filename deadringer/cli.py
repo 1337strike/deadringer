@@ -68,6 +68,7 @@ def main(argv=None):
     c.add_argument("--windows", type=int, default=0, help="stop after this many windows (0: never)")
     c.add_argument("--log", help="append one JSON line per window")
     c.add_argument("--min-events", type=int, default=50, help="skip windows with fewer events")
+    c.add_argument("--per-process", action="store_true", help="judge each process on its own, for a busy host")
 
     c = sub.add_parser("calibrate", help="set a model's alarm threshold from normal work on this host")
     c.add_argument("-m", "--model", required=True)
@@ -78,6 +79,8 @@ def main(argv=None):
     c.add_argument("--windows", type=int, default=60, help="live: windows to record")
     c.add_argument("--interval", type=float, default=5.0, help="live: seconds per window, as for watch")
     c.add_argument("--min-events", type=int, default=50)
+    c.add_argument("--per-process", action="store_true",
+                   help="live: one threshold per program that ran, for `watch --per-process`; --fpr is not used")
     c.add_argument("-o", "--out", help="write the calibrated model here (default: overwrite --model)")
 
     c = sub.add_parser("simulate", help="run one benign or simulated attack script, then clean up")
@@ -124,10 +127,11 @@ def main(argv=None):
         need_root()
         m = load(a.model)
         print(describe(m))
-        with EbpfSensor() as s:
+        per = a.cmd == "watch" and a.per_process
+        with EbpfSensor(programs=per) as s:
             if a.cmd == "watch":
-                from .live import watch
-                watch(s, m, a.pid, a.interval, a.threshold, a.log, a.windows, a.min_events)
+                from .live import watch, watch_processes
+                (watch_processes if per else watch)(s, m, a.pid, a.interval, a.threshold, a.log, a.windows, a.min_events)
                 return
             from .record import record, report
             e = record(s, a.argv)
@@ -138,6 +142,25 @@ def main(argv=None):
     if a.cmd == "calibrate":
         from .model import calibrate, describe, load, save, score
         m = load(a.model)
+        if a.per_process:
+            from .collect import need_root
+            from .live import calibrate_processes
+            from .processes import calibrate_programs
+            from .sensors import EbpfSensor
+            if not a.pid:
+                raise SystemExit("--per-process calibrates on a running process: give --pid")
+            need_root()
+            with EbpfSensor(programs=True) as s:
+                seen = calibrate_processes(s, m, a.pid, a.interval, a.windows, a.min_events)
+            m = calibrate_programs(m, seen)
+            default = m.get("threshold") or 0.5
+            up = sorted((p for p in m["programs"].values() if p["threshold"] > default), key=lambda p: -p["threshold"])
+            print(f"{len(m['programs'])} programs; default threshold {default:.3f}, higher for {len(up)}:")
+            for p in up:
+                print(f"  {p['name']:<18}{p['windows']:>5} windows   highest {p['highest']:.3f}   threshold {p['threshold']:.3f}")
+            save(m, a.out or a.model)
+            print(f"{describe(m)}\n-> {a.out or a.model}")
+            return
         if a.pid:
             from .collect import need_root
             from .live import calibrate_live

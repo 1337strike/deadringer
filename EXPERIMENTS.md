@@ -337,6 +337,22 @@ The threshold is the lowest score at which at most `--fpr` of the benign windows
 alarm; with fewer than `1/fpr` windows it is just above the highest benign score, and the
 command says so. `watch`, `detect` and `score` then use it unless `--threshold` is given.
 
+### Judge each process on its own
+
+On a busy host one window holds the work of dozens of processes, and a short attack drowns in it. With `--per-process`
+the unit is one process, from its exec on:
+
+```bash
+sudo .venv/bin/python -m deadringer calibrate -m models/lr-object.joblib --pid $(cat /tmp/demo.pid) \
+     --per-process --windows 240 --interval 5 -o models/lr-object-host.joblib     # root, 20 minutes
+sudo .venv/bin/python -m deadringer watch -m models/lr-object-host.joblib --pid $(cat /tmp/demo.pid) --per-process
+```
+
+Calibration stores a threshold for each program that ran, known by the file it executes: the highest score of its own
+normal work plus 1 in log-odds. It only ever raises the default threshold of 0.5, which every other program gets. Use the object view with its counts here: alone, a process has no background
+in its counts. `experiments/per_process.py` measures the gain on recorded windows (`docs/results/per_process`), and
+`experiments/soak.py --per-process` on a busy host.
+
 ### E6b. The live detector, window by window
 
 `experiments/watch_eval.py` repeats the demonstration many times with a known answer for
