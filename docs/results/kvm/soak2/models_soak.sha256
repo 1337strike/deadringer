@@ -1,0 +1,3 @@
+54b3d766f71fff62ca5e9d6782c96bef56d0cc4d5cdd1920b4d107fff1a20220  models/soak/lr-nocount.joblib
+4f5b745b50dd22b02e90cfb4b8d0d82523b1dced5f751fc8044734ae72275ef9  models/soak/lr-object.joblib
+ff10649eec1e57703161a85d58c63a5c6f0c4ddc2126a8dacc8b791f82a381ee  models/soak/rf-object.joblib

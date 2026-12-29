@@ -1,0 +1,172 @@
+{
+ "data": "kvm_watch_build.jsonl.gz",
+ "models": {
+  "lr-object": {
+   "view": "object",
+   "paths": [
+    "syscall"
+   ],
+   "episodes": 2390
+  },
+  "rf-object": {
+   "view": "object",
+   "paths": [
+    "syscall"
+   ],
+   "episodes": 2390
+  },
+  "lr-nocount": {
+   "view": "object_nocount",
+   "paths": [
+    "syscall"
+   ],
+   "episodes": 2390
+  }
+ },
+ "results": [
+  {
+   "background": "all",
+   "model": "lr-object",
+   "windows": 400,
+   "scripts": 100,
+   "whole": {
+    "auc": 0.8853,
+    "worst_path_auc": 0.8792,
+    "auc_by_path": {
+     "syscall": 0.8792,
+     "uring": 0.892,
+     "uringq": 0.8864,
+     "sqpoll": 0.8848
+    },
+    "threshold": 0.8937802041461088,
+    "detected": 0.46,
+    "false_alarms": 0.055
+   },
+   "own": {
+    "auc": 0.946975,
+    "worst_path_auc": 0.94,
+    "auc_by_path": {
+     "syscall": 0.9616,
+     "uring": 0.9424,
+     "uringq": 0.94,
+     "sqpoll": 0.942
+    },
+    "threshold": 0.7492598706862255,
+    "detected": 0.71,
+    "false_alarms": 0.05
+   },
+   "own_minus_whole": {
+    "delta_auc": 0.061675000000000035,
+    "ci95": [
+     0.027672804210697975,
+     0.10077705497627373
+    ],
+    "p": 0.0
+   },
+   "own_minus_whole_lr-nocount": {
+    "delta_auc": 0.04677500000000001,
+    "ci95": [
+     0.019018579373104173,
+     0.08105175492610832
+    ],
+    "p": 0.0
+   }
+  },
+  {
+   "background": "all",
+   "model": "rf-object",
+   "windows": 400,
+   "scripts": 100,
+   "whole": {
+    "auc": 0.8452125,
+    "worst_path_auc": 0.8228,
+    "auc_by_path": {
+     "syscall": 0.8228,
+     "uring": 0.8352,
+     "uringq": 0.882,
+     "sqpoll": 0.8388
+    },
+    "threshold": 0.6900000000000001,
+    "detected": 0.38,
+    "false_alarms": 0.07
+   },
+   "own": {
+    "auc": 0.9175875,
+    "worst_path_auc": 0.9046,
+    "auc_by_path": {
+     "syscall": 0.9308,
+     "uring": 0.9244,
+     "uringq": 0.9124,
+     "sqpoll": 0.9046
+    },
+    "threshold": 0.5550000000000002,
+    "detected": 0.725,
+    "false_alarms": 0.08
+   },
+   "own_minus_whole": {
+    "delta_auc": 0.07237499999999997,
+    "ci95": [
+     0.0246410581016537,
+     0.12635660022219927
+    ],
+    "p": 0.005
+   },
+   "own_minus_whole_lr-nocount": {
+    "delta_auc": 0.0173875,
+    "ci95": [
+     -0.02030957881948443,
+     0.06132225928368499
+    ],
+    "p": 0.399
+   }
+  },
+  {
+   "background": "all",
+   "model": "lr-nocount",
+   "windows": 400,
+   "scripts": 100,
+   "whole": {
+    "auc": 0.9002,
+    "worst_path_auc": 0.8892,
+    "auc_by_path": {
+     "syscall": 0.8892,
+     "uring": 0.9024,
+     "uringq": 0.91,
+     "sqpoll": 0.9
+    },
+    "threshold": 0.4307862125515639,
+    "detected": 0.515,
+    "false_alarms": 0.06
+   },
+   "own": {
+    "auc": 0.9189,
+    "worst_path_auc": 0.9072,
+    "auc_by_path": {
+     "syscall": 0.9228,
+     "uring": 0.9072,
+     "uringq": 0.918,
+     "sqpoll": 0.9248
+    },
+    "threshold": 0.8628979437574704,
+    "detected": 0.55,
+    "false_alarms": 0.005
+   },
+   "own_minus_whole": {
+    "delta_auc": 0.01870000000000005,
+    "ci95": [
+     -0.005996962186843443,
+     0.046046663792502676
+    ],
+    "p": 0.148
+   },
+   "own_minus_whole_lr-nocount": {
+    "delta_auc": 0.01870000000000005,
+    "ci95": [
+     -0.005996962186843443,
+     0.046046663792502676
+    ],
+    "p": 0.148
+   }
+  }
+ ]
+}

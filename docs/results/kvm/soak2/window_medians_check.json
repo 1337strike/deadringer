@@ -1,0 +1,35 @@
+{
+  "injections_lines": 80,
+  "models": {
+    "lr-nocount": {
+      "calibrated_threshold": 0.7381845939911765,
+      "windows_total": 1347,
+      "procs_median_first20": 41.0,
+      "procs_median_last20": 38.0,
+      "procs_median_all": 38.0,
+      "events_median_first20": 55341.5,
+      "events_median_last20": 125303.5,
+      "events_median_all": 85781.0
+    },
+    "lr-object": {
+      "calibrated_threshold": 0.9041482265689087,
+      "windows_total": 1346,
+      "procs_median_first20": 41.0,
+      "procs_median_last20": 37.5,
+      "procs_median_all": 38.0,
+      "events_median_first20": 55343.0,
+      "events_median_last20": 127151.5,
+      "events_median_all": 86219.5
+    },
+    "rf-object": {
+      "calibrated_threshold": 0.7000000000000001,
+      "windows_total": 1335,
+      "procs_median_first20": 38.5,
+      "procs_median_last20": 39.0,
+      "procs_median_all": 38.0,
+      "events_median_first20": 56075.5,
+      "events_median_last20": 126561.0,
+      "events_median_all": 86808.0
+    }
+  }
+}

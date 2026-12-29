@@ -1,0 +1,18 @@
+{"name": "RF", "view": "object", "paths": ["syscall"], "episodes": 2390, "attacks": 1150, "created": "2026-12-27T08:36:13", "version": "0.10.0", "threshold": 0.6800000000000002}
+watching 4642 every 5s with RF (object view), alarm at score >= 0.680; Ctrl-C stops
+07:26:49   148693 events  io_uring   0.0%  score 0.62  ok
+07:26:55    42395 events  io_uring   0.0%  score 0.64  ok
+07:27:05     2297 events  io_uring   0.0%  score 0.65  ok
+07:27:10     2703 events  io_uring   0.0%  score 0.69  ALARM
+07:27:20     5344 events  io_uring   0.0%  score 0.66  ok
+07:27:30     5889 events  io_uring  21.3%  score 0.61  ok
+07:27:40     5291 events  io_uring  12.1%  score 0.65  ok
+07:27:50     5821 events  io_uring  19.4%  score 0.66  ok
+07:28:05     5553 events  io_uring  21.3%  score 0.61  ok
+07:28:15     5178 events  io_uring  12.1%  score 0.64  ok
+07:28:25     5557 events  io_uring  19.4%  score 0.66  ok
+07:28:36     5389 events  io_uring  21.3%  score 0.61  ok
+07:28:46     5034 events  io_uring  12.1%  score 0.65  ok
+07:29:01     5367 events  io_uring  19.4%  score 0.66  ok
+07:29:11   130300 events  io_uring   0.0%  score 0.67  ok
+07:29:16   145738 events  io_uring   0.0%  score 0.66  ok

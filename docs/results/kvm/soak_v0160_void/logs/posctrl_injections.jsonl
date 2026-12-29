@@ -1,0 +1,12 @@
+{"path":"syscall","label":"benign","seed":1600000,"t_start":1798529214.070,"t_end":1798529214.182}
+{"path":"syscall","label":"attack","seed":1600001,"t_start":1798529225.208,"t_end":1798529225.314}
+{"path":"syscall","label":"attack","seed":1600002,"t_start":1798529236.336,"t_end":1798529236.432}
+{"path":"uring","label":"benign","seed":1600000,"t_start":1798529247.455,"t_end":1798529247.569}
+{"path":"uring","label":"attack","seed":1600001,"t_start":1798529258.591,"t_end":1798529258.701}
+{"path":"uring","label":"attack","seed":1600002,"t_start":1798529269.723,"t_end":1798529269.826}
+{"path":"uringq","label":"benign","seed":1600000,"t_start":1798529280.881,"t_end":1798529280.972}
+{"path":"uringq","label":"attack","seed":1600001,"t_start":1798529292.009,"t_end":1798529292.112}
+{"path":"uringq","label":"attack","seed":1600002,"t_start":1798529303.166,"t_end":1798529303.264}
+{"path":"sqpoll","label":"benign","seed":1600000,"t_start":1798529314.286,"t_end":1798529314.385}
+{"path":"sqpoll","label":"attack","seed":1600001,"t_start":1798529325.407,"t_end":1798529325.516}
+{"path":"sqpoll","label":"attack","seed":1600002,"t_start":1798529336.568,"t_end":1798529336.662}

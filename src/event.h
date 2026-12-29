@@ -2,7 +2,13 @@
 #ifndef DEADRINGER_EVENT_H
 #define DEADRINGER_EVENT_H
 
-enum source { SRC_SYSCALL = 0, SRC_URING = 1, SRC_LSM = 2 };
+enum source { SRC_SYSCALL = 0, SRC_URING = 1, SRC_LSM = 2, SRC_PROGRAM = 3 /* on request: which program a process runs */ };
+
+enum program_event {
+    PROGRAM_FILE, /* exec: obj = inode number of the executable, dir = its device */
+    PROGRAM_NAME, /* exec: obj and dir hold the 16 bytes of the command name */
+    PROGRAM_FORK, /* a new process: obj = thread group id of its parent */
+};
 
 enum lsm_hook {
     LSM_FILE_OPEN,

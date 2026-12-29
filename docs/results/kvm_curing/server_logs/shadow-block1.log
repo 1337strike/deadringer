@@ -1,0 +1,106 @@
+2026/12/29 09:14:20 INFO Starting server port=8888
+2026/12/29 09:14:23 INFO Received request type=GetCommands
+2026/12/29 09:14:23 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2026/12/29 09:14:23 INFO Successfully encoded to buffer size=137
+2026/12/29 09:14:23 INFO Successfully encoded to connection
+2026/12/29 09:14:23 INFO Received request type=SendResults
+2026/12/29 09:14:23 INFO Received result result="read shadow" returnCode=0
+2026/12/29 09:14:23 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:14:25 INFO Received request type=GetCommands
+2026/12/29 09:14:25 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2026/12/29 09:14:25 INFO Successfully encoded to buffer size=137
+2026/12/29 09:14:25 INFO Successfully encoded to connection
+2026/12/29 09:14:25 INFO Received request type=SendResults
+2026/12/29 09:14:25 INFO Received result result="read shadow" returnCode=0
+2026/12/29 09:14:25 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:14:27 INFO Received request type=GetCommands
+2026/12/29 09:14:27 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2026/12/29 09:14:27 INFO Successfully encoded to buffer size=137
+2026/12/29 09:14:27 INFO Successfully encoded to connection
+2026/12/29 09:14:27 INFO Received request type=SendResults
+2026/12/29 09:14:27 INFO Received result result="read shadow" returnCode=0
+2026/12/29 09:14:27 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:14:32 INFO Received request type=GetCommands
+2026/12/29 09:14:32 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2026/12/29 09:14:32 INFO Successfully encoded to buffer size=137
+2026/12/29 09:14:32 INFO Successfully encoded to connection
+2026/12/29 09:14:32 INFO Received request type=SendResults
+2026/12/29 09:14:32 INFO Received result result="read shadow" returnCode=0
+2026/12/29 09:14:32 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:14:34 INFO Received request type=GetCommands
+2026/12/29 09:14:34 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2026/12/29 09:14:34 INFO Successfully encoded to buffer size=137
+2026/12/29 09:14:34 INFO Successfully encoded to connection
+2026/12/29 09:14:34 INFO Received request type=SendResults
+2026/12/29 09:14:34 INFO Received result result="read shadow" returnCode=0
+2026/12/29 09:14:34 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:14:36 INFO Received request type=GetCommands
+2026/12/29 09:14:36 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2026/12/29 09:14:36 INFO Successfully encoded to buffer size=137
+2026/12/29 09:14:36 INFO Successfully encoded to connection
+2026/12/29 09:14:36 INFO Received request type=SendResults
+2026/12/29 09:14:36 INFO Received result result="read shadow" returnCode=0
+2026/12/29 09:14:36 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:14:42 INFO Received request type=GetCommands
+2026/12/29 09:14:42 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2026/12/29 09:14:42 INFO Successfully encoded to buffer size=137
+2026/12/29 09:14:42 INFO Successfully encoded to connection
+2026/12/29 09:14:42 INFO Received request type=SendResults
+2026/12/29 09:14:42 INFO Received result result="read shadow" returnCode=0
+2026/12/29 09:14:42 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:14:44 INFO Received request type=GetCommands
+2026/12/29 09:14:44 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2026/12/29 09:14:44 INFO Successfully encoded to buffer size=137
+2026/12/29 09:14:44 INFO Successfully encoded to connection
+2026/12/29 09:14:44 INFO Received request type=SendResults
+2026/12/29 09:14:44 INFO Received result result="read shadow" returnCode=0
+2026/12/29 09:14:44 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:14:46 INFO Received request type=GetCommands
+2026/12/29 09:14:46 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2026/12/29 09:14:46 INFO Successfully encoded to buffer size=137
+2026/12/29 09:14:46 INFO Successfully encoded to connection
+2026/12/29 09:14:46 INFO Received request type=SendResults
+2026/12/29 09:14:46 INFO Received result result="read shadow" returnCode=0
+2026/12/29 09:14:46 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:14:51 INFO Received request type=GetCommands
+2026/12/29 09:14:51 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2026/12/29 09:14:51 INFO Successfully encoded to buffer size=137
+2026/12/29 09:14:51 INFO Successfully encoded to connection
+2026/12/29 09:14:51 INFO Received request type=SendResults
+2026/12/29 09:14:51 INFO Received result result="read shadow" returnCode=0
+2026/12/29 09:14:51 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:14:53 INFO Received request type=GetCommands
+2026/12/29 09:14:53 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2026/12/29 09:14:53 INFO Successfully encoded to buffer size=137
+2026/12/29 09:14:53 INFO Successfully encoded to connection
+2026/12/29 09:14:53 INFO Received request type=SendResults
+2026/12/29 09:14:53 INFO Received result result="read shadow" returnCode=0
+2026/12/29 09:14:53 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:14:55 INFO Received request type=GetCommands
+2026/12/29 09:14:55 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2026/12/29 09:14:55 INFO Successfully encoded to buffer size=137
+2026/12/29 09:14:55 INFO Successfully encoded to connection
+2026/12/29 09:14:55 INFO Received request type=SendResults
+2026/12/29 09:14:55 INFO Received result result="read shadow" returnCode=0
+2026/12/29 09:14:55 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:15:00 INFO Received request type=GetCommands
+2026/12/29 09:15:00 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2026/12/29 09:15:00 INFO Successfully encoded to buffer size=137
+2026/12/29 09:15:00 INFO Successfully encoded to connection
+2026/12/29 09:15:00 INFO Received request type=SendResults
+2026/12/29 09:15:00 INFO Received result result="read shadow" returnCode=0
+2026/12/29 09:15:00 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:15:02 INFO Received request type=GetCommands
+2026/12/29 09:15:02 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2026/12/29 09:15:02 INFO Successfully encoded to buffer size=137
+2026/12/29 09:15:02 INFO Successfully encoded to connection
+2026/12/29 09:15:02 INFO Received request type=SendResults
+2026/12/29 09:15:02 INFO Received result result="read shadow" returnCode=0
+2026/12/29 09:15:02 INFO Output preview output="[removed: file contents]"
+2026/12/29 09:15:04 INFO Received request type=GetCommands
+2026/12/29 09:15:04 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2026/12/29 09:15:04 INFO Successfully encoded to buffer size=137
+2026/12/29 09:15:04 INFO Successfully encoded to connection
+2026/12/29 09:15:04 INFO Received request type=SendResults
+2026/12/29 09:15:04 INFO Received result result="read shadow" returnCode=0
+2026/12/29 09:15:04 INFO Output preview output="[removed: file contents]"

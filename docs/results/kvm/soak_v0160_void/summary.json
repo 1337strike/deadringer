@@ -1,0 +1,418 @@
+{
+  "calibrated_model": "{\"name\": \"RF\", \"view\": \"object\", \"paths\": [\"syscall\"], \"episodes\": 2390, \"attacks\": 1150, \"created\": \"2026-12-27T08:36:13\", \"version\": \"0.10.0\", \"threshold\": 0.6800000000000002}",
+  "calibrated_threshold": 0.6800000000000002,
+  "normal_soak": {
+    "wall_seconds_configured": 7200.0,
+    "span_hours_first_to_last": 1.9996979310777452,
+    "active_window_hours": 1.9722222222222223,
+    "windows_recorded": 1420,
+    "live_logged_alarms": 2,
+    "events_min": 396,
+    "events_median": 649.0,
+    "events_p95": 805.0,
+    "events_max": 90870,
+    "events_total": 2628371,
+    "score_min": 0.505,
+    "score_p25": 0.52,
+    "score_median": 0.54,
+    "score_mean": 0.5367992957746479,
+    "score_p90": 0.555,
+    "score_p95": 0.555,
+    "score_p99": 0.635,
+    "score_max": 0.69,
+    "thresholds": {
+      "calibrated_host_fpr001": {
+        "threshold": 0.6800000000000002,
+        "alarms": 2,
+        "windows": 1420,
+        "share_of_windows": 0.0014084507042253522,
+        "alarms_per_hour_active_windows": 1.0140845070422535,
+        "alarms_per_hour_active_ci95": [
+          0.12281033841665828,
+          3.66322191602905
+        ],
+        "alarms_per_hour_wall_2h": 1.0,
+        "alarms_per_hour_wall_ci95": [
+          0.12110463927198248,
+          3.61234383386198
+        ]
+      },
+      "uncalibrated_default_050": {
+        "threshold": 0.5,
+        "alarms": 1420,
+        "windows": 1420,
+        "share_of_windows": 1.0,
+        "alarms_per_hour_active_windows": 720.0,
+        "alarms_per_hour_active_ci95": [
+          683.0338642763646,
+          758.4468071168078
+        ],
+        "alarms_per_hour_wall_2h": 710.0,
+        "alarms_per_hour_wall_ci95": [
+          673.5472828280818,
+          747.91282368463
+        ]
+      },
+      "earlier_watch_eval_fpr005_066": {
+        "threshold": 0.66,
+        "alarms": 7,
+        "windows": 1420,
+        "share_of_windows": 0.004929577464788733,
+        "alarms_per_hour_active_windows": 3.549295774647887,
+        "alarms_per_hour_active_ci95": [
+          1.4270009838692275,
+          7.312905817201204
+        ],
+        "alarms_per_hour_wall_2h": 3.5,
+        "alarms_per_hour_wall_ci95": [
+          1.4071815257599327,
+          7.211337680851188
+        ]
+      },
+      "laptop_watch_eval_fpr005_065": {
+        "threshold": 0.65,
+        "alarms": 10,
+        "windows": 1420,
+        "share_of_windows": 0.007042253521126761,
+        "alarms_per_hour_active_windows": 5.070422535211267,
+        "alarms_per_hour_active_ci95": [
+          2.4314646909967266,
+          9.324687570600563
+        ],
+        "alarms_per_hour_wall_2h": 5.0,
+        "alarms_per_hour_wall_ci95": [
+          2.3976943480662167,
+          9.19517802100889
+        ]
+      }
+    },
+    "alarm_windows_detail": [
+      {
+        "window_index": 23,
+        "time": 1798522125.152829,
+        "events": 84726,
+        "score": 0.69,
+        "alarm": 1,
+        "activities": [
+          "git_cli",
+          "python_pytest_scipy_matplotlib",
+          "tar_gzip_sha256"
+        ]
+      },
+      {
+        "window_index": 26,
+        "time": 1798522141.050208,
+        "events": 75544,
+        "score": 0.69,
+        "alarm": 1,
+        "activities": [
+          "c_compile_gcc_clang",
+          "git_cli",
+          "postgresql_sql_pgbench",
+          "python_pytest_scipy_matplotlib",
+          "tar_gzip_sha256"
+        ]
+      }
+    ],
+    "by_overlapping_activity": {
+      "c_compile_gcc_clang": {
+        "windows_overlapping": 1076,
+        "median_events": 666.0,
+        "mean_score": 0.5382667286245353,
+        "median_score": 0.545,
+        "p95_score": 0.555,
+        "max_score": 0.69,
+        "calibrated_alarms": 1,
+        "uncalibrated_050_alarms": 1076
+      },
+      "git_cli": {
+        "windows_overlapping": 1035,
+        "median_events": 682.0,
+        "mean_score": 0.5387004830917875,
+        "median_score": 0.545,
+        "p95_score": 0.555,
+        "max_score": 0.69,
+        "calibrated_alarms": 2,
+        "uncalibrated_050_alarms": 1035
+      },
+      "postgresql_sql_pgbench": {
+        "windows_overlapping": 1074,
+        "median_events": 645.0,
+        "mean_score": 0.537001862197393,
+        "median_score": 0.54,
+        "p95_score": 0.56,
+        "max_score": 0.69,
+        "calibrated_alarms": 1,
+        "uncalibrated_050_alarms": 1074
+      },
+      "python_pytest_scipy_matplotlib": {
+        "windows_overlapping": 1351,
+        "median_events": 645.0,
+        "mean_score": 0.5361361954108068,
+        "median_score": 0.54,
+        "p95_score": 0.555,
+        "max_score": 0.69,
+        "calibrated_alarms": 2,
+        "uncalibrated_050_alarms": 1351
+      },
+      "tar_gzip_sha256": {
+        "windows_overlapping": 1065,
+        "median_events": 666.0,
+        "mean_score": 0.5413380281690141,
+        "median_score": 0.545,
+        "p95_score": 0.555,
+        "max_score": 0.69,
+        "calibrated_alarms": 2,
+        "uncalibrated_050_alarms": 1065
+      }
+    },
+    "activity_cycles_total": 5702,
+    "activity_cycles_by_type": {
+      "git_cli": 1141,
+      "c_compile_gcc_clang": 1141,
+      "postgresql_sql_pgbench": 1140,
+      "python_pytest_scipy_matplotlib": 1140,
+      "tar_gzip_sha256": 1140
+    }
+  },
+  "positive_control": {
+    "total_watch_windows": 16,
+    "total_watch_alarms": 1,
+    "all_posctrl_windows": [
+      {
+        "time": 1798529209.5294433,
+        "events": 148693,
+        "score": 0.625,
+        "alarm": 0
+      },
+      {
+        "time": 1798529215.0614858,
+        "events": 42395,
+        "score": 0.635,
+        "alarm": 0
+      },
+      {
+        "time": 1798529225.2502584,
+        "events": 2297,
+        "score": 0.65,
+        "alarm": 0
+      },
+      {
+        "time": 1798529230.3164558,
+        "events": 2703,
+        "score": 0.685,
+        "alarm": 1
+      },
+      {
+        "time": 1798529240.3867652,
+        "events": 5344,
+        "score": 0.655,
+        "alarm": 0
+      },
+      {
+        "time": 1798529250.4832091,
+        "events": 5889,
+        "score": 0.61,
+        "alarm": 0
+      },
+      {
+        "time": 1798529260.580169,
+        "events": 5291,
+        "score": 0.65,
+        "alarm": 0
+      },
+      {
+        "time": 1798529270.6680908,
+        "events": 5821,
+        "score": 0.655,
+        "alarm": 0
+      },
+      {
+        "time": 1798529285.7806604,
+        "events": 5553,
+        "score": 0.61,
+        "alarm": 0
+      },
+      {
+        "time": 1798529295.8659317,
+        "events": 5178,
+        "score": 0.64,
+        "alarm": 0
+      },
+      {
+        "time": 1798529305.9616623,
+        "events": 5557,
+        "score": 0.655,
+        "alarm": 0
+      },
+      {
+        "time": 1798529316.0564203,
+        "events": 5389,
+        "score": 0.61,
+        "alarm": 0
+      },
+      {
+        "time": 1798529326.1330233,
+        "events": 5034,
+        "score": 0.645,
+        "alarm": 0
+      },
+      {
+        "time": 1798529341.228965,
+        "events": 5367,
+        "score": 0.66,
+        "alarm": 0
+      },
+      {
+        "time": 1798529351.4709384,
+        "events": 130300,
+        "score": 0.665,
+        "alarm": 0
+      },
+      {
+        "time": 1798529356.677087,
+        "events": 145738,
+        "score": 0.655,
+        "alarm": 0
+      }
+    ],
+    "injections": [
+      {
+        "path": "syscall",
+        "label": "benign",
+        "seed": 1600000,
+        "t_start": 1798529214.07,
+        "t_end": 1798529214.182,
+        "matched_windows": 1,
+        "max_window_score": 0.635,
+        "alarm_triggered": 0,
+        "max_window_events": 42395
+      },
+      {
+        "path": "syscall",
+        "label": "attack",
+        "seed": 1600001,
+        "t_start": 1798529225.208,
+        "t_end": 1798529225.314,
+        "matched_windows": 2,
+        "max_window_score": 0.685,
+        "alarm_triggered": 1,
+        "max_window_events": 2703
+      },
+      {
+        "path": "syscall",
+        "label": "attack",
+        "seed": 1600002,
+        "t_start": 1798529236.336,
+        "t_end": 1798529236.432,
+        "matched_windows": 1,
+        "max_window_score": 0.655,
+        "alarm_triggered": 0,
+        "max_window_events": 5344
+      },
+      {
+        "path": "uring",
+        "label": "benign",
+        "seed": 1600000,
+        "t_start": 1798529247.455,
+        "t_end": 1798529247.569,
+        "matched_windows": 1,
+        "max_window_score": 0.61,
+        "alarm_triggered": 0,
+        "max_window_events": 5889
+      },
+      {
+        "path": "uring",
+        "label": "attack",
+        "seed": 1600001,
+        "t_start": 1798529258.591,
+        "t_end": 1798529258.701,
+        "matched_windows": 1,
+        "max_window_score": 0.65,
+        "alarm_triggered": 0,
+        "max_window_events": 5291
+      },
+      {
+        "path": "uring",
+        "label": "attack",
+        "seed": 1600002,
+        "t_start": 1798529269.723,
+        "t_end": 1798529269.826,
+        "matched_windows": 1,
+        "max_window_score": 0.655,
+        "alarm_triggered": 0,
+        "max_window_events": 5821
+      },
+      {
+        "path": "uringq",
+        "label": "benign",
+        "seed": 1600000,
+        "t_start": 1798529280.881,
+        "t_end": 1798529280.972,
+        "matched_windows": 1,
+        "max_window_score": 0.61,
+        "alarm_triggered": 0,
+        "max_window_events": 5553
+      },
+      {
+        "path": "uringq",
+        "label": "attack",
+        "seed": 1600001,
+        "t_start": 1798529292.009,
+        "t_end": 1798529292.112,
+        "matched_windows": 1,
+        "max_window_score": 0.64,
+        "alarm_triggered": 0,
+        "max_window_events": 5178
+      },
+      {
+        "path": "uringq",
+        "label": "attack",
+        "seed": 1600002,
+        "t_start": 1798529303.166,
+        "t_end": 1798529303.264,
+        "matched_windows": 1,
+        "max_window_score": 0.655,
+        "alarm_triggered": 0,
+        "max_window_events": 5557
+      },
+      {
+        "path": "sqpoll",
+        "label": "benign",
+        "seed": 1600000,
+        "t_start": 1798529314.286,
+        "t_end": 1798529314.385,
+        "matched_windows": 1,
+        "max_window_score": 0.61,
+        "alarm_triggered": 0,
+        "max_window_events": 5389
+      },
+      {
+        "path": "sqpoll",
+        "label": "attack",
+        "seed": 1600001,
+        "t_start": 1798529325.407,
+        "t_end": 1798529325.516,
+        "matched_windows": 1,
+        "max_window_score": 0.645,
+        "alarm_triggered": 0,
+        "max_window_events": 5034
+      },
+      {
+        "path": "sqpoll",
+        "label": "attack",
+        "seed": 1600002,
+        "t_start": 1798529336.568,
+        "t_end": 1798529336.662,
+        "matched_windows": 1,
+        "max_window_score": 0.66,
+        "alarm_triggered": 0,
+        "max_window_events": 5367
+      }
+    ],
+    "attack_detected_count": 1,
+    "attack_total_count": 8,
+    "benign_alarm_count": 0,
+    "benign_total_count": 4
+  }
+}

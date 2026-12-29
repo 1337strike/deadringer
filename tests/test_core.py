@@ -819,3 +819,75 @@ def test_sensor_follows_children_past_the_old_limit():
         assert len(set(sensor.stop()["procs"])) >= 1500
     finally:
         sensor.__exit__(None, None, None)
+
+
+def test_each_process_is_judged_from_its_exec_on():
+    from deadringer.processes import FILE, FORK, NAME, Processes
+    name = lambda s: tuple(int.from_bytes(s.encode().ljust(16, b"\0")[i:i + 8], "little") for i in (0, 8))  # noqa: E731
+    t = Processes(min_events=2, lookup=lambda pid: ("7:1", "sh"))
+    t.add([(10, "s:read", "0"), (11, FORK, 10, 0), (11, "s:close", "0"), (11, "s:dup", "0"),
+           (11, FILE, 99, 1), (11, NAME, *name("worker")), (11, "s:openat", "0"), (11, "l:file_open", "a"), (10, "s:read", "0")])
+    got = {(p.pid, p.name, p.key): list(p.events) for p in t.judge()}
+    assert got == {(11, "sh", "7:1"): ["s:close", "s:dup"], (11, "worker", "99:1:worker"): ["s:openat", "l:file_open"],
+                   (10, "sh", "7:1"): ["s:read", "s:read"]}
+    assert t.judge() == []  # nothing new
+    assert not t.live[11].forked
+    t.add([(11, "l:file_read", "a")])  # the next window adds to what the process did before
+    assert [p.episode() for p in t.judge()] == [{"events": ["s:openat", "l:file_open", "l:file_read"], "objects": [0, 1, 1],
+                                                 "path": None}]
+
+
+def test_a_program_only_ever_raises_its_own_threshold():
+    from deadringer.processes import Process, calibrate_programs, verdicts
+
+    class Length:
+        def score(self, X):
+            return np.array([len(x) / 10 for x in X])
+    m = calibrate_programs({"detector": Length(), "name": "LR", "view": "syscall"},
+                           {"a:1": ("busy", [0.8] * 5), "b:1": ("calm", [0.1] * 5)})
+    procs = [Process(k, key, "x", 100) for k, key in enumerate(("a:1", "b:1", "new:1"))]
+    for p in procs:
+        p.events.extend(["s:read"] * 7)
+        p.addr.extend(["0"] * 7)
+    assert [s >= t for _, s, t in verdicts(m, procs)] == [False, True, True]
+
+
+def test_sensor_names_the_programs_of_a_shell():
+    """The per-process watcher needs exec and fork events (needs root and the eBPF sensor)."""
+    from deadringer.processes import Processes
+    from deadringer.sensors import EbpfSensor
+    if os.geteuid() != 0 or not Path("build/sensor").exists():
+        pytest.skip("needs root and build/sensor")
+    try:
+        sensor = EbpfSensor(programs=True).__enter__()
+    except Exception as e:  # no BPF here
+        pytest.skip(f"eBPF sensor does not start: {e}")
+    try:
+        p = subprocess.Popen(["/bin/bash", "-c", "read x; /bin/cat /etc/passwd >/dev/null; /bin/ls / >/dev/null; sleep 1"],
+                             stdin=subprocess.PIPE, text=True)
+        sensor.attach([p.pid])
+        t = Processes(min_events=1)
+        t.register([p.pid])
+        p.stdin.write("go\n")
+        p.stdin.close()
+        p.wait(60)
+        t.add(sensor.stream())
+        got = {q.name: q for q in t.judge() if not q.forked}
+        assert {"bash", "cat", "ls", "sleep"} <= set(got)
+        assert len({q.key for q in got.values()}) == len(got) and "l:file_read" in got["cat"].events
+    finally:
+        sensor.__exit__(None, None, None)
+
+
+def test_the_last_events_of_a_process_stay_with_it():
+    """They can arrive a window after it has ended, when nothing can be looked up any more."""
+    from deadringer.processes import FILE, FORK, NAME, Processes
+    pid = 2 ** 22 + 5  # above the highest process id Linux gives out
+    t = Processes(min_events=1, lookup=lambda q: ("?", "?"))
+    t.add([(pid, FORK, 1, 0), (pid, FILE, 5, 1), (pid, NAME, int.from_bytes(b"git", "little"), 0), (pid, "s:read", "0")])
+    assert len(t.judge()) == 1
+    t.forget_ended()
+    t.add([(pid, "s:close", "0")])
+    assert [(p.name, list(p.events)) for p in t.judge()] == [("git", ["s:read", "s:close"])]
+    t.forget_ended()
+    assert pid not in t.live

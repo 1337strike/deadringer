@@ -9,12 +9,17 @@ that shell side by side, so all are judged on the same work:
 2. watch for some hours of normal work: every alarm is a false alarm,
 3. watch on while single scripts run beside the work: benign and attack scripts on all four paths, in random order.
 
+With --per-process MODELS those models judge every process on its own (deadringer/processes.py); their results carry
+the prefix "own-". A script counts as flagged only if its own process is. The local server that a script forks to have
+something to send to stands in for a remote host; alarms on it are counted apart (`alarms_on_sink`).
+
 `procs` in the logs is the number of processes seen in a window. If it falls while the work goes on, the sensor has
 gone blind and the run is worthless, so the report compares the start with the rest and says so.
 """
 
 import argparse
 import glob
+import itertools
 import json
 import os
 import pwd
@@ -30,6 +35,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from deadringer.collect import ATTACKS, PATHS, need_root  # noqa: E402
+
+
+SCRIPT = "workload"  # the command name of the scripts of build/workload
 
 
 def poisson_ci(k, hours):
@@ -53,30 +61,52 @@ def report(out, hours):
     for f in sorted(out.glob("normal_*.jsonl")):
         name = f.stem[len("normal_"):]
         w = rows(f)
+        own = name.startswith("own-")
         k = sum(r["alarm"] for r in w)
         pc = rows(out / f"inject_{name}.jsonl")
-        hits = {}
+        hits, y, top, sink = {}, [], [], 0
         for i in inj:  # the script's own window(s): any that overlaps its run
-            a = [r["alarm"] for r in pc if r["time"] >= i["start"] and r["time"] - i["interval"] - 0.5 <= i["end"]]
+            near = [r for r in pc if r["time"] >= i["start"] and r["time"] - i["interval"] - 0.5 <= i["end"]]
+            if own:  # only what the script's own process did counts, not an alarm on another one
+                seen = [(s, t, f) for r in near for _, prog, _, _, s, t, f in r["judged"] if prog == SCRIPT]
+                mine = [(s, t) for s, t, f in seen if not f]
+                sink += any(s >= t for s, t, f in seen if f)
+                a = [int(s >= t) for s, t in mine]
+                top.append(max([s for s, _ in mine], default=0.0))
+            else:
+                a = [r["alarm"] for r in near]
+                top.append(max([r["score"] for r in near], default=0.0))
+            y.append(int(i["label"] == "attack"))
             key = f"{i['label']}/{i['path']}"
             hits.setdefault(key, [0, 0])
             hits[key][0] += int(any(a))
             hits[key][1] += 1
         p = [r["procs"] for r in w]
+        from experiments.watch_eval import auc, auc_ci
+        blame = {}
+        for r in w if own else []:
+            for _, prog, _, _, s, t, _ in r["judged"]:
+                if s >= t:
+                    blame[prog] = blame.get(prog, 0) + 1
         res[name] = {"windows": len(w), "alarms": k, "alarms_per_hour": k / hours, "ci95": poisson_ci(k, hours),
                      "events_median": sorted(r["events"] for r in w)[len(w) // 2] if w else 0,
+                     "script_auc": auc(y, top), "script_auc_ci95": auc_ci(y, top), "false_alarms_by_program": blame, "alarms_on_sink": sink,
                      "procs_first": p[:5], "procs_last": p[-5:], "sensor_went_blind": blind(p),
                      "alarmed_with_script": {q: f"{a}/{n}" for q, (a, n) in sorted(hits.items())}}
         print(f"{name}: {k} false alarms in {hours:g} h = {k / hours:.1f}/h {[round(x, 1) for x in res[name]['ci95']]}, "
               f"{'SENSOR WENT BLIND, DISCARD' if res[name]['sensor_went_blind'] else 'sensor saw the work throughout'}")
         print("   scripts with an alarm:", res[name]["alarmed_with_script"])
+        print(f"   attack above benign scripts: AUC {res[name]['script_auc']:.3f} "
+              f"[{res[name]['script_auc_ci95'][0]:.3f}, {res[name]['script_auc_ci95'][1]:.3f}]"
+              + (f"; false alarms by program: {blame}" if own else ""))
     (out / "summary.json").write_text(json.dumps({"hours": hours, "models": res}, indent=1))
     return res
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("-m", "--models", nargs="+", required=True)
+    ap.add_argument("-m", "--models", nargs="*", default=[], help="judge the whole process tree")
+    ap.add_argument("--per-process", nargs="*", default=[], metavar="MODEL", help="judge each process on its own")
     ap.add_argument("-o", "--out", type=Path, default=Path("results/soak"))
     ap.add_argument("--hours", type=float, default=2.0)
     ap.add_argument("--windows", type=int, default=240, help="calibration windows")
@@ -98,18 +128,22 @@ def main():
     if a.out.exists() and any(a.out.iterdir()):
         raise SystemExit(f"{a.out} is not empty: a run is never overwritten")
     a.out.mkdir(parents=True, exist_ok=True)
-    names = [Path(m).stem for m in a.models]
-    if len(set(names)) < len(names):
+    jobs = {Path(m).stem: (m, []) for m in a.models}
+    jobs.update({"own-" + Path(m).stem: (m, ["--per-process"]) for m in a.per_process})
+    names = list(jobs)
+    if not names:
+        raise SystemExit("name at least one model with -m or --per-process")
+    if len(names) < len(a.models) + len(a.per_process):
         raise SystemExit("two models have the same file name")
     user = pwd.getpwnam(a.user)
     work = Path(tempfile.mkdtemp(prefix="deadringer-soak."))
     os.chown(work, user.pw_uid, user.pw_gid)
-    cli, live = [sys.executable, "-u", "-m", "deadringer"], []
+    cli, live, count = [sys.executable, "-u", "-m", "deadringer"], [], itertools.count()
 
     def start(step, args_of):
-        for n, m in zip(names, a.models):
+        for n, (m, mode) in jobs.items():
             f = open(a.out / f"{step}_{n}.log", "w")
-            live.append(subprocess.Popen(cli + args_of(n, m), cwd=ROOT, stdout=f, stderr=subprocess.STDOUT))
+            live.append(subprocess.Popen(cli + args_of(n, m) + mode, cwd=ROOT, stdout=f, stderr=subprocess.STDOUT))
         while not all(any(w in (a.out / f"{step}_{n}.log").read_text() for w in ("calibrating on", "watching"))
                       for n in names):
             if any(p.poll() for p in live):
@@ -124,6 +158,26 @@ def main():
         live.clear()
         if any(codes):
             raise SystemExit(f"a watcher failed ({codes}), see the logs in {a.out}")
+
+    def inject(p, lab, seed, att=""):
+        """Run one script beside the work, started by the watched shell. Returns its start and end."""
+        n = next(count)
+        meta, done = work / f"meta-{n}", work / f"done-{n}"
+        tmp = work / "inject.tmp"
+        tmp.write_text(f"date +%s.%N > {done}.t; echo x | {ROOT}/build/workload {p} {seed} {lab} {att} > {meta}; "
+                       f"echo $? > {done}.rc; date +%s.%N >> {done}.t; mv {done}.t {done}\n")
+        os.chown(tmp, user.pw_uid, user.pw_gid)
+        tmp.rename(work / "inject")
+        while not done.exists():
+            if shell.poll() is not None:
+                raise SystemExit("the workload stopped early")
+            time.sleep(0.1)
+        if Path(f"{done}.rc").read_text().strip() != "0":
+            raise SystemExit(f"script failed: {p} {seed} {lab} {att}")
+        d = Path(json.loads(meta.read_text().splitlines()[0])["dir"])
+        if d.name.startswith("deadringer."):
+            shutil.rmtree(d, ignore_errors=True)
+        return tuple(map(float, done.read_text().split()))
 
     env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": str(work), "LANG": "C.UTF-8", "DEADRINGER_ADAPT": "none"}
     shell = subprocess.Popen(["bash", str(ROOT / "experiments/soak_workload.sh"), str(work), pg[-1], a.work_python],
@@ -155,26 +209,11 @@ def main():
         start("inject", watch("inject"))
         time.sleep(2 * a.interval)
         with open(a.out / "injections.jsonl", "w") as f:
-            for k, (p, lab, seed, att) in enumerate(plan):
-                meta, done = work / f"meta-{k}", work / f"done-{k}"
-                tmp = work / "inject.tmp"
-                tmp.write_text(f"date +%s.%N > {done}.t; echo x | {ROOT}/build/workload {p} {seed} {lab} {att} > {meta}; "
-                               f"echo $? > {done}.rc; date +%s.%N >> {done}.t; mv {done}.t {done}\n")
-                os.chown(tmp, user.pw_uid, user.pw_gid)
-                tmp.rename(work / "inject")
-                while not done.exists():
-                    if shell.poll() is not None:
-                        raise SystemExit("the workload stopped early")
-                    time.sleep(0.1)
-                if Path(f"{done}.rc").read_text().strip() != "0":
-                    raise SystemExit(f"script failed: {p} {seed} {lab} {att}")
-                s, e = map(float, done.read_text().split())
-                f.write(json.dumps({"path": p, "label": lab, "seed": seed, "attack": att or None, "start": s, "end": e,
+            for p, lab, seed, att in plan:
+                t0, t1 = inject(p, lab, seed, att)
+                f.write(json.dumps({"path": p, "label": lab, "seed": seed, "attack": att or None, "start": t0, "end": t1,
                                     "interval": a.interval}) + "\n")
                 f.flush()
-                d = Path(json.loads(meta.read_text().splitlines()[0])["dir"])
-                if d.name.startswith("deadringer."):
-                    shutil.rmtree(d, ignore_errors=True)
                 time.sleep(2 * a.interval + 1)  # each script in windows of its own
         finish()
         report(a.out, hours)

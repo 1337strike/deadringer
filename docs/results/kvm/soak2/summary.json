@@ -1,0 +1,110 @@
+{
+ "hours": 2.0002073643604916,
+ "models": {
+  "lr-nocount": {
+   "windows": 1347,
+   "alarms": 155,
+   "alarms_per_hour": 77.49196546406915,
+   "ci95": [
+    65.77275661708255,
+    90.69705007238436
+   ],
+   "events_median": 85781,
+   "procs_first": [
+    44,
+    33,
+    32,
+    47,
+    39
+   ],
+   "procs_last": [
+    29,
+    36,
+    46,
+    42,
+    17
+   ],
+   "sensor_went_blind": false,
+   "alarmed_with_script": {
+    "attack/sqpoll": "3/10",
+    "attack/syscall": "5/10",
+    "attack/uring": "3/10",
+    "attack/uringq": "4/10",
+    "benign/sqpoll": "5/10",
+    "benign/syscall": "2/10",
+    "benign/uring": "2/10",
+    "benign/uringq": "2/10"
+   }
+  },
+  "lr-object": {
+   "windows": 1346,
+   "alarms": 193,
+   "alarms_per_hour": 96.4899957068732,
+   "ci95": [
+    83.35659479252796,
+    111.10528400284639
+   ],
+   "events_median": 86342,
+   "procs_first": [
+    41,
+    37,
+    32,
+    47,
+    39
+   ],
+   "procs_last": [
+    48,
+    21,
+    40,
+    49,
+    9
+   ],
+   "sensor_went_blind": false,
+   "alarmed_with_script": {
+    "attack/sqpoll": "4/10",
+    "attack/syscall": "3/10",
+    "attack/uring": "3/10",
+    "attack/uringq": "7/10",
+    "benign/sqpoll": "3/10",
+    "benign/syscall": "2/10",
+    "benign/uring": "1/10",
+    "benign/uringq": "2/10"
+   }
+  },
+  "rf-object": {
+   "windows": 1335,
+   "alarms": 9,
+   "alarms_per_hour": 4.499533478558854,
+   "ci95": [
+    2.057473225379362,
+    8.541516122695377
+   ],
+   "events_median": 86808,
+   "procs_first": [
+    49,
+    31,
+    35,
+    47,
+    38
+   ],
+   "procs_last": [
+    42,
+    26,
+    42,
+    41,
+    20
+   ],
+   "sensor_went_blind": false,
+   "alarmed_with_script": {
+    "attack/sqpoll": "4/10",
+    "attack/syscall": "1/10",
+    "attack/uring": "6/10",
+    "attack/uringq": "2/10",
+    "benign/sqpoll": "3/10",
+    "benign/syscall": "3/10",
+    "benign/uring": "2/10",
+    "benign/uringq": "2/10"
+   }
+  }
+ }
+}
