@@ -14,7 +14,7 @@ char LICENSE[] SEC("license") = "GPL";
 
 struct {
     __uint(type, BPF_MAP_TYPE_HASH);
-    __uint(max_entries, 1024);
+    __uint(max_entries, 65536);
     __type(key, u32);
     __type(value, u8);
 } targets SEC(".maps");
@@ -62,7 +62,16 @@ SEC("tp_btf/sched_process_fork")
 int BPF_PROG(on_fork, struct task_struct *parent, struct task_struct *child) {
     u32 from = parent->tgid, to = child->tgid;
     u8 one = 1;
-    if (from != to && bpf_map_lookup_elem(&targets, &from)) bpf_map_update_elem(&targets, &to, &one, BPF_ANY);
+    if (from != to && bpf_map_lookup_elem(&targets, &from) && bpf_map_update_elem(&targets, &to, &one, BPF_ANY))
+        __sync_fetch_and_add(&lost, 1); // too many live processes: say so, never go blind in silence
+    return 0;
+}
+
+// Forget a process once its last thread has gone, or a long watch fills the map and misses new children.
+SEC("tp_btf/sched_process_exit")
+int BPF_PROG(on_exit, struct task_struct *p) {
+    u32 tgid = p->tgid;
+    if (!BPF_CORE_READ(p, signal, live.counter)) bpf_map_delete_elem(&targets, &tgid);
     return 0;
 }
 

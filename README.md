@@ -21,6 +21,7 @@ What is in it:
   variation?
 - **Deployment**: `train` saves a model, `detect` scores one program, `watch` scores a
   running process every few seconds, `calibrate` sets its alarm threshold from normal work on the host.
+  `train --view object_nocount --detector LR` is the detector the live results favour.
 - **Experiments**: real programs (fio, qemu-img, PostgreSQL 18), seven public datasets
   from 2013 to 2026 with an audit and a role for each, the audited actions of human pentesters
   (CasinoLimit), and 2021-2025 Linux malware traces.
@@ -83,6 +84,7 @@ Experiment scripts:
 | `experiments/adaptive.py` | an adaptive attacker: lower dose, benign life cycles, both, file mappings, or truncation; and retraining on it |
 | `experiments/paper.py` | tables (LaTeX rows) and figures of the paper, straight from the result files |
 | `experiments/overhead.py` | throughput of fio with the sensor off, idle and recording; repeated, with intervals |
+| `experiments/soak.py` | hours of normal work under `watch`: false alarms per hour, and scripts run beside that work (root) |
 | `experiments/watch_eval.py` | the live detector judged window by window: calibrated thresholds, window AUC, false alarms per hour |
 | `experiments/live_tests.py` | do two views differ in live windows, on all paths and on the queued ones: bootstrap over whole scripts, Holm-adjusted over the detectors |
 | `experiments/no_counts.py` | LR and RF on the object view without operation counts, in live windows |
@@ -583,6 +585,10 @@ pickles: load only your own.
   code of the sync and the beacon that of the fetch, so no behavioural detector can separate
   those segments. Read the AUC per family, which `adaptive.py score` prints, not only the pooled one.
 - No real `io_uring` malware has been recorded.
+- **Before 0.17.0 a long `watch` went blind.** The sensor kept at most 1,024 processes and never forgot finished ones, so
+  after about 1,000 child processes it missed every new one without a warning. The recordings in this repository are
+  not affected: each has its own session, and none holds more than 156 processes. The sensor now drops finished
+  processes, and stops with an error if it ever cannot follow a new one.
 - The rewrite of public traces is checked against real recordings but is still a model
   of what a monitor would see.
 - **The sensor is expensive on cached I/O**, also for processes that it does not record.

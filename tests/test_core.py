@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 
@@ -787,3 +788,34 @@ def test_cut_check_keeps_what_the_model_reads():
           "objects": [0] * 3003}
     assert ring_requests(ep) == (3, 0)  # processes 0 and 2 fill both halves
     assert ring_requests({**ep, "procs": [2] * 3 + [0] * 1500 + [1] * 1500})[1] == 2  # last, folded to two
+
+
+def test_nocount_view_drops_only_the_counts():
+    from deadringer.ops import VIEWS
+    e = {"events": ["s:openat", "l:file_open", "s:read", "l:file_read", "s:read", "l:file_read", "s:close"],
+         "objects": [0, 1, 0, 1, 0, 1, 0]}
+    full, short = VIEWS["object"](e), VIEWS["object_nocount"](e)
+    assert short and full[:len(short)] == short
+    assert len(full) - len(short) == 2 + len(VIEWS["unified"](e))
+
+
+def test_sensor_follows_children_past_the_old_limit():
+    """A long watch must not go blind: finished processes leave the map (needs root and the eBPF sensor)."""
+    import subprocess
+    from deadringer.sensors import EbpfSensor
+    if os.geteuid() != 0 or not Path("build/sensor").exists():
+        pytest.skip("needs root and build/sensor")
+    try:
+        sensor = EbpfSensor().__enter__()
+    except Exception as e:  # no BPF here
+        pytest.skip(f"eBPF sensor does not start: {e}")
+    try:
+        p = subprocess.Popen(["/bin/bash", "-c", "read x; for i in $(seq 1500); do /bin/cat /etc/passwd >/dev/null; done"],
+                             stdin=subprocess.PIPE, text=True)
+        sensor.attach([p.pid])
+        p.stdin.write("go\n")
+        p.stdin.close()
+        p.wait(300)
+        assert len(set(sensor.stop()["procs"])) >= 1500
+    finally:
+        sensor.__exit__(None, None, None)

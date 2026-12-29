@@ -27,7 +27,7 @@ def train(episodes, view, detector, paths=("syscall",), seed=0, epochs=12, fold=
     eps = [e for e in episodes if "all" in paths or e["path"] in paths]
     if not eps:
         raise SystemExit("no training episodes on the chosen paths")
-    if view in ("object", "lsm", "lsm_once", "objdir") and any("objects" not in e for e in eps):
+    if view in ("object", "object_nocount", "lsm", "lsm_once", "objdir") and any("objects" not in e for e in eps):
         raise SystemExit(f"the {view} view needs recordings made with the eBPF sensor")
     if view == "objdir" and any("dirs" not in e for e in eps):
         raise SystemExit("the objdir view needs recordings from deadringer >= 0.8 (directory classes)")

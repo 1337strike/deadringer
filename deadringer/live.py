@@ -82,7 +82,8 @@ def watch(sensor, model, pid, interval=5.0, threshold=None, log=None, count=0, m
             s, alarm = score(model, [{**rec, "path": None}], threshold)
             print(_line(now, rec, s[0], alarm[0], threshold), flush=True)
             if out:
-                out.write(json.dumps({"time": now, "events": len(rec["events"]), "score": float(s[0]),
+                out.write(json.dumps({"time": now, "events": len(rec["events"]),
+                                      "procs": len(set(rec.get("procs") or [])), "score": float(s[0]),
                                       "alarm": int(alarm[0])}) + "\n")
                 out.flush()
     finally:
