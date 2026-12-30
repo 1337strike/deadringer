@@ -1,0 +1,10 @@
+model,a,b,auc_a_over_b,p_mw,alarms_a,alarms_b,p_fisher,p_mw_holm,p_fisher_holm
+rf-syscall,shadow,hostname,0.5,,0,0,1.0,1.0,1.0
+rf-syscall,shadow,empty,0.0,4.682682358742056e-10,0,0,1.0,4.21441412286785e-09,1.0
+rf-syscall,hostname,empty,0.0,4.682682358742056e-10,0,0,1.0,4.21441412286785e-09,1.0
+rf-object,shadow,hostname,0.5,,20,20,1.0,1.0,1.0
+rf-object,shadow,empty,0.0,4.682682358742056e-10,20,20,1.0,4.21441412286785e-09,1.0
+rf-object,hostname,empty,0.0,4.682682358742056e-10,20,20,1.0,4.21441412286785e-09,1.0
+lr-nocount,shadow,hostname,0.5,,0,0,1.0,1.0,1.0
+lr-nocount,shadow,empty,1.0,4.682682358742056e-10,0,0,1.0,4.21441412286785e-09,1.0
+lr-nocount,hostname,empty,1.0,4.682682358742056e-10,0,0,1.0,4.21441412286785e-09,1.0
