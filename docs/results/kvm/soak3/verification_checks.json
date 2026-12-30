@@ -1,0 +1,39 @@
+{
+  "injections_lines": 80,
+  "watcher_logs_clean": true,
+  "window_medians": {
+    "lr-nocount": {
+      "windows": 1350,
+      "events_median_first20": 61046.0,
+      "events_median_last20": 127534.5,
+      "events_median_all": 85691.5,
+      "procs_median_first20": 40.5,
+      "procs_median_last20": 38.5
+    },
+    "own-lr-object": {
+      "windows": 1377,
+      "events_median_first20": 59573.0,
+      "events_median_last20": 121287.5,
+      "events_median_all": 83762.0,
+      "procs_median_first20": 38.0,
+      "procs_median_last20": 35.5
+    },
+    "own-rf-object": {
+      "windows": 1365,
+      "events_median_first20": 59791.5,
+      "events_median_last20": 125029.0,
+      "events_median_all": 84595.0,
+      "procs_median_first20": 36.5,
+      "procs_median_last20": 35.5
+    }
+  },
+  "secondary_auc_diff_own_lr_minus_lr_nocount": {
+    "own_lr_auc": 0.93625,
+    "lr_nocount_auc": 0.7075,
+    "diff": 0.22875,
+    "ci95": [
+      0.11956521739130443,
+      0.3421052631578947
+    ]
+  }
+}

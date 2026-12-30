@@ -1,0 +1,110 @@
+{
+ "soak2": {
+  "lr-nocount": {
+   "auc": 0.557,
+   "ci95": [
+    0.398,
+    0.707
+   ],
+   "attack_runs_flagged": 15,
+   "benign_runs_flagged": 11
+  },
+  "lr-object": {
+   "auc": 0.573,
+   "ci95": [
+    0.406,
+    0.728
+   ],
+   "attack_runs_flagged": 17,
+   "benign_runs_flagged": 8,
+   "minus_lr-nocount": 0.016,
+   "minus_ci95": [
+    -0.103,
+    0.142
+   ]
+  },
+  "rf-object": {
+   "auc": 0.576,
+   "ci95": [
+    0.467,
+    0.682
+   ],
+   "attack_runs_flagged": 13,
+   "benign_runs_flagged": 10,
+   "minus_lr-nocount": 0.019,
+   "minus_ci95": [
+    -0.179,
+    0.214
+   ]
+  }
+ },
+ "soak3": {
+  "lr-nocount": {
+   "auc": 0.708,
+   "ci95": [
+    0.598,
+    0.812
+   ],
+   "attack_runs_flagged": 27,
+   "benign_runs_flagged": 13
+  },
+  "own-lr-object": {
+   "auc": 0.936,
+   "ci95": [
+    0.849,
+    1.0
+   ],
+   "attack_runs_flagged": 33,
+   "benign_runs_flagged": 12,
+   "minus_lr-nocount": 0.229,
+   "minus_ci95": [
+    0.148,
+    0.318
+   ],
+   "harness_programs_new_to_calibration": {
+    "cat": "0 of 80 alarmed",
+    "date": "0 of 160 alarmed",
+    "mv": "80 of 80 alarmed"
+   }
+  },
+  "own-rf-object": {
+   "auc": 0.909,
+   "ci95": [
+    0.801,
+    0.989
+   ],
+   "attack_runs_flagged": 36,
+   "benign_runs_flagged": 9,
+   "minus_lr-nocount": 0.202,
+   "minus_ci95": [
+    0.071,
+    0.34
+   ],
+   "harness_programs_new_to_calibration": {
+    "cat": "80 of 80 alarmed",
+    "date": "160 of 160 alarmed",
+    "mv": "80 of 80 alarmed"
+   }
+  }
+ },
+ "rootkit_own_process": {
+  "empty": {
+   "runs": 20,
+   "alarms_at_0.5": 20,
+   "lowest": 0.919,
+   "highest": 0.937
+  },
+  "hostname": {
+   "runs": 20,
+   "alarms_at_0.5": 20,
+   "lowest": 0.928,
+   "highest": 0.952
+  },
+  "shadow": {
+   "runs": 20,
+   "alarms_at_0.5": 20,
+   "lowest": 0.929,
+   "highest": 0.945
+  }
+ }
+}

@@ -90,7 +90,8 @@ def report(out, hours):
                     blame[prog] = blame.get(prog, 0) + 1
         res[name] = {"windows": len(w), "alarms": k, "alarms_per_hour": k / hours, "ci95": poisson_ci(k, hours),
                      "events_median": sorted(r["events"] for r in w)[len(w) // 2] if w else 0,
-                     "script_auc": auc(y, top), "script_auc_ci95": auc_ci(y, top), "false_alarms_by_program": blame, "alarms_on_sink": sink,
+                     "script_auc": auc(y, top), "script_auc_ci95": auc_ci(y, top, [(i["seed"], i["label"]) for i in inj]),
+                     "false_alarms_by_program": blame, "alarms_on_sink": sink,
                      "procs_first": p[:5], "procs_last": p[-5:], "sensor_went_blind": blind(p),
                      "alarmed_with_script": {q: f"{a}/{n}" for q, (a, n) in sorted(hits.items())}}
         print(f"{name}: {k} false alarms in {hours:g} h = {k / hours:.1f}/h {[round(x, 1) for x in res[name]['ci95']]}, "
