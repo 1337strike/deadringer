@@ -1,0 +1,17 @@
+diff --git a/agent.c b/agent.c
+index 102dcb2..a363481 100644
+--- a/agent.c
++++ b/agent.c
+@@ -15,10 +15,10 @@
+ #include <ctype.h>
+ 
+ #define SERVER_IP "127.0.0.1" //CHANGE THIS BRO
+-#define SERVER_PORT 443 // RECOMMENDEED PORT 443
++#define SERVER_PORT 4443 // RECOMMENDEED PORT 443
+ #define QUEUE_DEPTH 16
+ #define BUF_SIZE 65536
+-#define RECONNECT_TIME 5
++#define RECONNECT_TIME 1
+ 
+ int send_all(struct io_uring *ring, int sockfd, const char *buf, size_t len) {
+     size_t sent = 0;
