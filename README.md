@@ -86,7 +86,7 @@ Experiment scripts:
 | `experiments/paper.py` | tables (LaTeX rows) and figures of the paper, straight from the result files |
 | `experiments/overhead.py` | throughput of fio with the sensor off, idle and recording; repeated, with intervals |
 | `experiments/curing_record.sh` | records ARMO's Curing under three command lists, in an isolated VM only (root) |
-| `experiments/curing_score.py` | scores the Curing recordings in `docs/results/kvm_curing` with saved models |
+| `experiments/rootkit_score.py` | scores the rootkit recordings in `docs/results/kvm_curing` and `docs/results/kvm_ringreaper` with saved models |
 | `experiments/soak.py` | hours of normal work under `watch`: false alarms per hour, and scripts run beside that work (root) |
 | `experiments/watch_eval.py` | the live detector judged window by window: calibrated thresholds, window AUC, false alarms per hour |
 | `experiments/per_process.py` | live windows scored whole and by the script's own process alone |
@@ -625,6 +625,8 @@ Linux-based IoT malware ([Zenodo 25375611](https://zenodo.org/records/25375611))
   (CamFlow), 2017; Han et al., [UNICORN](https://arxiv.org/abs/2001.01525), 2020.
 - ARMO, [io_uring rootkit bypasses Linux security
   tools](https://www.armosec.io/blog/io_uring-rootkit-bypasses-linux-security/), 2025.
+- MatheuZ, [RingReaper](https://github.com/MatheuZSecurity/RingReaper), 2025: a C post-exploitation
+  agent that does its I/O through io_uring; results in `docs/results/kvm_ringreaper`.
 - Sysdig, [Detecting and mitigating io_uring abuse for malware
   evasion](https://webflow.sysdig.com/blog/detecting-and-mitigating-io-uring-abuse-for-malware-evasion), 2025.
 
