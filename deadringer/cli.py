@@ -183,7 +183,7 @@ def main(argv=None):
             source = f"live, {a.interval:g}s windows"
         else:
             from .collect import load as load_data
-            eps = [e for f in a.data for e in load_data(f)[1] if e["label"] == 0]
+            eps = [e for f in a.data for e in load_data(f)[1] if e["label"] == 0 and not e.get("setup")]
             benign = score(m, eps, 1.0)[0].tolist() if eps else []
             source = "recordings: " + ", ".join(Path(f).name for f in a.data)
         m = calibrate(m, benign, a.fpr, source)

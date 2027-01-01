@@ -68,6 +68,7 @@ def check(files, out, names=("LR", "RF", "XGB")):
     eps = episodes(files, "train")
     X, y = [view_profile(e) for e in eps], np.array([e["label"] for e in eps])
     lv, prog = np.array([e["level"] for e in eps]), np.array(["program" in e for e in eps])
+    setup = np.array([bool(e.get("setup")) for e in eps])  # a script making its sandbox (collect.FromExec): trained on, not scored as a script
     fam = np.array([e.get("family") or "" for e in eps])
     key = [e["segments"][0] if "program" in e else f"{e['source']}:{e['pair'].split('-')[1]}" for e in eps]
     fold = np.array([zlib.crc32(k.encode()) % 5 for k in key])
@@ -79,10 +80,11 @@ def check(files, out, names=("LR", "RF", "XGB")):
             tr, te = np.flatnonzero(fold != k), np.flatnonzero(fold == k)
             s[te] = detector(name).fit([X[i] for i in tr], y[tr]).score([X[i] for i in te])
         oof[name] = s
-        ben = (y == 0) & ~prog
+        ben = (y == 0) & ~prog & ~setup
         t = np.quantile(s[ben], 0.95)
         r = {"threshold_5pct": float(t), "ordinary_processes": int(prog.sum()), "ordinary_alarms_0.5": float((s[prog] >= 0.5).mean()),
-             "ordinary_alarms_5pct": float((s[prog] > t).mean()), "benign_alarms_0.5": float((s[ben] >= 0.5).mean()), "levels": {}}
+             "ordinary_alarms_5pct": float((s[prog] > t).mean()), "benign_alarms_0.5": float((s[ben] >= 0.5).mean()), "levels": {},
+             **({"setup_processes": int(setup.sum()), "setup_alarms_0.5": float((s[setup] >= 0.5).mean())} if setup.any() else {})}
         for x in LEVELS:
             a = (y == 1) & (lv == x)
             if a.any():
@@ -131,6 +133,8 @@ def judge(models, scripts, ordinary, out):
     from deadringer.model import load as load_model
     from deadringer.model import score
     eps, prog = episodes(scripts, "test"), episodes(ordinary)
+    setups = [e for e in eps if e.get("setup")]  # a script making its sandbox: judged apart, as a process of its own
+    eps = [e for e in eps if not e.get("setup")]
     y, lv = np.array([e["label"] for e in eps]), np.array([e["level"] for e in eps])
     fam, seeds = np.array([e.get("family") or "" for e in eps]), np.array([e["seed"] for e in eps])
     path = np.array([e["path"] for e in eps])
@@ -140,6 +144,7 @@ def judge(models, scripts, ordinary, out):
         m = load_model(f)
         name = Path(f).stem
         s, so = (np.asarray(score(m, x, 0.5)[0]) for x in (eps, prog))
+        ss = np.asarray(score(m, setups, 0.5)[0]) if setups else np.array([])
         S[name] = s
         ben = np.flatnonzero(y == 0)
         t = float(np.quantile(s[ben], 0.95))
@@ -149,6 +154,8 @@ def judge(models, scripts, ordinary, out):
                                                     "benign_flagged": float((s[ben] >= tm).mean()),
                                                     "benign_flagged_ci": boot(seeds[ben], lambda i: (s[ben][i] >= tm).mean()),
                                                     "ordinary_flagged": float((so >= tm).mean())},
+             "setup": {"processes": len(ss), "alarms_0.5": float((ss >= 0.5).mean()) if len(ss) else None,
+                       "alarms_calibrated": float((ss >= tm).mean()) if len(ss) and tm is not None else None},
              "ordinary": {"processes": len(so), "alarms_0.5": float((so >= 0.5).mean()),
                           "alarms_0.5_ci": boot(act, lambda i: (so[i] >= 0.5).mean()), "alarms_5pct": float((so > t).mean()),
                           "by_activity_0.5": {a: f"{int((so[act == a] >= 0.5).sum())}/{int((act == a).sum())}" for a in sorted(set(act))}}}

@@ -49,34 +49,37 @@ ALL_LEVELS = LEVELS + ["mmap", "truncate"]
 TWINS = {"exfil": "sync", "beacon": "fetch"}  # at mimic: the benign behaviour with the same code
 
 
-def record(out, n, n_train, first_seed, train_seed, paths, levels=LEVELS, mmap=False, truncate=False):
-    from deadringer.collect import episode, need_root
+def record(out, n, n_train, first_seed, train_seed, paths, levels=LEVELS, mmap=False, truncate=False, from_exec=False,
+           stage_name="test"):
+    from deadringer.collect import FromExec, episode, need_root
     from deadringer.sensors import EbpfSensor, LostEvents
     need_root()
     plan = []
-    for stage, s0, k in (("test", first_seed, n), ("train", train_seed, n_train)):
+    for stage, s0, k in ((stage_name, first_seed, n), ("train", train_seed, n_train)):
         for seed in range(s0, s0 + k):
             fam = ATTACKS[seed % len(ATTACKS)]
             for p in paths:
-                if stage == "test":
+                if s0 == first_seed:
                     plan.append((stage, seed, p, "benign", None, "none"))
-                for lv in levels if stage == "test" else [x for x in levels if x != "none"]:
+                for lv in levels if s0 == first_seed else [x for x in levels if x != "none"]:
                     plan.append((stage, seed, p, "attack", "wipe" if "truncate" in levels else fam, lv))
     print(f"{len(plan)} recordings")
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     lost, t0 = 0, time.time()
-    with EbpfSensor(mmap=mmap, truncate=truncate) as s, gzip.open(out, "wt") as f:
+    with EbpfSensor(mmap=mmap, truncate=truncate, programs=from_exec) as s, gzip.open(out, "wt") as f:
+        rec = FromExec(s) if from_exec else None
         f.write(json.dumps({"meta": {"kernel": platform.release(), "n": n, "n_train": n_train, "first_seed": first_seed,
                                      "train_seed": train_seed, "paths": paths, "levels": levels, "mmap": mmap,
-                                     "truncate": truncate}}) + "\n")
+                                     "truncate": truncate, "from_exec": from_exec}}) + "\n")
         for k, (stage, seed, p, label, fam, lv) in enumerate(plan, 1):
             try:
-                e = episode(s, p, seed, label, behaviour=fam, adapt=lv)
+                es = rec.record(p, seed, label, behaviour=fam, adapt=lv) if rec else [episode(s, p, seed, label, behaviour=fam, adapt=lv)]
             except LostEvents:
                 lost += 1
                 continue
-            f.write(json.dumps({"stage": stage, "level": lv, "family": fam, "seed": seed, **e}) + "\n")
+            for e in es:
+                f.write(json.dumps({"stage": stage, "level": lv, "family": fam, "seed": seed, **e}) + "\n")
             if k % 200 == 0 or k == len(plan):
                 print(f"  {k}/{len(plan)}, {(time.time() - t0) / k * (len(plan) - k) / 60:.1f} min left", flush=True)
     print(f"-> {out}" + (f" ({lost} dropped: the kernel lost events)" if lost else ""))
@@ -264,6 +267,8 @@ def main():
     c.add_argument("--levels", nargs="+", default=LEVELS, choices=ALL_LEVELS)
     c.add_argument("--mmap", action="store_true", help="record file mappings too (needs models trained on such recordings)")
     c.add_argument("--truncate", action="store_true", help="record truncation too (likewise)")
+    c.add_argument("--from-exec", action="store_true", help="record as the per-process watcher sees (collect.FromExec)")
+    c.add_argument("--stage", default="test", help="stage name of the -n seeds, such as train")
     c = sub.add_parser("score", help="judge saved models on the recordings")
     c.add_argument("data")
     c.add_argument("-m", "--models", nargs="+", required=True)
@@ -274,7 +279,8 @@ def main():
     c.add_argument("-o", "--out", default="results/adaptive")
     a = p.parse_args()
     if a.cmd == "record":
-        record(a.out, a.n, a.n_train, a.first_seed, a.train_seed, a.paths, a.levels, a.mmap, a.truncate)
+        record(a.out, a.n, a.n_train, a.first_seed, a.train_seed, a.paths, a.levels, a.mmap, a.truncate, a.from_exec,
+               a.stage)
     else:
         score(a.data, a.models, a.out, a.fpr, a.retrain, a.train_data, a.against)
 
