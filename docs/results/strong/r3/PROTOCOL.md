@@ -66,7 +66,10 @@ No prediction for `rf-object`; its numbers are reported beside the others.
          --first-seed 3000101
 
 `rf-profile-cal` is `rf-profile` with the threshold of the calibration above; its SHA-256 is added to this file before
-the run, with nothing else changed. Predictions for `own-rf-profile-cal`:
+the run, with nothing else changed.
+
+`models/r3/rf-profile-cal.joblib` f187cda1b4396c5636e8169c1523dcb64b350c2a1660974c33d8ff197710569b (threshold 0.740,
+set on the 240 benign scripts of the calibration recordings; added after the calibration, before the busy-host run). Predictions for `own-rf-profile-cal`:
 
 7. At most 5 false alarms per hour; secret probes flagged in at least 18 of 20; plain and connect probes in at most 4
    of 20 each.
