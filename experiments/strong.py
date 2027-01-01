@@ -81,6 +81,12 @@ def check(files, out, names=("LR", "RF", "XGB"), oof_out=None, scores=(), combin
         oof[name] = z[f"s_{name}"] if f"s_{name}" in z else z["scores"]
     from deadringer.ops import VIEWS
     views, parts = {}, {}  # each view and each part once: a max() spec is the max of its parts, each fitted alone
+    needed = {(x.strip().partition("@")[2] or "profile") for n in names for x in (n[4:-1] if n.startswith("max(") else n).split(",")}
+    for v in sorted(needed):
+        views[v] = [VIEWS[v](e) for e in eps]
+    for e in eps:  # only the views are needed from here on; the raw recordings take most of the memory
+        for k in ("events", "objects", "dirs", "sizes", "procs", "parents", "addr"):
+            e.pop(k, None)
     for name in names:
         inner = name[4:-1] if name.startswith("max(") else name
         for part in (x.strip() for x in inner.split(",")):
