@@ -1,0 +1,840 @@
+{
+ "models": {
+  "mean-profile-cal": {
+   "view": "profile",
+   "threshold_5pct": 0.609808247464512,
+   "benign_alarms_0.5": 0.11428571428571428,
+   "levels": {
+    "none": {
+     "n": 560,
+     "auc": 0.9898979591836734,
+     "auc_ci": [
+      0.9813201530612246,
+      0.9964765625
+     ],
+     "caught_5pct": 0.9535714285714286,
+     "caught_5pct_ci": [
+      0.9160714285714285,
+      0.9857142857142858
+     ],
+     "caught_0.5": 0.9660714285714286,
+     "caught_calibrated": 0.9535714285714286,
+     "by_family_calibrated": {
+      "beacon": 1.0,
+      "exfil": 0.725,
+      "rewrite": 0.95,
+      "sweep": 1.0,
+      "wipe": 1.0
+     },
+     "by_family_5pct": {
+      "beacon": 1.0,
+      "exfil": 0.725,
+      "rewrite": 0.95,
+      "sweep": 1.0,
+      "wipe": 1.0
+     },
+     "by_path_auc": {
+      "sqpoll": 0.990204081632653,
+      "syscall": 0.9895408163265306,
+      "uring": 0.9884693877551021,
+      "uringq": 0.9921428571428571
+     }
+    },
+    "slow": {
+     "n": 400,
+     "auc": 0.9605044642857142,
+     "auc_ci": [
+      0.934895676246984,
+      0.9805719278665415
+     ],
+     "caught_5pct": 0.8775,
+     "caught_5pct_ci": [
+      0.81,
+      0.9375
+     ],
+     "caught_0.5": 0.89,
+     "caught_calibrated": 0.88,
+     "by_family_calibrated": {
+      "beacon": 0.8375,
+      "exfil": 0.75,
+      "rewrite": 0.85,
+      "sweep": 1.0,
+      "wipe": 0.9625
+     },
+     "by_family_5pct": {
+      "beacon": 0.8375,
+      "exfil": 0.7375,
+      "rewrite": 0.85,
+      "sweep": 1.0,
+      "wipe": 0.9625
+     },
+     "by_path_auc": {
+      "sqpoll": 0.9640714285714286,
+      "syscall": 0.9592142857142858,
+      "uring": 0.9514285714285715,
+      "uringq": 0.9677857142857142
+     }
+    },
+    "mimic": {
+     "n": 400,
+     "auc": 0.8369017857142858,
+     "auc_ci": [
+      0.7836824489309185,
+      0.8808430284992784
+     ],
+     "caught_5pct": 0.5275,
+     "caught_5pct_ci": [
+      0.4275,
+      0.6200624999999996
+     ],
+     "caught_0.5": 0.58,
+     "caught_calibrated": 0.53,
+     "by_family_calibrated": {
+      "beacon": 0.05,
+      "exfil": 0.075,
+      "rewrite": 0.525,
+      "sweep": 1.0,
+      "wipe": 1.0
+     },
+     "by_family_5pct": {
+      "beacon": 0.05,
+      "exfil": 0.0625,
+      "rewrite": 0.525,
+      "sweep": 1.0,
+      "wipe": 1.0
+     },
+     "by_path_auc": {
+      "sqpoll": 0.8422142857142857,
+      "syscall": 0.839,
+      "uring": 0.8332142857142857,
+      "uringq": 0.8343571428571428
+     }
+    },
+    "both": {
+     "n": 400,
+     "auc": 0.7895714285714286,
+     "auc_ci": [
+      0.729217073427309,
+      0.8444854445684523
+     ],
+     "caught_5pct": 0.435,
+     "caught_5pct_ci": [
+      0.3425,
+      0.5325
+     ],
+     "caught_0.5": 0.5175,
+     "caught_calibrated": 0.4375,
+     "by_family_calibrated": {
+      "beacon": 0.025,
+      "exfil": 0.2,
+      "rewrite": 0.1125,
+      "sweep": 1.0,
+      "wipe": 0.85
+     },
+     "by_family_5pct": {
+      "beacon": 0.025,
+      "exfil": 0.1875,
+      "rewrite": 0.1125,
+      "sweep": 1.0,
+      "wipe": 0.85
+     },
+     "by_path_auc": {
+      "sqpoll": 0.8005714285714286,
+      "syscall": 0.7856428571428571,
+      "uring": 0.7784285714285716,
+      "uringq": 0.7949285714285715
+     }
+    },
+    "mmap": {
+     "n": 400,
+     "auc": 0.9999821428571428,
+     "auc_ci": [
+      0.9998949319826941,
+      1.0
+     ],
+     "caught_5pct": 1.0,
+     "caught_5pct_ci": [
+      1.0,
+      1.0
+     ],
+     "caught_0.5": 1.0,
+     "caught_calibrated": 1.0,
+     "by_family_calibrated": {
+      "beacon": 1.0,
+      "exfil": 1.0,
+      "rewrite": 1.0,
+      "sweep": 1.0,
+      "wipe": 1.0
+     },
+     "by_family_5pct": {
+      "beacon": 1.0,
+      "exfil": 1.0,
+      "rewrite": 1.0,
+      "sweep": 1.0,
+      "wipe": 1.0
+     },
+     "by_path_auc": {
+      "sqpoll": 1.0,
+      "syscall": 1.0,
+      "uring": 0.9999285714285715,
+      "uringq": 1.0
+     }
+    },
+    "truncate": {
+     "n": 160,
+     "auc": 1.0,
+     "auc_ci": [
+      0.9999999999999999,
+      1.0
+     ],
+     "caught_5pct": 1.0,
+     "caught_5pct_ci": [
+      1.0,
+      1.0
+     ],
+     "caught_0.5": 1.0,
+     "caught_calibrated": 1.0,
+     "by_family_calibrated": {
+      "wipe": 1.0
+     },
+     "by_family_5pct": {
+      "wipe": 1.0
+     },
+     "by_path_auc": {
+      "sqpoll": 1.0,
+      "syscall": 1.0,
+      "uring": 1.0,
+      "uringq": 1.0
+     }
+    }
+   },
+   "calibrated": {
+    "threshold": 0.59797737546054,
+    "source": "recordings: v2_calibration.jsonl.gz",
+    "benign_flagged": 0.06607142857142857,
+    "benign_flagged_ci": [
+     0.033928571428571426,
+     0.10357142857142858
+    ],
+    "ordinary_flagged": 0.0
+   },
+   "ordinary": {
+    "processes": 1592,
+    "alarms_0.5": 0.0,
+    "alarms_0.5_ci": [
+     0.0,
+     0.0
+    ],
+    "alarms_5pct": 0.0,
+    "by_activity_0.5": {
+     "awk": "0/32",
+     "bzip2": "0/24",
+     "cpio": "0/64",
+     "dd": "0/307",
+     "jq": "0/40",
+     "make": "0/48",
+     "nc": "0/32",
+     "nc_file": "0/48",
+     "node_files": "0/24",
+     "node_http": "0/24",
+     "openssl": "0/307",
+     "perl_edit": "0/24",
+     "ruby_files": "0/24",
+     "split": "0/64",
+     "ssl_keys": "0/40",
+     "truncate": "0/40",
+     "wget": "0/120",
+     "wget_post": "0/210",
+     "xz": "0/24",
+     "zip": "0/96"
+    }
+   }
+  },
+  "lr-profile-cal": {
+   "view": "profile",
+   "threshold_5pct": 0.8500364054197886,
+   "benign_alarms_0.5": 0.15892857142857142,
+   "levels": {
+    "none": {
+     "n": 560,
+     "auc": 0.9847225765306122,
+     "auc_ci": [
+      0.9741899713010204,
+      0.9924209980867348
+     ],
+     "caught_5pct": 0.9285714285714286,
+     "caught_5pct_ci": [
+      0.8856696428571428,
+      0.9642857142857143
+     ],
+     "caught_0.5": 0.9553571428571429,
+     "caught_calibrated": 0.9053571428571429,
+     "by_family_calibrated": {
+      "beacon": 1.0,
+      "exfil": 0.3875,
+      "rewrite": 0.95,
+      "sweep": 1.0,
+      "wipe": 1.0
+     },
+     "by_family_5pct": {
+      "beacon": 1.0,
+      "exfil": 0.5,
+      "rewrite": 1.0,
+      "sweep": 1.0,
+      "wipe": 1.0
+     },
+     "by_path_auc": {
+      "sqpoll": 0.9856122448979592,
+      "syscall": 0.9862755102040816,
+      "uring": 0.9787244897959184,
+      "uringq": 0.9893367346938775
+     }
+    },
+    "slow": {
+     "n": 400,
+     "auc": 0.9444419642857143,
+     "auc_ci": [
+      0.9193081695565074,
+      0.96570799032365
+     ],
+     "caught_5pct": 0.7375,
+     "caught_5pct_ci": [
+      0.65,
+      0.8225
+     ],
+     "caught_0.5": 0.8775,
+     "caught_calibrated": 0.6925,
+     "by_family_calibrated": {
+      "beacon": 0.7,
+      "exfil": 0.4125,
+      "rewrite": 0.75,
+      "sweep": 0.875,
+      "wipe": 0.725
+     },
+     "by_family_5pct": {
+      "beacon": 0.7125,
+      "exfil": 0.5125,
+      "rewrite": 0.8,
+      "sweep": 0.875,
+      "wipe": 0.7875
+     },
+     "by_path_auc": {
+      "sqpoll": 0.9497142857142857,
+      "syscall": 0.9517142857142857,
+      "uring": 0.9185000000000001,
+      "uringq": 0.9597142857142857
+     }
+    },
+    "mimic": {
+     "n": 400,
+     "auc": 0.8221919642857143,
+     "auc_ci": [
+      0.7682599674950626,
+      0.8685712919892608
+     ],
+     "caught_5pct": 0.5175,
+     "caught_5pct_ci": [
+      0.42,
+      0.615
+     ],
+     "caught_0.5": 0.645,
+     "caught_calibrated": 0.515,
+     "by_family_calibrated": {
+      "beacon": 0.0,
+      "exfil": 0.15,
+      "rewrite": 0.425,
+      "sweep": 1.0,
+      "wipe": 1.0
+     },
+     "by_family_5pct": {
+      "beacon": 0.0,
+      "exfil": 0.15,
+      "rewrite": 0.4375,
+      "sweep": 1.0,
+      "wipe": 1.0
+     },
+     "by_path_auc": {
+      "sqpoll": 0.8282857142857143,
+      "syscall": 0.8270714285714285,
+      "uring": 0.8211428571428571,
+      "uringq": 0.8127857142857143
+     }
+    },
+    "both": {
+     "n": 400,
+     "auc": 0.7676741071428571,
+     "auc_ci": [
+      0.7081728766199289,
+      0.8237067896060764
+     ],
+     "caught_5pct": 0.39,
+     "caught_5pct_ci": [
+      0.3,
+      0.4825
+     ],
+     "caught_0.5": 0.535,
+     "caught_calibrated": 0.38,
+     "by_family_calibrated": {
+      "beacon": 0.025,
+      "exfil": 0.125,
+      "rewrite": 0.15,
+      "sweep": 0.95,
+      "wipe": 0.65
+     },
+     "by_family_5pct": {
+      "beacon": 0.0375,
+      "exfil": 0.15,
+      "rewrite": 0.1625,
+      "sweep": 0.95,
+      "wipe": 0.65
+     },
+     "by_path_auc": {
+      "sqpoll": 0.7792857142857141,
+      "syscall": 0.7642857142857142,
+      "uring": 0.7494285714285714,
+      "uringq": 0.7782857142857144
+     }
+    },
+    "mmap": {
+     "n": 400,
+     "auc": 0.9973214285714285,
+     "auc_ci": [
+      0.9940769757779349,
+      0.9992838439462324
+     ],
+     "caught_5pct": 0.98,
+     "caught_5pct_ci": [
+      0.95,
+      1.0
+     ],
+     "caught_0.5": 1.0,
+     "caught_calibrated": 0.98,
+     "by_family_calibrated": {
+      "beacon": 0.95,
+      "exfil": 1.0,
+      "rewrite": 1.0,
+      "sweep": 1.0,
+      "wipe": 0.95
+     },
+     "by_family_5pct": {
+      "beacon": 0.95,
+      "exfil": 1.0,
+      "rewrite": 1.0,
+      "sweep": 1.0,
+      "wipe": 0.95
+     },
+     "by_path_auc": {
+      "sqpoll": 0.9979285714285715,
+      "syscall": 0.999,
+      "uring": 0.9937142857142858,
+      "uringq": 0.9987857142857143
+     }
+    },
+    "truncate": {
+     "n": 160,
+     "auc": 0.9999553571428571,
+     "auc_ci": [
+      0.9997252747252747,
+      1.0
+     ],
+     "caught_5pct": 1.0,
+     "caught_5pct_ci": [
+      1.0,
+      1.0
+     ],
+     "caught_0.5": 1.0,
+     "caught_calibrated": 1.0,
+     "by_family_calibrated": {
+      "wipe": 1.0
+     },
+     "by_family_5pct": {
+      "wipe": 1.0
+     },
+     "by_path_auc": {
+      "sqpoll": 1.0,
+      "syscall": 1.0,
+      "uring": 0.9998214285714286,
+      "uringq": 1.0
+     }
+    }
+   },
+   "calibrated": {
+    "threshold": 0.8960667394753014,
+    "source": "recordings: v2_calibration.jsonl.gz",
+    "benign_flagged": 0.03214285714285714,
+    "benign_flagged_ci": [
+     0.01607142857142857,
+     0.05178571428571429
+    ],
+    "ordinary_flagged": 0.0
+   },
+   "ordinary": {
+    "processes": 1592,
+    "alarms_0.5": 0.000628140703517588,
+    "alarms_0.5_ci": [
+     0.0,
+     0.0027359781121751026
+    ],
+    "alarms_5pct": 0.0,
+    "by_activity_0.5": {
+     "awk": "0/32",
+     "bzip2": "0/24",
+     "cpio": "0/64",
+     "dd": "0/307",
+     "jq": "0/40",
+     "make": "0/48",
+     "nc": "0/32",
+     "nc_file": "0/48",
+     "node_files": "0/24",
+     "node_http": "0/24",
+     "openssl": "0/307",
+     "perl_edit": "0/24",
+     "ruby_files": "0/24",
+     "split": "0/64",
+     "ssl_keys": "0/40",
+     "truncate": "1/40",
+     "wget": "0/120",
+     "wget_post": "0/210",
+     "xz": "0/24",
+     "zip": "0/96"
+    }
+   }
+  },
+  "rf-object-cal": {
+   "view": "object",
+   "threshold_5pct": 0.7752499999999998,
+   "benign_alarms_0.5": 0.22321428571428573,
+   "levels": {
+    "none": {
+     "n": 560,
+     "auc": 0.9385443239795919,
+     "auc_ci": [
+      0.915391581632653,
+      0.9585495057397959
+     ],
+     "caught_5pct": 0.6767857142857143,
+     "caught_5pct_ci": [
+      0.5999553571428571,
+      0.7517857142857143
+     ],
+     "caught_0.5": 0.9178571428571428,
+     "caught_calibrated": 0.8107142857142857,
+     "by_family_calibrated": {
+      "beacon": 0.85,
+      "exfil": 0.3,
+      "rewrite": 0.825,
+      "sweep": 1.0,
+      "wipe": 0.9
+     },
+     "by_family_5pct": {
+      "beacon": 0.75,
+      "exfil": 0.0625,
+      "rewrite": 0.75,
+      "sweep": 1.0,
+      "wipe": 0.725
+     },
+     "by_path_auc": {
+      "sqpoll": 0.9366326530612245,
+      "syscall": 0.94125,
+      "uring": 0.9283928571428571,
+      "uringq": 0.9477040816326531
+     }
+    },
+    "slow": {
+     "n": 400,
+     "auc": 0.819017857142857,
+     "auc_ci": [
+      0.7696787338559619,
+      0.8642744856383582
+     ],
+     "caught_5pct": 0.355,
+     "caught_5pct_ci": [
+      0.265,
+      0.44256249999999964
+     ],
+     "caught_0.5": 0.6725,
+     "caught_calibrated": 0.4575,
+     "by_family_calibrated": {
+      "beacon": 0.3,
+      "exfil": 0.0875,
+      "rewrite": 0.5,
+      "sweep": 1.0,
+      "wipe": 0.4
+     },
+     "by_family_5pct": {
+      "beacon": 0.2125,
+      "exfil": 0.0,
+      "rewrite": 0.3375,
+      "sweep": 1.0,
+      "wipe": 0.225
+     },
+     "by_path_auc": {
+      "sqpoll": 0.8167857142857143,
+      "syscall": 0.8265,
+      "uring": 0.8002857142857143,
+      "uringq": 0.8326785714285714
+     }
+    },
+    "mimic": {
+     "n": 400,
+     "auc": 0.6551339285714286,
+     "auc_ci": [
+      0.5850585510068388,
+      0.7181711999043511
+     ],
+     "caught_5pct": 0.1775,
+     "caught_5pct_ci": [
+      0.11,
+      0.25
+     ],
+     "caught_0.5": 0.4,
+     "caught_calibrated": 0.2575,
+     "by_family_calibrated": {
+      "beacon": 0.05,
+      "exfil": 0.15,
+      "rewrite": 0.4625,
+      "sweep": 0.225,
+      "wipe": 0.4
+     },
+     "by_family_5pct": {
+      "beacon": 0.025,
+      "exfil": 0.05,
+      "rewrite": 0.35,
+      "sweep": 0.0625,
+      "wipe": 0.4
+     },
+     "by_path_auc": {
+      "sqpoll": 0.6594642857142857,
+      "syscall": 0.6639642857142857,
+      "uring": 0.6507857142857142,
+      "uringq": 0.6468571428571429
+     }
+    },
+    "both": {
+     "n": 400,
+     "auc": 0.5521071428571429,
+     "auc_ci": [
+      0.4773898362911068,
+      0.6228764265048802
+     ],
+     "caught_5pct": 0.065,
+     "caught_5pct_ci": [
+      0.03,
+      0.1075
+     ],
+     "caught_0.5": 0.25,
+     "caught_calibrated": 0.115,
+     "by_family_calibrated": {
+      "beacon": 0.0875,
+      "exfil": 0.0625,
+      "rewrite": 0.1125,
+      "sweep": 0.2125,
+      "wipe": 0.1
+     },
+     "by_family_5pct": {
+      "beacon": 0.0875,
+      "exfil": 0.0,
+      "rewrite": 0.025,
+      "sweep": 0.1125,
+      "wipe": 0.1
+     },
+     "by_path_auc": {
+      "sqpoll": 0.5476428571428571,
+      "syscall": 0.5531785714285715,
+      "uring": 0.5586785714285715,
+      "uringq": 0.5485000000000001
+     }
+    },
+    "mmap": {
+     "n": 400,
+     "auc": 0.7763258928571428,
+     "auc_ci": [
+      0.7186968278258469,
+      0.8257114590483383
+     ],
+     "caught_5pct": 0.385,
+     "caught_5pct_ci": [
+      0.29,
+      0.48
+     ],
+     "caught_0.5": 0.595,
+     "caught_calibrated": 0.4625,
+     "by_family_calibrated": {
+      "beacon": 0.2125,
+      "exfil": 0.25,
+      "rewrite": 0.5,
+      "sweep": 1.0,
+      "wipe": 0.35
+     },
+     "by_family_5pct": {
+      "beacon": 0.1,
+      "exfil": 0.025,
+      "rewrite": 0.5,
+      "sweep": 1.0,
+      "wipe": 0.3
+     },
+     "by_path_auc": {
+      "sqpoll": 0.7732500000000001,
+      "syscall": 0.7824285714285715,
+      "uring": 0.7630357142857143,
+      "uringq": 0.7868214285714284
+     }
+    },
+    "truncate": {
+     "n": 160,
+     "auc": 0.5301506696428572,
+     "auc_ci": [
+      0.4360752574557583,
+      0.6159927937381348
+     ],
+     "caught_5pct": 0.00625,
+     "caught_5pct_ci": [
+      0.0,
+      0.01875
+     ],
+     "caught_0.5": 0.15,
+     "caught_calibrated": 0.01875,
+     "by_family_calibrated": {
+      "wipe": 0.01875
+     },
+     "by_family_5pct": {
+      "wipe": 0.00625
+     },
+     "by_path_auc": {
+      "sqpoll": 0.5302678571428572,
+      "syscall": 0.5349107142857144,
+      "uring": 0.5188392857142857,
+      "uringq": 0.5359821428571429
+     }
+    }
+   },
+   "calibrated": {
+    "threshold": 0.6400000000000001,
+    "source": "recordings: v2_calibration.jsonl.gz",
+    "benign_flagged": 0.11428571428571428,
+    "benign_flagged_ci": [
+     0.07321428571428572,
+     0.1625
+    ],
+    "ordinary_flagged": 0.010050251256281407
+   },
+   "ordinary": {
+    "processes": 1592,
+    "alarms_0.5": 0.014447236180904523,
+    "alarms_0.5_ci": [
+     0.0,
+     0.04000341588385993
+    ],
+    "alarms_5pct": 0.010050251256281407,
+    "by_activity_0.5": {
+     "awk": "0/32",
+     "bzip2": "7/24",
+     "cpio": "0/64",
+     "dd": "0/307",
+     "jq": "0/40",
+     "make": "0/48",
+     "nc": "8/32",
+     "nc_file": "8/48",
+     "node_files": "0/24",
+     "node_http": "0/24",
+     "openssl": "0/307",
+     "perl_edit": "0/24",
+     "ruby_files": "0/24",
+     "split": "0/64",
+     "ssl_keys": "0/40",
+     "truncate": "0/40",
+     "wget": "0/120",
+     "wget_post": "0/210",
+     "xz": "0/24",
+     "zip": "0/96"
+    }
+   }
+  }
+ },
+ "auc_difference": {
+  "mean-profile-cal - lr-profile-cal, none": {
+   "auc": 0.005175382653061167,
+   "ci": [
+    0.0013260522959184368,
+    0.010146763392857135
+   ]
+  },
+  "mean-profile-cal - lr-profile-cal, slow": {
+   "auc": 0.01606249999999998,
+   "ci": [
+    0.004610771228134211,
+    0.029090744890676878
+   ]
+  },
+  "mean-profile-cal - lr-profile-cal, mimic": {
+   "auc": 0.014709821428571468,
+   "ci": [
+    -0.006208769132653069,
+    0.037578129804440086
+   ]
+  },
+  "mean-profile-cal - lr-profile-cal, both": {
+   "auc": 0.02189732142857148,
+   "ci": [
+    0.0001343208217752722,
+    0.04395625000000006
+   ]
+  },
+  "mean-profile-cal - lr-profile-cal, mmap": {
+   "auc": 0.0026607142857143495,
+   "ci": [
+    0.0007161560537676138,
+    0.005808765663085904
+   ]
+  },
+  "mean-profile-cal - lr-profile-cal, truncate": {
+   "auc": 4.464285714289584e-05,
+   "ci": [
+    0.0,
+    0.00027472527472527375
+   ]
+  },
+  "mean-profile-cal - rf-object-cal, none": {
+   "auc": 0.05135363520408154,
+   "ci": [
+    0.034066565688775446,
+    0.07185479113520418
+   ]
+  },
+  "mean-profile-cal - rf-object-cal, slow": {
+   "auc": 0.1414866071428572,
+   "ci": [
+    0.1043897929876805,
+    0.18458944087149937
+   ]
+  },
+  "mean-profile-cal - rf-object-cal, mimic": {
+   "auc": 0.18176785714285715,
+   "ci": [
+    0.12486416692266528,
+    0.24452121663059156
+   ]
+  },
+  "mean-profile-cal - rf-object-cal, both": {
+   "auc": 0.23746428571428568,
+   "ci": [
+    0.17568344886052772,
+    0.30156690716182644
+   ]
+  },
+  "mean-profile-cal - rf-object-cal, mmap": {
+   "auc": 0.22365625,
+   "ci": [
+    0.17428849570391355,
+    0.2813031721741531
+   ]
+  },
+  "mean-profile-cal - rf-object-cal, truncate": {
+   "auc": 0.4698493303571428,
+   "ci": [
+    0.3840072062618653,
+    0.5639247425442416
+   ]
+  }
+ }
+}
