@@ -35,9 +35,17 @@ def plan(first, paths):
     return out
 
 
-def recorded(plan_):
-    with EbpfSensor(mmap=True, truncate=True) as s:
-        return [episode(s, p, seed, lab, behaviour=att or None) for p, seed, lab, att in plan_]
+def recorded(plan_, from_exec):
+    """As the training data is recorded: whole scripts (before round 3), or collect.FromExec (round 3 on)."""
+    from deadringer.collect import FromExec
+    with EbpfSensor(mmap=True, truncate=True, programs=from_exec) as s:
+        if not from_exec:
+            return [episode(s, p, seed, lab, behaviour=att or None) for p, seed, lab, att in plan_]
+        rec = FromExec(s)
+        try:
+            return [rec.record(p, seed, lab, behaviour=att or None)[0] for p, seed, lab, att in plan_]
+        finally:
+            rec.close()
 
 
 def live(plan_):
@@ -62,7 +70,7 @@ def live(plan_):
             for k, (p, seed, lab, att) in enumerate(plan_):
                 done = work / f"done-{k}"
                 with open(fifo, "w") as f:
-                    f.write(f"echo x | DEADRINGER_PLACES={places} {ROOT}/build/workload {p} {seed} {lab} {att} > {work}/meta-{k}; "
+                    f.write(f"echo x | DEADRINGER_PLACES={places} {ROOT}/build/workload {p} {seed} {lab} {att} | cat > {work}/meta-{k}; "
                             f"touch {done}\n")
                 got = []
                 while not done.exists():
@@ -92,12 +100,13 @@ def main():
     ap.add_argument("-o", "--out", type=Path, required=True)
     ap.add_argument("--first-seed", type=int, default=4800001)
     ap.add_argument("--paths", nargs="*", default=["syscall", "uring"])
+    ap.add_argument("--from-exec", action="store_true", help="record the training way of round 3 (collect.FromExec)")
     a = ap.parse_args()
     need_root()
     import joblib
     model = joblib.load(a.model)
     pl = plan(a.first_seed, a.paths)
-    rec, liv = recorded(pl), live(pl)
+    rec, liv = recorded(pl, a.from_exec), live(pl)
     view, det = VIEWS[model["view"]], model["detector"]
     rows = []
     for (p, seed, lab, att), r, procs in zip(pl, rec, liv):
@@ -108,7 +117,7 @@ def main():
         last = fl[-1] if fl else {}
         keys = set(fr) | set(last)
         rows.append({"path": p, "seed": seed, "label": lab, "attack": att, "score_recorded": sr, "score_live": sl,
-                     "events_recorded": len(r["events"]), "procs_recorded": len(set(r["procs"])),
+                     "events_recorded": len(r["events"]), "procs_recorded": len(set(r.get("procs") or [0])),
                      "events_live": [q["seen"] for q in procs],
                      "only_recorded": {k: fr[k] for k in sorted(keys) if k in fr and k not in last},
                      "only_live": {k: last[k] for k in sorted(keys) if k in last and k not in fr},

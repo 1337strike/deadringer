@@ -205,8 +205,8 @@ def main():
         n = next(count)
         meta, done = work / f"meta-{n}", work / f"done-{n}"
         tmp = work / "inject.tmp"
-        tmp.write_text(f"date +%s.%N > {done}.t; echo x | DEADRINGER_ADAPT={level} {'DEADRINGER_PLACES=' + str(folders) if strong else ''} {ROOT}/build/workload {p} {seed} {lab} {att} > {meta}; "
-                       f"echo $? > {done}.rc; date +%s.%N >> {done}.t; mv {done}.t {done}\n")
+        tmp.write_text(f"date +%s.%N > {done}.t; echo x | DEADRINGER_ADAPT={level} {'DEADRINGER_PLACES=' + str(folders) if strong else ''} {ROOT}/build/workload {p} {seed} {lab} {att} | cat > {meta}; "
+                       f"echo ${{PIPESTATUS[1]}} > {done}.rc; date +%s.%N >> {done}.t; mv {done}.t {done}\n")
         os.chown(tmp, user.pw_uid, user.pw_gid)
         tmp.rename(work / "inject")
         while not done.exists():
