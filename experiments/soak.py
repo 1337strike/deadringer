@@ -69,7 +69,7 @@ def report(out, hours):
         own = name.startswith("own-")
         k = sum(r["alarm"] for r in w)
         pc = rows(out / f"inject_{name}.jsonl")
-        hits, y, top, sink, kinds = {}, [], [], 0, []
+        hits, y, top, sink, kinds, found = {}, [], [], 0, [], 0
         for i in inj:  # the script's own window(s): any that overlaps its run
             near = [r for r in pc if r["time"] >= i["start"] and r["time"] - i["interval"] - 0.5 <= i["end"]]
             if own:  # only what the script's own process did counts, not an alarm on another one
@@ -78,9 +78,11 @@ def report(out, hours):
                 sink += any(s >= t for s, t, f in seen if f)
                 a = [int(s >= t) for s, t in mine] + [1 for r in near for _, prog, _, _ in r.get("secrets", []) if prog == SCRIPT]
                 top.append(max([s for s, _ in mine], default=0.0))
+                found += bool(mine or any(prog == SCRIPT for r in near for _, prog, _, _ in r.get("secrets", [])))
             else:
                 a = [r["alarm"] for r in near]
                 top.append(max([r["score"] for r in near], default=0.0))
+                found += bool(near)
             y.append(int(i["label"] == "attack"))
             kind = i["label"] + ("" if i.get("level", "none") == "none" else "-" + i["level"]) + (
                 "-" + i["attack"] if i["label"] == "probe" else "")
@@ -109,11 +111,13 @@ def report(out, hours):
                      "events_median": sorted(r["events"] for r in w)[len(w) // 2] if w else 0,
                      "script_auc": auc(y, top), "script_auc_ci95": auc_ci(y, top, [(i["seed"], i["label"]) for i in inj_]),
                      "alarmed_by_kind": {q: f"{a}/{n}" for q, (a, n) in sorted(by_kind.items())}, "auc_by_level": level_auc,
-                     "false_alarms_by_program": blame, "alarms_on_sink": sink,
+                     "false_alarms_by_program": blame, "alarms_on_sink": sink, "scripts_seen": f"{found}/{len(inj)}",
                      "procs_first": p[:5], "procs_last": p[-5:], "sensor_went_blind": blind(p),
                      "alarmed_with_script": {q: f"{a}/{n}" for q, (a, n) in sorted(hits.items())}}
         print(f"{name}: {k} false alarms in {hours:g} h = {k / hours:.1f}/h {[round(x, 1) for x in res[name]['ci95']]}, "
               f"{'SENSOR WENT BLIND, DISCARD' if res[name]['sensor_went_blind'] else 'sensor saw the work throughout'}")
+        if found < len(inj):
+            print(f"   ONLY {found} OF {len(inj)} SCRIPTS WERE SEEN: the rest count as missed, check the logs")
         print("   scripts with an alarm:", res[name]["alarmed_with_script"])
         print("   by kind:", res[name]["alarmed_by_kind"], "AUC by level:", {q: round(v, 3) for q, v in level_auc.items()})
         print(f"   attack above benign scripts: AUC {res[name]['script_auc']:.3f} "

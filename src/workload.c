@@ -1116,7 +1116,12 @@ int main(int c, char **v) {
         if (places) { // a watcher judges a process from its exec on: start the script without the making of its sandbox
             snprintf(ready, sizeof ready, "%d %s", ntohs(sink.sin_port), dir);
             setenv("DEADRINGER_READY", ready, 1);
-            execv("/proc/self/exe", v);
+            // exec the binary by its own path: through /proc/self/exe the new process would be named "exe"
+            char self[4096];
+            ssize_t len = readlink("/proc/self/exe", self, sizeof self - 1);
+            if (len <= 0) die("readlink: %s", strerror(errno));
+            self[len] = 0;
+            execv(self, v);
             die("exec: %s", strerror(errno));
         }
     }
