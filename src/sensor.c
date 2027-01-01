@@ -4,17 +4,24 @@
 //   -      stop and print the recording                    (reply: events, "end LOST")
 //   .      print what was recorded so far, keep recording  (reply: events, "end LOST")
 // Events are kept in memory until "-", so a slow reader cannot cause losses.
-// They are printed as "SRC ID OBJ TGID TS DIR". See event.h for SRC and ID.
+// They are printed as "SRC ID OBJ TGID TS DIR PLACE". See event.h for SRC and ID.
+//   mMARK PATH  let PATH and everything below it carry the number MARK; with "!" before PATH, opens of it are
+//               also reported apart (SRC_SECRET)                        (reply: "ok", or "no" if it cannot be read)
+//   u      forget all marks                                             (reply: "ok")
 // "sensor mmap" also loads the hook on file mappings, "sensor truncate" those on truncation;
 // "sensor programs" also reports forks and which program each process executes (SRC_PROGRAM);
 // they can be combined (see src/bpf/sensor.bpf.c).
+#define _GNU_SOURCE // O_PATH
 #include <bpf/bpf.h>
 #include <bpf/libbpf.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <poll.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #include "event.h"
 #include "sensor.skel.h"
@@ -46,6 +53,31 @@ static void clear_targets(int map) {
     unsigned pid;
     while (!bpf_map_get_next_key(map, NULL, &pid))
         bpf_map_delete_elem(map, &pid);
+}
+
+static int held[4096], nheld;
+
+// Hold the file open, so that its inode keeps its address, and let the getattr hook note that address.
+static int mark(struct sensor_bpf *s, unsigned m, const char *path) {
+    struct stat st;
+    int fd = nheld < 4096 ? open(path, O_PATH | O_CLOEXEC) : -1;
+    if (fd < 0) return 0;
+    s->bss->learn = m;
+    int ok = !fstat(fd, &st);
+    s->bss->learn = 0;
+    if (ok)
+        held[nheld++] = fd;
+    else
+        close(fd);
+    return ok;
+}
+
+static void unmark(int map) {
+    unsigned long long k;
+    while (!bpf_map_get_next_key(map, NULL, &k))
+        bpf_map_delete_elem(map, &k);
+    while (nheld)
+        close(held[--nheld]);
 }
 
 int main(int argc, char **argv) {
@@ -82,13 +114,14 @@ int main(int argc, char **argv) {
     }
     struct ring_buffer *rb = ring_buffer__new(bpf_map__fd(s->maps.events), on_event, NULL, NULL);
     if (!rb) return 1;
-    int targets = bpf_map__fd(s->maps.targets);
+    int targets = bpf_map__fd(s->maps.targets), marks = bpf_map__fd(s->maps.marks);
+    s->bss->loader = (unsigned)getpid();
     struct pollfd p[2] = {{0, POLLIN, 0}, {ring_buffer__epoll_fd(rb), POLLIN, 0}};
     setvbuf(stdin, NULL, _IONBF, 0); // poll() must see every pending command
     printf("ready\n");
     fflush(stdout);
 
-    char line[64];
+    char line[4200];
     for (;;) {
         if (poll(p, 2, -1) < 0 && errno != EINTR) return 1;
         if (p[1].revents) ring_buffer__consume(rb);
@@ -101,12 +134,26 @@ int main(int argc, char **argv) {
             s->bss->lost = 0;
             if (bpf_map_update_elem(targets, &pid, &one, BPF_ANY)) return 1;
             printf("ok\n");
+        } else if (line[0] == 'm') {
+            char *path;
+            unsigned m = (unsigned)strtoul(line + 1, &path, 10);
+            path[strcspn(path, "\n")] = 0;
+            while (*path == ' ')
+                path++;
+            if (*path == '!') {
+                m |= MARK_SECRET;
+                path++;
+            }
+            printf(mark(s, m, path) ? "ok\n" : "no\n");
+        } else if (line[0] == 'u') {
+            unmark(marks);
+            printf("ok\n");
         } else if (line[0] == '-' || line[0] == '.') {
             if (line[0] == '-') clear_targets(targets);
             ring_buffer__consume(rb);
             for (size_t i = 0; i < used; i++)
-                printf("%u %d %llx %u %llu %llu\n", log_[i].src, log_[i].id, log_[i].obj, log_[i].tgid,
-                       log_[i].ts, log_[i].dir);
+                printf("%u %d %llx %u %llu %llu %u\n", log_[i].src, log_[i].id, log_[i].obj, log_[i].tgid,
+                       log_[i].ts, log_[i].dir, log_[i].place);
             printf("end %llu\n", (unsigned long long)s->bss->lost);
             used = 0;
             s->bss->lost = 0;

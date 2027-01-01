@@ -44,6 +44,28 @@ class Supervised:
         return (self.score(X) >= 0.5).astype(int)
 
 
+class Counts:
+    """A classifier on counts (view "profile") instead of token lists. Counts enter as log(1 + n)."""
+
+    def __init__(self, clf):
+        from sklearn.feature_extraction import DictVectorizer
+        self.vec, self.clf = DictVectorizer(sparse=False), clf
+
+    @staticmethod
+    def _log(X):
+        return [{k: np.log1p(v) for k, v in x.items()} for x in X]
+
+    def fit(self, X, y):
+        self.clf.fit(self.vec.fit_transform(self._log(X)), y)
+        return self
+
+    def score(self, X):
+        return self.clf.predict_proba(self.vec.transform(self._log(X)))[:, 1]
+
+    def predict(self, X):
+        return (self.score(X) >= 0.5).astype(int)
+
+
 class NoveltyDetector:
     """Shared thresholding: every fourth benign episode only sets the threshold."""
 

@@ -24,7 +24,19 @@ struct {
     __uint(max_entries, 16 * 1024 * 1024);
 } events SEC(".maps");
 
+// Directories and files that stand for something (`m` on stdin): inode address -> mark. The loader keeps them open, so
+// an address stays with its inode. A file takes the mark of the nearest marked directory above it, so directories
+// made later need no look-up, and it makes no difference which path of the kernel opened the file.
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 4096);
+    __type(key, u64);
+    __type(value, u32);
+} marks SEC(".maps");
+
 __u64 lost = 0;
+__u32 learn = 0;  // the loader sets this, then stats a file: on_inode_getattr notes its address
+__u32 loader = 0; // tgid of the loader
 const volatile int programs = 0; // set by `sensor programs` before loading
 
 // Which program a process runs, for a watcher that judges each process on its own.
@@ -41,10 +53,31 @@ static __always_inline void tell(u32 tgid, int id, u64 a, u64 b) {
     e->tid = tgid;
     e->id = id;
     e->src = SRC_PROGRAM;
+    e->place = e->pad = 0;
     bpf_ringbuf_submit(e, 0);
 }
 
-static __always_inline void emit(u32 src, int id, const void *obj, u64 dir) {
+#define DEPTH 24
+
+// Mark of a file: its own or that of the nearest marked directory above it.
+static __always_inline u32 place_of(struct dentry *d) {
+    for (int i = 0; i < DEPTH && d; i++) {
+        u64 inode = (u64)BPF_CORE_READ(d, d_inode);
+        u32 *m = bpf_map_lookup_elem(&marks, &inode);
+        if (m) return *m;
+        struct dentry *up = BPF_CORE_READ(d, d_parent);
+        if (up == d) break;
+        d = up;
+    }
+    return 0;
+}
+
+static __always_inline int recorded(void) {
+    u32 tgid = bpf_get_current_pid_tgid() >> 32;
+    return bpf_map_lookup_elem(&targets, &tgid) != 0;
+}
+
+static __always_inline void emit(u32 src, int id, const void *obj, u64 dir, u32 place) {
     u64 p = bpf_get_current_pid_tgid();
     u32 tgid = p >> 32;
     if (!bpf_map_lookup_elem(&targets, &tgid)) return;
@@ -60,18 +93,20 @@ static __always_inline void emit(u32 src, int id, const void *obj, u64 dir) {
     e->tid = (u32)p;
     e->id = id;
     e->src = src;
+    e->place = place;
+    e->pad = 0;
     bpf_ringbuf_submit(e, 0);
 }
 
 SEC("tracepoint/raw_syscalls/sys_enter")
 int on_syscall(struct trace_event_raw_sys_enter *ctx) {
-    emit(SRC_SYSCALL, (int)ctx->id, 0, 0);
+    emit(SRC_SYSCALL, (int)ctx->id, 0, 0, 0);
     return 0;
 }
 
 SEC("tracepoint/io_uring/io_uring_submit_req")
 int on_uring(struct trace_event_raw_io_uring_submit_req *ctx) {
-    emit(SRC_URING, ctx->opcode, 0, 0);
+    emit(SRC_URING, ctx->opcode, 0, 0, 0);
     return 0;
 }
 
@@ -110,9 +145,9 @@ int BPF_PROG(on_exit, struct task_struct *p) {
 }
 
 // LSM programs only observe: they always return the verdict they were given.
-#define OBSERVE(id_, obj_, dir_)                                                                             \
+#define OBSERVE(id_, obj_, dir_, dentry_)                                                                    \
     do {                                                                                                     \
-        emit(SRC_LSM, id_, obj_, dir_);                                                                      \
+        if (recorded()) emit(SRC_LSM, id_, obj_, dir_, place_of(dentry_));                                   \
         return ret;                                                                                          \
     } while (0)
 
@@ -123,13 +158,18 @@ static __always_inline u64 parent_ino(struct dentry *d) {
 
 SEC("lsm/file_open")
 int BPF_PROG(on_file_open, struct file *file, int ret) {
-    OBSERVE(LSM_FILE_OPEN, file->f_inode, parent_ino(file->f_path.dentry));
+    if (!recorded()) return ret;
+    struct dentry *d = file->f_path.dentry;
+    u32 place = place_of(d);
+    emit(SRC_LSM, LSM_FILE_OPEN, file->f_inode, parent_ino(d), place);
+    if (place & MARK_SECRET) emit(SRC_SECRET, 0, (void *)file->f_inode->i_ino, parent_ino(d), place);
+    return ret;
 }
 
 SEC("lsm/file_permission")
 int BPF_PROG(on_file_permission, struct file *file, int mask, int ret) {
     OBSERVE(mask & 2 /* MAY_WRITE */ ? LSM_FILE_WRITE : LSM_FILE_READ, file->f_inode,
-            parent_ino(file->f_path.dentry));
+            parent_ino(file->f_path.dentry), file->f_path.dentry);
 }
 
 // Reads and writes through a mapping never reach file_permission, so without this hook a
@@ -145,54 +185,60 @@ int BPF_PROG(on_mmap_file, struct file *file, unsigned long reqprot, unsigned lo
     struct inode *inode = BPF_CORE_READ(file, f_inode);
     if (!inode || (BPF_CORE_READ(inode, i_mode) & 0170000) != 0100000) return ret;
     int writes = (flags & 1 /* MAP_SHARED */) && ((u32)BPF_CORE_READ(file, f_mode) & 2 /* FMODE_WRITE */);
-    OBSERVE(writes ? LSM_FILE_MMAP_WRITE : LSM_FILE_MMAP, inode,
-            parent_ino(BPF_CORE_READ(file, f_path.dentry)));
+    struct dentry *d = BPF_CORE_READ(file, f_path.dentry);
+    OBSERVE(writes ? LSM_FILE_MMAP_WRITE : LSM_FILE_MMAP, inode, parent_ino(d), d);
 }
 
 // Emptying a file is no write to file_permission either. Loaded on request (`sensor truncate`).
 // file_truncate (Linux 6.2) sees ftruncate and O_TRUNC, path_truncate sees truncate by name.
 SEC("lsm/file_truncate")
 int BPF_PROG(on_file_truncate, struct file *file, int ret) {
-    OBSERVE(LSM_FILE_TRUNCATE, file->f_inode, parent_ino(file->f_path.dentry));
+    OBSERVE(LSM_FILE_TRUNCATE, file->f_inode, parent_ino(file->f_path.dentry), file->f_path.dentry);
 }
 
 SEC("lsm/path_truncate")
 int BPF_PROG(on_path_truncate, const struct path *path, int ret) {
-    OBSERVE(LSM_FILE_TRUNCATE, path->dentry->d_inode, parent_ino(path->dentry));
+    OBSERVE(LSM_FILE_TRUNCATE, path->dentry->d_inode, parent_ino(path->dentry), path->dentry);
 }
 
 SEC("lsm/inode_getattr")
 int BPF_PROG(on_inode_getattr, const struct path *path, int ret) {
-    OBSERVE(LSM_INODE_GETATTR, path->dentry->d_inode, parent_ino(path->dentry));
+    u32 m = learn;
+    if (m && bpf_get_current_pid_tgid() >> 32 == loader) {
+        u64 inode = (u64)path->dentry->d_inode;
+        bpf_map_update_elem(&marks, &inode, &m, BPF_ANY);
+        return ret;
+    }
+    OBSERVE(LSM_INODE_GETATTR, path->dentry->d_inode, parent_ino(path->dentry), path->dentry);
 }
 
 SEC("lsm/inode_rename")
 int BPF_PROG(on_inode_rename, struct inode *od, struct dentry *o, struct inode *nd, struct dentry *n,
              int ret) {
-    OBSERVE(LSM_INODE_RENAME, o->d_inode, nd ? nd->i_ino : 0); // where the file goes
+    OBSERVE(LSM_INODE_RENAME, o->d_inode, nd ? nd->i_ino : 0, n); // where the file goes
 }
 
 SEC("lsm/inode_unlink")
 int BPF_PROG(on_inode_unlink, struct inode *dir, struct dentry *d, int ret) {
-    OBSERVE(LSM_INODE_UNLINK, d->d_inode, dir ? dir->i_ino : 0);
+    OBSERVE(LSM_INODE_UNLINK, d->d_inode, dir ? dir->i_ino : 0, d);
 }
 
 SEC("lsm/socket_create")
 int BPF_PROG(on_socket_create, int family, int type, int protocol, int kern, int ret) {
-    OBSERVE(LSM_SOCKET_CREATE, 0, 0);
+    OBSERVE(LSM_SOCKET_CREATE, 0, 0, (struct dentry *)0);
 }
 
 SEC("lsm/socket_connect")
 int BPF_PROG(on_socket_connect, struct socket *s, struct sockaddr *a, int len, int ret) {
-    OBSERVE(LSM_SOCKET_CONNECT, s->file ? s->file->f_inode : 0, 0);
+    OBSERVE(LSM_SOCKET_CONNECT, s->file ? s->file->f_inode : 0, 0, (struct dentry *)0);
 }
 
 SEC("lsm/socket_sendmsg")
 int BPF_PROG(on_socket_sendmsg, struct socket *s, struct msghdr *m, int size, int ret) {
-    OBSERVE(LSM_SOCKET_SENDMSG, s->file ? s->file->f_inode : 0, 0);
+    OBSERVE(LSM_SOCKET_SENDMSG, s->file ? s->file->f_inode : 0, 0, (struct dentry *)0);
 }
 
 SEC("lsm/socket_recvmsg")
 int BPF_PROG(on_socket_recvmsg, struct socket *s, struct msghdr *m, int size, int flags, int ret) {
-    OBSERVE(LSM_SOCKET_RECVMSG, s->file ? s->file->f_inode : 0, 0);
+    OBSERVE(LSM_SOCKET_RECVMSG, s->file ? s->file->f_inode : 0, 0, (struct dentry *)0);
 }

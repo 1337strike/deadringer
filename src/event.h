@@ -2,7 +2,8 @@
 #ifndef DEADRINGER_EVENT_H
 #define DEADRINGER_EVENT_H
 
-enum source { SRC_SYSCALL = 0, SRC_URING = 1, SRC_LSM = 2, SRC_PROGRAM = 3 /* on request: which program a process runs */ };
+enum source { SRC_SYSCALL = 0, SRC_URING = 1, SRC_LSM = 2, SRC_PROGRAM = 3, /* on request: which program a process runs */
+              SRC_SECRET = 4 /* a file marked secret was opened: obj = inode number, place = which mark */ };
 
 enum program_event {
     PROGRAM_FILE, /* exec: obj = inode number of the executable, dir = its device */
@@ -26,6 +27,8 @@ enum lsm_hook {
     LSM_FILE_TRUNCATE,   /* optional hooks: ftruncate, truncate and O_TRUNC on an existing file */
 };
 
+#define MARK_SECRET 0x80000000u
+
 struct event {
     unsigned long long ts;
     unsigned long long obj; /* inode or socket address for LSM events, else 0 */
@@ -34,5 +37,7 @@ struct event {
     unsigned int tid;
     int id; /* syscall number, io_uring opcode, or enum lsm_hook */
     unsigned int src;
+    unsigned int place; /* mark of the nearest marked directory above a file, 0: none (see `m` in sensor.c) */
+    unsigned int pad;
 };
 #endif

@@ -91,13 +91,13 @@ def watch(sensor, model, pid, interval=5.0, threshold=None, log=None, count=0, m
             out.close()
 
 
-def process_windows(sensor, pid, interval=5.0, count=0, min_events=50, keep=4000, stop=None):
+def process_windows(sensor, pid, interval=5.0, count=0, min_events=50, keep=4000, stop=None, places=None):
     """Like windows(), but yields (time, events, processes to judge). Needs EbpfSensor(programs=True)."""
     from .processes import Processes
     if not Path(f"/proc/{pid}").exists():
         raise SystemExit(f"no process {pid}")
     stop = stop if stop is not None else {"now": False}
-    table = Processes(keep, min_events)
+    table = Processes(keep, min_events, places=places)
     there = descendants(pid)
     table.register(there)
     sensor.attach(there)
@@ -111,29 +111,50 @@ def process_windows(sensor, pid, interval=5.0, count=0, min_events=50, keep=4000
                     stop["now"] = True
             got = sensor.stream()
             now = time.time()
+            if places:
+                places.refresh()  # /etc/shadow is replaced when a password changes
             table.add(got)
             procs = table.judge()
             table.forget_ended()
             n += 1
-            yield now, sum(len(x) == 3 for x in got), procs
+            yield now, sum(isinstance(x[1], str) for x in got), procs
     finally:
         sensor.stop()
 
 
-def watch_processes(sensor, model, pid, interval=5.0, threshold=None, log=None, count=0, min_events=50):
+def _places(sensor, model, place=(), secret=()):
+    """Directory classes and secret files, if the model uses either. place: more of them, as "class=dir"."""
+    from .places import ROOTS, SECRETS, Places
+    roots = {k: list(v) for k, v in ROOTS.items()}
+    for x in place:
+        k, _, d = x.partition("=")
+        if k not in roots or not d:
+            raise SystemExit(f"--place {x}: give user=DIR, config=DIR or scratch=DIR")
+        roots[k].append(d)
+    classes = model["view"] in ("objdir", "profile")
+    if not classes and not model.get("secrets"):
+        return None
+    return Places(sensor, roots if classes else {}, [*SECRETS, *secret] if model.get("secrets") else ())
+
+
+def watch_processes(sensor, model, pid, interval=5.0, threshold=None, log=None, count=0, min_events=50, place=(), secret=()):
     """Judge each process under pid on its own. A window alarms if any process in it does."""
-    from .processes import verdicts
+    from .processes import opened_secrets, verdicts
+    places = _places(sensor, model, place, secret)
     print(f"watching each process under {pid} every {interval:g}s with {model['name']} ({model['view']} view), "
           f"{len(model.get('programs', {}))} programs known from calibration; Ctrl-C stops", flush=True)
     out = open(log, "a") if log else None
     try:
-        for now, events, procs in process_windows(sensor, pid, interval, count, min_events, stop=_interrupt()):
-            v = verdicts(model, procs, threshold)
+        for now, events, procs in process_windows(sensor, pid, interval, count, min_events, stop=_interrupt(), places=places):
+            v = verdicts(model, [p for p in procs if p.seen >= min_events], threshold)
             bad = [(p, s, t) for p, s, t in v if s >= t]
+            opened = [(p, f) for p in procs if (f := opened_secrets(model, p))]
             print(f"{time.strftime('%H:%M:%S', time.localtime(now))}  {events:>7} events  {len(v):>3} processes  "
-                  + ("ALARM " + ", ".join(f"{p.name}[{p.pid}] {s:.2f}" for p, s, _ in bad) if bad else "ok"), flush=True)
+                  + ("ALARM " + ", ".join([f"{p.name}[{p.pid}] {s:.2f}" for p, s, _ in bad]
+                                          + [f"{p.name}[{p.pid}] opened {' '.join(f)}" for p, f in opened])
+                     if bad or opened else "ok"), flush=True)
             if out:
-                out.write(json.dumps({"time": now, "events": events, "procs": len(v), "alarm": int(bool(bad)),
+                out.write(json.dumps({"time": now, "events": events, "procs": len(v), "alarm": int(bool(bad or opened)), "secrets": [[p.pid, p.name, p.key, f] for p, f in opened],
                                       "judged": [[p.pid, p.name, p.key, p.seen, round(s, 5), round(t, 5), int(p.forked)] for p, s, t in v]}) + "\n")
                 out.flush()
     finally:
@@ -141,22 +162,26 @@ def watch_processes(sensor, model, pid, interval=5.0, threshold=None, log=None, 
             out.close()
 
 
-def calibrate_processes(sensor, model, pid, interval=5.0, count=60, min_events=50):
-    """{program: (name, its highest score in each window)} over count windows of normal work under pid."""
+def calibrate_processes(sensor, model, pid, interval=5.0, count=60, min_events=50, place=(), secret=()):
+    """{program: (name, its highest score in each window)} and {program: listed files it opened} over count windows of normal work under pid."""
     from .processes import verdicts
+    places = _places(sensor, model, place, secret)
     print(f"calibrating on each process under {pid}: {count} windows of {interval:g}s of normal work; Ctrl-C ends early",
           flush=True)
-    seen, n = {}, 0
-    for now, events, procs in process_windows(sensor, pid, interval, count, min_events, stop=_interrupt()):
+    seen, opened, n = {}, {}, 0
+    for now, events, procs in process_windows(sensor, pid, interval, count, min_events, stop=_interrupt(), places=places):
         top = {}
-        for p, s, _ in verdicts(model, procs, 1.0):
+        for p in procs:
+            if p.secrets:
+                opened.setdefault(p.key, set()).update(p.secrets)
+        for p, s, _ in verdicts(model, [p for p in procs if p.seen >= min_events], 1.0):
             top[p.key] = (p.name, max(s, top.get(p.key, ("", 0.0))[1]))
         for k, (name, s) in top.items():
             seen.setdefault(k, (name, []))[1].append(s)
         n += 1
         print(f"{time.strftime('%H:%M:%S', time.localtime(now))}  window {n:>3}/{count}  {events:>7} events  "
               f"{len(procs):>3} processes  {len(seen)} programs", flush=True)
-    return seen
+    return seen, opened
 
 
 def calibrate_live(sensor, model, pid, interval=5.0, count=60, min_events=50):

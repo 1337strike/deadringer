@@ -6,6 +6,12 @@ from pathlib import Path
 from . import __version__
 
 
+def _place_options(c):
+    c.add_argument("--place", action="append", default=[], metavar="CLASS=DIR",
+                   help="more directories of a class (user, config, scratch), besides those of deadringer/places.py")
+    c.add_argument("--secret", action="append", default=[], metavar="FILE", help="more secret files, likewise")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="deadringer", description=__doc__)
     p.add_argument("--version", action="version", version=__version__)
@@ -47,12 +53,14 @@ def main(argv=None):
     c = sub.add_parser("train", help="train a detector and save it, for detect and watch")
     c.add_argument("data", nargs="+", help="recordings (.jsonl.gz) from collect or experiments")
     c.add_argument("-o", "--out", default="models/model.joblib")
-    c.add_argument("--view", default="object", choices=["syscall", "concat", "unified", "object", "lsm", "lsm_once", "objdir", "object_nocount"])
+    c.add_argument("--view", default="object", choices=["syscall", "concat", "unified", "object", "lsm", "lsm_once", "objdir", "object_nocount", "profile"])
     c.add_argument("--detector", default="RF", choices=["LR", "RF", "STIDE", "IForest", "PCA-LR", "SVM", "XGB", "Rules", "RingRule",
                                                     "GRU", "LSTM", "CNN", "Transformer", "BERT", "DeepLog"])
     c.add_argument("--paths", nargs="+", default=["syscall"], help="paths to train on, or: all")
     c.add_argument("--seed", type=int, default=0)
     c.add_argument("--epochs", type=int, default=12, help="sequence models only")
+    c.add_argument("--secrets", action="store_true", help="also alarm when a program that calibration did not see doing so "
+                                                          "opens a secret file (places.py); for watch --per-process")
     c.add_argument("--fold", action="store_true", help="sequence models only: fold repetitions before a long input is cut")
 
     c = sub.add_parser("detect", help="score one program with a saved model: detect -m M -- CMD (root)")
@@ -69,6 +77,7 @@ def main(argv=None):
     c.add_argument("--log", help="append one JSON line per window")
     c.add_argument("--min-events", type=int, default=50, help="skip windows with fewer events")
     c.add_argument("--per-process", action="store_true", help="judge each process on its own, for a busy host")
+    _place_options(c)
 
     c = sub.add_parser("calibrate", help="set a model's alarm threshold from normal work on this host")
     c.add_argument("-m", "--model", required=True)
@@ -81,6 +90,7 @@ def main(argv=None):
     c.add_argument("--min-events", type=int, default=50)
     c.add_argument("--per-process", action="store_true",
                    help="live: one threshold per program that ran, for `watch --per-process`; --fpr is not used")
+    _place_options(c)
     c.add_argument("-o", "--out", help="write the calibrated model here (default: overwrite --model)")
 
     c = sub.add_parser("simulate", help="run one benign or simulated attack script, then clean up")
@@ -117,21 +127,23 @@ def main(argv=None):
         from .model import describe, save, train
         eps = [e for f in a.data for e in load(f)[1]]
         m = train(eps, a.view, a.detector, a.paths, a.seed, a.epochs, a.fold)
+        m["secrets"] = a.secrets
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         save(m, a.out)
         print(f"{describe(m)}\n-> {a.out}")
     if a.cmd in ("detect", "watch"):
         from .collect import need_root
-        from .model import describe, load, score
+        from .model import describe, hooks, load, score
         from .sensors import EbpfSensor
         need_root()
         m = load(a.model)
         print(describe(m))
         per = a.cmd == "watch" and a.per_process
-        with EbpfSensor(programs=per) as s:
+        with EbpfSensor(programs=per, **hooks(m)) as s:
             if a.cmd == "watch":
                 from .live import watch, watch_processes
-                (watch_processes if per else watch)(s, m, a.pid, a.interval, a.threshold, a.log, a.windows, a.min_events)
+                more = dict(place=a.place, secret=a.secret) if per else {}
+                (watch_processes if per else watch)(s, m, a.pid, a.interval, a.threshold, a.log, a.windows, a.min_events, **more)
                 return
             from .record import record, report
             e = record(s, a.argv)
@@ -140,7 +152,7 @@ def main(argv=None):
         print(f"score {sc[0]:.3f}: {'ALARM' if alarm[0] else 'no alarm'}")
         raise SystemExit(2 if alarm[0] else 0)
     if a.cmd == "calibrate":
-        from .model import calibrate, describe, load, save, score
+        from .model import calibrate, describe, hooks, load, save, score
         m = load(a.model)
         if a.per_process:
             from .collect import need_root
@@ -150,9 +162,9 @@ def main(argv=None):
             if not a.pid:
                 raise SystemExit("--per-process calibrates on a running process: give --pid")
             need_root()
-            with EbpfSensor(programs=True) as s:
-                seen = calibrate_processes(s, m, a.pid, a.interval, a.windows, a.min_events)
-            m = calibrate_programs(m, seen)
+            with EbpfSensor(programs=True, **hooks(m)) as s:
+                seen, opened = calibrate_processes(s, m, a.pid, a.interval, a.windows, a.min_events, a.place, a.secret)
+            m = calibrate_programs(m, seen, secrets=opened)
             default = m.get("threshold") or 0.5
             up = sorted((p for p in m["programs"].values() if p["threshold"] > default), key=lambda p: -p["threshold"])
             print(f"{len(m['programs'])} programs; default threshold {default:.3f}, higher for {len(up)}:")
