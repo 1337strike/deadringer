@@ -79,16 +79,29 @@ def check(files, out, names=("LR", "RF", "XGB"), oof_out=None, scores=(), combin
         if list(z["ids"]) != list(ids):
             raise SystemExit(f"{f} was scored on other episodes")
         oof[name] = z[f"s_{name}"] if f"s_{name}" in z else z["scores"]
+    from deadringer.ops import VIEWS
+    views, parts = {}, {}  # each view and each part once: a max() spec is the max of its parts, each fitted alone
     for name in names:
-        s = np.zeros(len(y))
-        for k in range(5):
-            tr, te = np.flatnonzero(fold != k), np.flatnonzero(fold == k)
-            s[te] = Spec(name).fit([eps[i] for i in tr], y[tr]).score([eps[i] for i in te])
-        oof[name] = s
+        inner = name[4:-1] if name.startswith("max(") else name
+        for part in (x.strip() for x in inner.split(",")):
+            if part in parts:
+                continue
+            v = part.partition("@")[2] or "profile"
+            if v not in views:
+                views[v] = [VIEWS[v](e) for e in eps]
+            s = np.zeros(len(y))
+            for k in range(5):
+                tr, te = np.flatnonzero(fold != k), np.flatnonzero(fold == k)
+                d = Spec(part).parts[0][1].fit([views[v][i] for i in tr], y[tr])
+                s[te] = d.score([views[v][i] for i in te])
+            parts[part] = s
+            print("part done:", part, flush=True)
+        oof[name] = np.max([parts[x.strip()] for x in inner.split(",")], axis=0)
     for spec in combine:
         name, _, parts = spec.partition("=")
         oof[name] = np.max([oof[x] for x in parts.split("|")], axis=0)
     if oof_out:
+        Path(oof_out).parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(oof_out, ids=ids, **{f"s_{n}": v for n, v in oof.items()})
     for name, s in oof.items():
         ben = (y == 0) & ~prog & ~setup
