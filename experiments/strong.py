@@ -114,7 +114,7 @@ def train(files, out, name):
     det = detector(name).fit([view_profile(e) for e in eps], y)
     m = {"detector": det, "name": name, "view": "profile", "paths": ["all"], "episodes": len(eps), "attacks": int(y.sum()),
          "created": datetime.datetime.now().isoformat(timespec="seconds"), "version": __version__,
-         "python": platform.python_version(), "secrets": True}
+         "python": platform.python_version(), "secrets": True, "sizes": all("sizes" in e for e in eps)}
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     save(m, out)
     print(describe(m))

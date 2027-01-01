@@ -35,10 +35,10 @@ def plan(first, paths):
     return out
 
 
-def recorded(plan_, from_exec):
+def recorded(plan_, from_exec, sizes=False):
     """As the training data is recorded: whole scripts (before round 3), or collect.FromExec (round 3 on)."""
     from deadringer.collect import FromExec
-    with EbpfSensor(mmap=True, truncate=True, programs=from_exec) as s:
+    with EbpfSensor(mmap=True, truncate=True, programs=from_exec, sizes=sizes) as s:
         if not from_exec:
             return [episode(s, p, seed, lab, behaviour=att or None) for p, seed, lab, att in plan_]
         rec = FromExec(s)
@@ -48,7 +48,7 @@ def recorded(plan_, from_exec):
             rec.close()
 
 
-def live(plan_):
+def live(plan_, sizes=False):
     """Each script started by one watched shell, as in soak.py; returns the processes named workload per script."""
     work = Path(tempfile.mkdtemp(prefix="parity."))
     places = work / "places"
@@ -61,7 +61,7 @@ def live(plan_):
     shell = subprocess.Popen(["bash", "-c", f"while read -r line < {fifo}; do eval \"$line\"; done"], cwd=work)
     out = []
     try:
-        with EbpfSensor(programs=True, mmap=True, truncate=True) as s:
+        with EbpfSensor(programs=True, mmap=True, truncate=True, sizes=sizes) as s:
             roots = {k: [*v, str(places / k)] for k, v in ROOTS.items()}
             pl = Places(s, roots, [*SECRETS, str(places / "config" / "secret")])
             table = Processes(4000, 50, places=pl)
@@ -101,12 +101,13 @@ def main():
     ap.add_argument("--first-seed", type=int, default=4800001)
     ap.add_argument("--paths", nargs="*", default=["syscall", "uring"])
     ap.add_argument("--from-exec", action="store_true", help="record the training way of round 3 (collect.FromExec)")
+    ap.add_argument("--sizes", action="store_true", help="byte sizes too, on both sides")
     a = ap.parse_args()
     need_root()
     import joblib
     model = joblib.load(a.model)
     pl = plan(a.first_seed, a.paths)
-    rec, liv = recorded(pl, a.from_exec), live(pl)
+    rec, liv = recorded(pl, a.from_exec, a.sizes), live(pl, a.sizes)
     view, det = VIEWS[model["view"]], model["detector"]
     rows = []
     for (p, seed, lab, att), r, procs in zip(pl, rec, liv):

@@ -43,7 +43,7 @@ def train(episodes, view, detector, paths=("syscall",), seed=0, epochs=12, fold=
 
 def hooks(model):
     """Which optional hooks the sensor needs: those of the recordings the model learned from."""
-    return dict(mmap=model["view"] == "profile", truncate=model["view"] == "profile")
+    return dict(mmap=model["view"] == "profile", truncate=model["view"] == "profile", sizes=bool(model.get("sizes")))
 
 
 def save(model, path):

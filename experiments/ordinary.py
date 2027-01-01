@@ -101,7 +101,7 @@ def processes_of(sensor, argv, cwd, places):
     return rc, t.judge()
 
 
-def record(out, group, n, first_seed):
+def record(out, group, n, first_seed, sizes=False):
     from deadringer.collect import need_root
     from deadringer.places import SECRETS, Places
     from deadringer.sensors import EbpfSensor, LostEvents
@@ -110,7 +110,7 @@ def record(out, group, n, first_seed):
     todo, kept, failed = (TRAIN if group == "train" else TEST), 0, {}
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     try:
-        with EbpfSensor(mmap=True, truncate=True, programs=True) as s, gzip.open(out, "wt") as f:
+        with EbpfSensor(mmap=True, truncate=True, programs=True, sizes=sizes) as s, gzip.open(out, "wt") as f:
             places = Places(s, secrets=SECRETS)
             f.write(json.dumps({"meta": {"kernel": platform.release(), "group": group, "n": n, "first_seed": first_seed,
                                          "mmap": True, "truncate": True, "activities": todo}}) + "\n")
@@ -165,8 +165,9 @@ def main():
     a.add_argument("--group", choices=["train", "test"], required=True)
     a.add_argument("-n", type=int, default=12, help="seeds per activity")
     a.add_argument("--first-seed", type=int, default=1)
+    a.add_argument("--sizes", action="store_true", help="record byte sizes too (EbpfSensor(sizes=True))")
     a = a.parse_args()
-    record(a.out, a.group, a.n, a.first_seed)
+    record(a.out, a.group, a.n, a.first_seed, a.sizes)
 
 
 if __name__ == "__main__":

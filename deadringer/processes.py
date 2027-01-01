@@ -47,19 +47,20 @@ def program_of(pid):
 
 
 class Process:
-    __slots__ = ("pid", "key", "name", "events", "addr", "dirs", "seen", "new", "forked", "secrets")
+    __slots__ = ("pid", "key", "name", "events", "addr", "dirs", "sizes", "seen", "new", "forked", "secrets")
 
     def __init__(self, pid, key, name, keep, forked=False):
         self.pid, self.key, self.name = pid, key, name
         self.forked = forked  # a copy of its parent that has executed nothing yet
         self.events, self.addr, self.dirs = deque(maxlen=keep), deque(maxlen=keep), deque(maxlen=keep)
+        self.sizes = deque(maxlen=keep)  # bytes of each event, with EbpfSensor(sizes=True)
         self.secrets = set()  # secret files it opened (places.py)
         self.seen = self.new = 0  # events in all, and since the last verdict
 
     def episode(self):
         ev = list(self.events)
         return {"events": ev, "objects": number_objects(ev, self.addr), "path": None,
-                **({"dirs": list(self.dirs)} if self.dirs else {})}
+                **({"dirs": list(self.dirs)} if self.dirs else {}), **({"sizes": list(self.sizes)} if self.sizes else {})}
 
 
 class Processes:
@@ -102,6 +103,8 @@ class Processes:
                 p.addr.append(x[2])
                 if self.places:
                     p.dirs.append(self.places(x[3]))
+                if len(x) > 4:
+                    p.sizes.append(x[4])
                 p.seen += 1
                 continue
             pid, kind, a, b = x
