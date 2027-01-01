@@ -66,6 +66,24 @@ class Counts:
         return (self.score(X) >= 0.5).astype(int)
 
 
+class Mean:
+    """The mean score of several detectors trained on the same data."""
+
+    def __init__(self, *parts):
+        self.parts = parts
+
+    def fit(self, X, y):
+        for p in self.parts:
+            p.fit(X, y)
+        return self
+
+    def score(self, X):
+        return np.mean([p.score(X) for p in self.parts], axis=0)
+
+    def predict(self, X):
+        return (self.score(X) >= 0.5).astype(int)
+
+
 class NoveltyDetector:
     """Shared thresholding: every fourth benign episode only sets the threshold."""
 

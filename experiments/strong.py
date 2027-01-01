@@ -25,7 +25,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from deadringer.collect import load  # noqa: E402
-from deadringer.detectors import EXTRA, Counts, logistic  # noqa: E402
+from deadringer.detectors import EXTRA, Counts, Mean, logistic  # noqa: E402
 from deadringer.ops import view_profile  # noqa: E402
 
 TWINS = ("exfil", "beacon")
@@ -57,7 +57,13 @@ def classifiers():
             "XGB": lambda: EXTRA["XGB"]().clf}
 
 
-def check(files, out):
+def detector(name):
+    """LR, RF, XGB, or several joined by + (the mean of their scores)."""
+    c = classifiers()
+    return Mean(*(Counts(c[n]()) for n in name.split("+"))) if "+" in name else Counts(c[name]())
+
+
+def check(files, out, names=("LR", "RF", "XGB")):
     """Five folds. Scripts are split by seed, ordinary programs by activity, so each is judged by a model without it."""
     eps = episodes(files, "train")
     X, y = [view_profile(e) for e in eps], np.array([e["label"] for e in eps])
@@ -66,11 +72,13 @@ def check(files, out):
     key = [e["segments"][0] if "program" in e else f"{e['source']}:{e['pair'].split('-')[1]}" for e in eps]
     fold = np.array([zlib.crc32(k.encode()) % 5 for k in key])
     res = {}
-    for name, make in classifiers().items():
+    oof = {}
+    for name in names:
         s = np.zeros(len(y))
         for k in range(5):
             tr, te = np.flatnonzero(fold != k), np.flatnonzero(fold == k)
-            s[te] = Counts(make()).fit([X[i] for i in tr], y[tr]).score([X[i] for i in te])
+            s[te] = detector(name).fit([X[i] for i in tr], y[tr]).score([X[i] for i in te])
+        oof[name] = s
         ben = (y == 0) & ~prog
         t = np.quantile(s[ben], 0.95)
         r = {"threshold_5pct": float(t), "ordinary_processes": int(prog.sum()), "ordinary_alarms_0.5": float((s[prog] >= 0.5).mean()),
@@ -91,17 +99,18 @@ def check(files, out):
         print(name, json.dumps(r, indent=None)[:1500], flush=True)
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     Path(out).write_text(json.dumps(res, indent=1))
+    return oof, y, prog
 
 
-def train(files, out, detector):
+def train(files, out, name):
     import datetime
     import platform
     from deadringer import __version__
     from deadringer.model import describe, save
     eps = episodes(files, "train")
     y = np.array([e["label"] for e in eps])
-    det = Counts(classifiers()[detector]()).fit([view_profile(e) for e in eps], y)
-    m = {"detector": det, "name": detector, "view": "profile", "paths": ["all"], "episodes": len(eps), "attacks": int(y.sum()),
+    det = detector(name).fit([view_profile(e) for e in eps], y)
+    m = {"detector": det, "name": name, "view": "profile", "paths": ["all"], "episodes": len(eps), "attacks": int(y.sum()),
          "created": datetime.datetime.now().isoformat(timespec="seconds"), "version": __version__,
          "python": platform.python_version(), "secrets": True}
     Path(out).parent.mkdir(parents=True, exist_ok=True)
@@ -134,7 +143,12 @@ def judge(models, scripts, ordinary, out):
         S[name] = s
         ben = np.flatnonzero(y == 0)
         t = float(np.quantile(s[ben], 0.95))
+        tm = m.get("threshold")  # set by `deadringer calibrate` on this host, from other recordings
         r = {"view": m["view"], "threshold_5pct": t, "benign_alarms_0.5": float((s[ben] >= 0.5).mean()), "levels": {},
+             "calibrated": None if tm is None else {"threshold": tm, "source": m["calibration"]["source"],
+                                                    "benign_flagged": float((s[ben] >= tm).mean()),
+                                                    "benign_flagged_ci": boot(seeds[ben], lambda i: (s[ben][i] >= tm).mean()),
+                                                    "ordinary_flagged": float((so >= tm).mean())},
              "ordinary": {"processes": len(so), "alarms_0.5": float((so >= 0.5).mean()),
                           "alarms_0.5_ci": boot(act, lambda i: (so[i] >= 0.5).mean()), "alarms_5pct": float((so > t).mean()),
                           "by_activity_0.5": {a: f"{int((so[act == a] >= 0.5).sum())}/{int((act == a).sum())}" for a in sorted(set(act))}}}
@@ -147,6 +161,8 @@ def judge(models, scripts, ordinary, out):
                  "auc_ci": boot(seeds[both], lambda i: auc(y[both][i], s[both][i])),
                  "caught_5pct": float((s[a] > t).mean()), "caught_5pct_ci": boot(seeds[a], lambda i: (s[a][i] > t).mean()),
                  "caught_0.5": float((s[a] >= 0.5).mean()),
+                 **({} if tm is None else {"caught_calibrated": float((s[a] >= tm).mean()),
+                                           "by_family_calibrated": {g: float((s[a][fam[a] == g] >= tm).mean()) for g in sorted(set(fam[a]))}}),
                  "by_family_5pct": {g: float((s[a][fam[a] == g] > t).mean()) for g in sorted(set(fam[a]))},
                  "by_path_auc": {p: auc(y[both][path[both] == p], s[both][path[both] == p]) for p in sorted(set(path))}}
             r["levels"][x] = q
@@ -165,9 +181,14 @@ def judge(models, scripts, ordinary, out):
     for n, r in res.items():
         print(f"\n{n} ({r['view']}): benign scripts at 0.5 {r['benign_alarms_0.5']:.1%}, ordinary programs at 0.5 "
               f"{r['ordinary']['alarms_0.5']:.1%} {[round(v, 3) for v in r['ordinary']['alarms_0.5_ci']]} of {r['ordinary']['processes']}")
+        if r["calibrated"]:
+            c = r["calibrated"]
+            print(f"  calibrated threshold {c['threshold']:.3f}: benign test scripts {c['benign_flagged']:.1%} "
+                  f"{[round(v, 3) for v in c['benign_flagged_ci']]}, ordinary processes {c['ordinary_flagged']:.2%}")
         for x, q in r["levels"].items():
             print(f"  {x:<9} AUC {q['auc']:.3f} [{q['auc_ci'][0]:.3f}, {q['auc_ci'][1]:.3f}]  caught at 5% {q['caught_5pct']:.2f}"
-                  f"  at 0.5 {q['caught_0.5']:.2f}  " + " ".join(f"{g} {v:.2f}" for g, v in q["by_family_5pct"].items()))
+                  f"  at 0.5 {q['caught_0.5']:.2f}" + (f"  calibrated {q['caught_calibrated']:.2f}" if "caught_calibrated" in q else "")
+                  + "  " + " ".join(f"{g} {v:.2f}" for g, v in q["by_family_5pct"].items()))
     for k, v in diff.items():
         print(f"  {k}: {v['auc']:+.3f} [{v['ci'][0]:+.3f}, {v['ci'][1]:+.3f}]")
 
@@ -180,7 +201,7 @@ def main():
     c.add_argument("-o", "--out", default="results/strong/check.json")
     c = sub.add_parser("train")
     c.add_argument("train", nargs="+")
-    c.add_argument("--detector", default="RF", choices=["LR", "RF", "XGB"])
+    c.add_argument("--detector", default="LR+RF+XGB", help="LR, RF, XGB, or a mean such as LR+RF+XGB")
     c.add_argument("-o", "--out", default="models/rf-profile.joblib")
     c = sub.add_parser("judge")
     c.add_argument("-m", "--models", nargs="+", required=True, help="the first is compared with each other one")
