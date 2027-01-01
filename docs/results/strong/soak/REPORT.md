@@ -46,10 +46,25 @@ By kind of attack (plain, mimic, mmap), `own-mean-profile` flagged no exfiltrati
 40 mimic, 2 of 8 wipes at truncate, with 4 of 40 benign scripts and no false alarm in two hours. It has no secret-file
 rule, so it flagged none of the canary probes.
 
-## Not yet explained
+## Why: the live watcher does not see a script as the recordings did
 
-Why the profile model's scores sit lower here than on the recordings of round 2 is not known. One candidate, not yet
-tested: the model learned from whole recordings of a script made by `collect.py`, while the live watcher builds the
-profile of one process from what `places.py` marks. If the two give different features for the same script, the
-watcher sees something the model never learned from. Checking this is the next step, on new recordings, before any
-new run. This run stands as it is.
+Checked afterwards with `experiments/parity.py` on 28 new scripts (seeds 4800001 on, syscall and uring paths), each
+recorded as the training data was and watched as in this run, on the emulated machine. Results in
+`../parity/parity.json`. It judges no detector and changes nothing of this run.
+
+For every script, attack or benign, the live score was lower: attacks 0.94 to 1.00 recorded against 0.18 to 0.65
+live, exfiltrations 0.25 to 0.42 against 0.09. Three differences between the two ways of seeing a script account for
+the features:
+
+1. The live watcher judges a process from its exec, so it sees the start-up of a program (the loader maps libraries
+   and `/etc/ld.so.cache`, then `brk`, `mprotect`, `arch_prctl`, `rseq` and the like). The recordings of the scripts
+   start after that. In the training data these start-up calls appear in 1927 of the first 3000 ordinary programs and
+   in none of the first 2000 scripts.
+2. The recordings call the sandbox's own folder `work`; live, that folder lies under `/tmp` and is `scratch`. `touch:work`
+   appears in 1756 of the first 2000 scripts and in none of the ordinary programs.
+3. The script's output went to a file live (`scratch`) and to a pipe in the recordings.
+
+So the profile model could tell a script from an ordinary program by how each was recorded, not by what it did. A
+script seen live carries the marks of an ordinary program, and its score falls. The per-script AUCs of round 2 compare
+scripts recorded the same way and stand; the 0% of ordinary programs flagged in round 2 does not, since those were
+told apart partly by these marks. The RF on the object view, the detector of the paper, learned from scripts alone.

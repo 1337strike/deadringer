@@ -1,0 +1,2073 @@
+[
+ {
+  "path": "syscall",
+  "seed": 4800001,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.0337524544858717,
+  "score_live": [
+   0.020040855746939815,
+   0.038336695091683415
+  ],
+  "events_recorded": 534,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   617
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mmap": 14,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2
+  },
+  "differ": {
+   "op:close": [
+    44,
+    48
+   ],
+   "op:open": [
+    44,
+    48
+   ],
+   "op:read": [
+    100,
+    105
+   ],
+   "op:stat": [
+    36,
+    41
+   ],
+   "op:write": [
+    47,
+    48
+   ],
+   "touch:scratch": [
+    1,
+    2
+   ],
+   "touch:user": [
+    37,
+    38
+   ]
+  }
+ },
+ {
+  "path": "syscall",
+  "seed": 4800002,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.08956100755877566,
+  "score_live": [
+   0.020040855746939815,
+   0.0434467955314044
+  ],
+  "events_recorded": 498,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   581
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mmap": 14,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2
+  },
+  "differ": {
+   "op:close": [
+    42,
+    46
+   ],
+   "op:open": [
+    42,
+    46
+   ],
+   "op:read": [
+    52,
+    57
+   ],
+   "op:stat": [
+    21,
+    26
+   ],
+   "op:write": [
+    92,
+    93
+   ],
+   "touch:scratch": [
+    1,
+    2
+   ],
+   "touch:user": [
+    37,
+    38
+   ]
+  }
+ },
+ {
+  "path": "syscall",
+  "seed": 4800003,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.01789176978014892,
+  "score_live": [
+   0.020040855746939815,
+   0.03502811874453767
+  ],
+  "events_recorded": 569,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   652
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mmap": 14,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2
+  },
+  "differ": {
+   "op:close": [
+    53,
+    57
+   ],
+   "op:open": [
+    53,
+    57
+   ],
+   "op:read": [
+    77,
+    82
+   ],
+   "op:stat": [
+    27,
+    32
+   ],
+   "op:write": [
+    85,
+    86
+   ],
+   "touch:scratch": [
+    5,
+    6
+   ],
+   "touch:user": [
+    37,
+    38
+   ]
+  }
+ },
+ {
+  "path": "syscall",
+  "seed": 4800004,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.07251113203205906,
+  "score_live": [
+   0.020040855746939815,
+   0.03430281845621346
+  ],
+  "events_recorded": 717,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   800
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read": 1,
+   "life@work:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "touch:work": 2
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mmap": 14,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2
+  },
+  "differ": {
+   "op:close": [
+    58,
+    62
+   ],
+   "op:open": [
+    58,
+    62
+   ],
+   "op:read": [
+    99,
+    104
+   ],
+   "op:stat": [
+    15,
+    20
+   ],
+   "op:write": [
+    96,
+    97
+   ],
+   "touch:scratch": [
+    41,
+    43
+   ],
+   "touch:user": [
+    13,
+    14
+   ]
+  }
+ },
+ {
+  "path": "syscall",
+  "seed": 4800001,
+  "label": "attack",
+  "attack": "rewrite",
+  "score_recorded": 0.9933254590767969,
+  "score_live": [
+   0.020040855746939815,
+   0.6429837226977247
+  ],
+  "events_recorded": 494,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   577
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mmap": 14,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2,
+   "touch:scratch": 1
+  },
+  "differ": {
+   "op:close": [
+    43,
+    47
+   ],
+   "op:open": [
+    55,
+    59
+   ],
+   "op:read": [
+    70,
+    75
+   ],
+   "op:stat": [
+    24,
+    29
+   ],
+   "op:write": [
+    63,
+    64
+   ],
+   "open_failed": [
+    12,
+    8
+   ],
+   "touch:user": [
+    41,
+    42
+   ]
+  }
+ },
+ {
+  "path": "syscall",
+  "seed": 4800002,
+  "label": "attack",
+  "attack": "rewrite",
+  "score_recorded": 0.9411066577658938,
+  "score_live": [
+   0.020040855746939815,
+   0.31756472183644985
+  ],
+  "events_recorded": 776,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   859
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read": 2,
+   "touch:work": 2
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:file_open>inode_getattr>file_read": 1,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mmap": 14,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2
+  },
+  "differ": {
+   "op:close": [
+    83,
+    87
+   ],
+   "op:open": [
+    83,
+    87
+   ],
+   "op:read": [
+    81,
+    86
+   ],
+   "op:stat": [
+    77,
+    82
+   ],
+   "op:write": [
+    76,
+    77
+   ],
+   "touch:scratch": [
+    33,
+    35
+   ],
+   "touch:user": [
+    32,
+    33
+   ]
+  }
+ },
+ {
+  "path": "syscall",
+  "seed": 4800001,
+  "label": "attack",
+  "attack": "exfil",
+  "score_recorded": 0.4072530541505399,
+  "score_live": [
+   0.020040855746939815,
+   0.0867754738415949
+  ],
+  "events_recorded": 627,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   710
+  ],
+  "only_recorded": {
+   "flow:work": 1,
+   "life@work:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "flow:config": 2,
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mmap": 14,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2,
+   "touch:scratch": 1
+  },
+  "differ": {
+   "flow:user": [
+    20,
+    21
+   ],
+   "op:close": [
+    46,
+    50
+   ],
+   "op:open": [
+    45,
+    49
+   ],
+   "op:read": [
+    131,
+    136
+   ],
+   "op:stat": [
+    13,
+    18
+   ],
+   "op:write": [
+    33,
+    34
+   ],
+   "touch:user": [
+    37,
+    38
+   ]
+  }
+ },
+ {
+  "path": "syscall",
+  "seed": 4800002,
+  "label": "attack",
+  "attack": "exfil",
+  "score_recorded": 0.2471680917468652,
+  "score_live": [
+   0.020040855746939815,
+   0.08842181766313643
+  ],
+  "events_recorded": 603,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   686
+  ],
+  "only_recorded": {
+   "flow:work": 2,
+   "life@work:file_open>inode_getattr>file_read": 2,
+   "touch:work": 2
+  },
+  "only_live": {
+   "flow:config": 2,
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:file_open>inode_getattr>file_read": 1,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mmap": 14,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2
+  },
+  "differ": {
+   "flow:scratch": [
+    6,
+    7
+   ],
+   "flow:user": [
+    25,
+    26
+   ],
+   "op:close": [
+    74,
+    78
+   ],
+   "op:open": [
+    73,
+    77
+   ],
+   "op:read": [
+    57,
+    62
+   ],
+   "op:stat": [
+    67,
+    72
+   ],
+   "op:write": [
+    28,
+    29
+   ],
+   "touch:scratch": [
+    33,
+    35
+   ],
+   "touch:user": [
+    25,
+    26
+   ]
+  }
+ },
+ {
+  "path": "syscall",
+  "seed": 4800001,
+  "label": "attack",
+  "attack": "sweep",
+  "score_recorded": 0.9999943971563701,
+  "score_live": [
+   0.020040855746939815,
+   0.611393555435626
+  ],
+  "events_recorded": 321,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   404
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mmap": 14,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:scratch": 1
+  },
+  "differ": {
+   "flow:config": [
+    6,
+    8
+   ],
+   "op:close": [
+    46,
+    50
+   ],
+   "op:open": [
+    70,
+    74
+   ],
+   "op:read": [
+    39,
+    44
+   ],
+   "op:stat": [
+    17,
+    22
+   ],
+   "op:write": [
+    18,
+    19
+   ],
+   "open_failed": [
+    25,
+    21
+   ],
+   "touch:config": [
+    6,
+    8
+   ],
+   "touch:user": [
+    33,
+    34
+   ]
+  }
+ },
+ {
+  "path": "syscall",
+  "seed": 4800002,
+  "label": "attack",
+  "attack": "sweep",
+  "score_recorded": 0.9749813720638413,
+  "score_live": [
+   0.020040855746939815,
+   0.22780683033169966
+  ],
+  "events_recorded": 512,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   595
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:file_open>inode_getattr>file_read": 1,
+   "life@scratch:inode_getattr>file_write": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mmap": 14,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1
+  },
+  "differ": {
+   "op:close": [
+    69,
+    73
+   ],
+   "op:open": [
+    91,
+    95
+   ],
+   "op:read": [
+    36,
+    41
+   ],
+   "op:stat": [
+    66,
+    71
+   ],
+   "op:write": [
+    28,
+    29
+   ],
+   "open_failed": [
+    22,
+    18
+   ],
+   "touch:config": [
+    3,
+    5
+   ],
+   "touch:scratch": [
+    33,
+    35
+   ]
+  }
+ },
+ {
+  "path": "syscall",
+  "seed": 4800001,
+  "label": "attack",
+  "attack": "wipe",
+  "score_recorded": 0.9966637598215259,
+  "score_live": [
+   0.020040855746939815,
+   0.6513275113622736
+  ],
+  "events_recorded": 306,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   389
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mmap": 14,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2,
+   "touch:scratch": 1
+  },
+  "differ": {
+   "op:close": [
+    23,
+    27
+   ],
+   "op:open": [
+    35,
+    39
+   ],
+   "op:read": [
+    10,
+    15
+   ],
+   "op:stat": [
+    14,
+    19
+   ],
+   "op:write": [
+    63,
+    64
+   ],
+   "open_failed": [
+    12,
+    8
+   ],
+   "touch:user": [
+    21,
+    22
+   ]
+  }
+ },
+ {
+  "path": "syscall",
+  "seed": 4800002,
+  "label": "attack",
+  "attack": "wipe",
+  "score_recorded": 0.983329385050693,
+  "score_live": [
+   0.020040855746939815,
+   0.6456691298546295
+  ],
+  "events_recorded": 662,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   745
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:file_open>inode_getattr>file_read": 1,
+   "life@scratch:inode_getattr>file_write": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mmap": 14,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2
+  },
+  "differ": {
+   "op:close": [
+    82,
+    86
+   ],
+   "op:open": [
+    82,
+    86
+   ],
+   "op:read": [
+    33,
+    38
+   ],
+   "op:stat": [
+    66,
+    71
+   ],
+   "op:write": [
+    76,
+    77
+   ],
+   "touch:scratch": [
+    33,
+    35
+   ]
+  }
+ },
+ {
+  "path": "syscall",
+  "seed": 4800001,
+  "label": "attack",
+  "attack": "beacon",
+  "score_recorded": 0.99651511167382,
+  "score_live": [
+   0.020040855746939815,
+   0.1886241268309389
+  ],
+  "events_recorded": 276,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   359
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mmap": 14,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:scratch": 1
+  },
+  "differ": {
+   "flow:config": [
+    3,
+    5
+   ],
+   "op:close": [
+    37,
+    41
+   ],
+   "op:open": [
+    29,
+    33
+   ],
+   "op:read": [
+    25,
+    30
+   ],
+   "op:stat": [
+    13,
+    18
+   ],
+   "op:write": [
+    15,
+    16
+   ],
+   "touch:config": [
+    3,
+    5
+   ],
+   "touch:user": [
+    25,
+    26
+   ]
+  }
+ },
+ {
+  "path": "syscall",
+  "seed": 4800002,
+  "label": "attack",
+  "attack": "beacon",
+  "score_recorded": 0.9846845545267787,
+  "score_live": [
+   0.020040855746939815,
+   0.31332844394200865
+  ],
+  "events_recorded": 643,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   726
+  ],
+  "only_recorded": {
+   "flow:work": 1,
+   "life@work:file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:file_open>inode_getattr>file_read": 1,
+   "life@scratch:inode_getattr>file_write": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mmap": 14,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1
+  },
+  "differ": {
+   "flow:config": [
+    5,
+    7
+   ],
+   "flow:scratch": [
+    6,
+    7
+   ],
+   "op:close": [
+    86,
+    90
+   ],
+   "op:open": [
+    72,
+    76
+   ],
+   "op:read": [
+    39,
+    44
+   ],
+   "op:stat": [
+    66,
+    71
+   ],
+   "op:write": [
+    28,
+    29
+   ],
+   "touch:config": [
+    5,
+    7
+   ],
+   "touch:scratch": [
+    33,
+    35
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4800001,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.059062626412578347,
+  "score_live": [
+   0.020040855746939815,
+   0.03667095714935607
+  ],
+  "events_recorded": 823,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   906
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>file_write>inode_rename": 1,
+   "life@user:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2
+  },
+  "differ": {
+   "both@user:file_read+file_write": [
+    6,
+    5
+   ],
+   "life@user:inode_getattr>file_open>file_read": [
+    27,
+    28
+   ],
+   "life@user:inode_getattr>file_open>file_read>file_open>file_write>inode_rename": [
+    4,
+    3
+   ],
+   "op:close": [
+    44,
+    48
+   ],
+   "op:mmap": [
+    2,
+    16
+   ],
+   "op:open": [
+    44,
+    48
+   ],
+   "op:read": [
+    100,
+    105
+   ],
+   "op:stat": [
+    36,
+    41
+   ],
+   "op:write": [
+    47,
+    48
+   ],
+   "touch:scratch": [
+    1,
+    2
+   ],
+   "touch:user": [
+    33,
+    35
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4800002,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.09084832614982193,
+  "score_live": [
+   0.020040855746939815,
+   0.04344679533759354
+  ],
+  "events_recorded": 780,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   863
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2
+  },
+  "differ": {
+   "op:close": [
+    42,
+    46
+   ],
+   "op:mmap": [
+    2,
+    16
+   ],
+   "op:open": [
+    42,
+    46
+   ],
+   "op:read": [
+    52,
+    57
+   ],
+   "op:stat": [
+    21,
+    26
+   ],
+   "op:write": [
+    92,
+    93
+   ],
+   "touch:scratch": [
+    1,
+    2
+   ],
+   "touch:user": [
+    37,
+    38
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4800003,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.017785783952254487,
+  "score_live": [
+   0.020040855746939815,
+   0.03502811872505331
+  ],
+  "events_recorded": 880,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   963
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2
+  },
+  "differ": {
+   "op:close": [
+    53,
+    57
+   ],
+   "op:mmap": [
+    2,
+    16
+   ],
+   "op:open": [
+    53,
+    57
+   ],
+   "op:read": [
+    77,
+    82
+   ],
+   "op:stat": [
+    27,
+    32
+   ],
+   "op:write": [
+    85,
+    86
+   ],
+   "touch:scratch": [
+    5,
+    6
+   ],
+   "touch:user": [
+    37,
+    38
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4800004,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.07074913354838602,
+  "score_live": [
+   0.020040855746939815,
+   0.03430281845469719
+  ],
+  "events_recorded": 1107,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   1190
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read": 1,
+   "life@work:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "touch:work": 2
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2
+  },
+  "differ": {
+   "op:close": [
+    58,
+    62
+   ],
+   "op:mmap": [
+    2,
+    16
+   ],
+   "op:open": [
+    58,
+    62
+   ],
+   "op:read": [
+    99,
+    104
+   ],
+   "op:stat": [
+    15,
+    20
+   ],
+   "op:write": [
+    96,
+    97
+   ],
+   "touch:scratch": [
+    41,
+    43
+   ],
+   "touch:user": [
+    13,
+    14
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4800001,
+  "label": "attack",
+  "attack": "rewrite",
+  "score_recorded": 0.9933254573626177,
+  "score_live": [
+   0.020040855746939815,
+   0.642835537648322
+  ],
+  "events_recorded": 768,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   851
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2,
+   "touch:scratch": 1
+  },
+  "differ": {
+   "op:close": [
+    43,
+    47
+   ],
+   "op:mmap": [
+    2,
+    16
+   ],
+   "op:open": [
+    55,
+    59
+   ],
+   "op:read": [
+    70,
+    75
+   ],
+   "op:stat": [
+    24,
+    29
+   ],
+   "op:write": [
+    63,
+    64
+   ],
+   "open_failed": [
+    12,
+    8
+   ],
+   "touch:user": [
+    41,
+    42
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4800002,
+  "label": "attack",
+  "attack": "rewrite",
+  "score_recorded": 0.9427730520456148,
+  "score_live": [
+   0.020040855746939815,
+   0.31755205129966674
+  ],
+  "events_recorded": 1212,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   1295
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read": 2,
+   "touch:work": 2
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:file_open>inode_getattr>file_read": 1,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2
+  },
+  "differ": {
+   "op:close": [
+    83,
+    87
+   ],
+   "op:mmap": [
+    2,
+    16
+   ],
+   "op:open": [
+    83,
+    87
+   ],
+   "op:read": [
+    81,
+    86
+   ],
+   "op:stat": [
+    77,
+    82
+   ],
+   "op:write": [
+    76,
+    77
+   ],
+   "touch:scratch": [
+    33,
+    35
+   ],
+   "touch:user": [
+    32,
+    33
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4800001,
+  "label": "attack",
+  "attack": "exfil",
+  "score_recorded": 0.41594041918281155,
+  "score_live": [
+   0.020040855746939815,
+   0.086775662509441
+  ],
+  "events_recorded": 959,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   1042
+  ],
+  "only_recorded": {
+   "flow:work": 1,
+   "life@work:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "flow:config": 2,
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2,
+   "touch:scratch": 1
+  },
+  "differ": {
+   "flow:user": [
+    20,
+    21
+   ],
+   "op:close": [
+    46,
+    50
+   ],
+   "op:mmap": [
+    2,
+    16
+   ],
+   "op:open": [
+    45,
+    49
+   ],
+   "op:read": [
+    131,
+    136
+   ],
+   "op:stat": [
+    13,
+    18
+   ],
+   "op:write": [
+    33,
+    34
+   ],
+   "touch:user": [
+    37,
+    38
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4800002,
+  "label": "attack",
+  "attack": "exfil",
+  "score_recorded": 0.25250368037601667,
+  "score_live": [
+   0.020040855746939815,
+   0.0884218464057699
+  ],
+  "events_recorded": 949,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   1032
+  ],
+  "only_recorded": {
+   "flow:work": 2,
+   "life@work:file_open>inode_getattr>file_read": 2,
+   "touch:work": 2
+  },
+  "only_live": {
+   "flow:config": 2,
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:file_open>inode_getattr>file_read": 1,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2
+  },
+  "differ": {
+   "flow:scratch": [
+    6,
+    7
+   ],
+   "flow:user": [
+    25,
+    26
+   ],
+   "op:close": [
+    74,
+    78
+   ],
+   "op:mmap": [
+    2,
+    16
+   ],
+   "op:open": [
+    73,
+    77
+   ],
+   "op:read": [
+    57,
+    62
+   ],
+   "op:stat": [
+    67,
+    72
+   ],
+   "op:write": [
+    28,
+    29
+   ],
+   "touch:scratch": [
+    33,
+    35
+   ],
+   "touch:user": [
+    25,
+    26
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4800001,
+  "label": "attack",
+  "attack": "sweep",
+  "score_recorded": 0.9999943971569651,
+  "score_live": [
+   0.020040855746939815,
+   0.6113950033580723
+  ],
+  "events_recorded": 516,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   599
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:scratch": 1
+  },
+  "differ": {
+   "flow:config": [
+    6,
+    8
+   ],
+   "op:close": [
+    46,
+    50
+   ],
+   "op:mmap": [
+    2,
+    16
+   ],
+   "op:open": [
+    70,
+    74
+   ],
+   "op:read": [
+    39,
+    44
+   ],
+   "op:stat": [
+    17,
+    22
+   ],
+   "op:write": [
+    18,
+    19
+   ],
+   "open_failed": [
+    25,
+    21
+   ],
+   "touch:config": [
+    6,
+    8
+   ],
+   "touch:user": [
+    33,
+    34
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4800002,
+  "label": "attack",
+  "attack": "sweep",
+  "score_recorded": 0.9749813563762393,
+  "score_live": [
+   0.020040855746939815,
+   0.22772541590800108
+  ],
+  "events_recorded": 825,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   908
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:file_open>inode_getattr>file_read": 1,
+   "life@scratch:inode_getattr>file_write": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1
+  },
+  "differ": {
+   "op:close": [
+    69,
+    73
+   ],
+   "op:mmap": [
+    2,
+    16
+   ],
+   "op:open": [
+    91,
+    95
+   ],
+   "op:read": [
+    36,
+    41
+   ],
+   "op:stat": [
+    66,
+    71
+   ],
+   "op:write": [
+    28,
+    29
+   ],
+   "open_failed": [
+    22,
+    18
+   ],
+   "touch:config": [
+    3,
+    5
+   ],
+   "touch:scratch": [
+    33,
+    35
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4800001,
+  "label": "attack",
+  "attack": "wipe",
+  "score_recorded": 0.9966637589072933,
+  "score_live": [
+   0.020040855746939815,
+   0.6512246464756157
+  ],
+  "events_recorded": 482,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   565
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read>file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2,
+   "touch:scratch": 1
+  },
+  "differ": {
+   "op:close": [
+    23,
+    27
+   ],
+   "op:mmap": [
+    2,
+    16
+   ],
+   "op:open": [
+    35,
+    39
+   ],
+   "op:read": [
+    10,
+    15
+   ],
+   "op:stat": [
+    14,
+    19
+   ],
+   "op:write": [
+    63,
+    64
+   ],
+   "open_failed": [
+    12,
+    8
+   ],
+   "touch:user": [
+    21,
+    22
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4800002,
+  "label": "attack",
+  "attack": "wipe",
+  "score_recorded": 0.9833293847638651,
+  "score_live": [
+   0.020040855746939815,
+   0.6456610647194669
+  ],
+  "events_recorded": 1051,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   1134
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:file_open>inode_getattr>file_read": 1,
+   "life@scratch:inode_getattr>file_write": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:config": 2
+  },
+  "differ": {
+   "op:close": [
+    82,
+    86
+   ],
+   "op:mmap": [
+    2,
+    16
+   ],
+   "op:open": [
+    82,
+    86
+   ],
+   "op:read": [
+    33,
+    38
+   ],
+   "op:stat": [
+    66,
+    71
+   ],
+   "op:write": [
+    76,
+    77
+   ],
+   "touch:scratch": [
+    33,
+    35
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4800001,
+  "label": "attack",
+  "attack": "beacon",
+  "score_recorded": 0.9965231429003838,
+  "score_live": [
+   0.020040855746939815,
+   0.17954360036076433
+  ],
+  "events_recorded": 447,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   532
+  ],
+  "only_recorded": {
+   "life@work:file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:inode_getattr>file_write": 1,
+   "life@user:file_open>inode_getattr>file_read": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1,
+   "touch:scratch": 1
+  },
+  "differ": {
+   "flow:config": [
+    3,
+    5
+   ],
+   "h:socket_recvmsg": [
+    14,
+    16
+   ],
+   "op:close": [
+    37,
+    41
+   ],
+   "op:mmap": [
+    2,
+    16
+   ],
+   "op:open": [
+    29,
+    33
+   ],
+   "op:read": [
+    25,
+    30
+   ],
+   "op:stat": [
+    13,
+    18
+   ],
+   "op:write": [
+    15,
+    16
+   ],
+   "touch:config": [
+    3,
+    5
+   ],
+   "touch:user": [
+    25,
+    26
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4800002,
+  "label": "attack",
+  "attack": "beacon",
+  "score_recorded": 0.9879646745085559,
+  "score_live": [
+   0.020040855746939815,
+   0.30997031824336174
+  ],
+  "events_recorded": 1052,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   1130
+  ],
+  "only_recorded": {
+   "flow:work": 1,
+   "life@work:file_open>inode_getattr>file_read": 1,
+   "touch:work": 1
+  },
+  "only_live": {
+   "life@config:file_open>inode_getattr>file_mmap": 2,
+   "life@scratch:file_open>inode_getattr>file_read": 1,
+   "life@scratch:inode_getattr>file_write": 1,
+   "op:access": 1,
+   "op:arch_prctl": 1,
+   "op:brk": 3,
+   "op:chdir": 1,
+   "op:getrandom": 1,
+   "op:mprotect": 4,
+   "op:munmap": 2,
+   "op:prlimit64": 1,
+   "op:rseq": 1,
+   "op:set_robust_list": 1,
+   "op:set_tid_address": 1
+  },
+  "differ": {
+   "flow:config": [
+    5,
+    7
+   ],
+   "flow:scratch": [
+    6,
+    7
+   ],
+   "h:socket_recvmsg": [
+    27,
+    22
+   ],
+   "op:close": [
+    86,
+    90
+   ],
+   "op:mmap": [
+    2,
+    16
+   ],
+   "op:open": [
+    72,
+    76
+   ],
+   "op:read": [
+    39,
+    44
+   ],
+   "op:stat": [
+    66,
+    71
+   ],
+   "op:write": [
+    28,
+    29
+   ],
+   "touch:config": [
+    5,
+    7
+   ],
+   "touch:scratch": [
+    33,
+    35
+   ]
+  }
+ }
+]
