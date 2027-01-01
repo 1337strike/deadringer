@@ -234,7 +234,8 @@ def view_profile(ep):
 
 VIEWS = {"syscall": view_syscall, "concat": view_concat, "unified": view_unified, "object": view_object,
          "lsm": view_lsm, "lsm_once": view_lsm_once, "objdir": view_objdir,
-         "object_nocount": view_object_nocount, "profile": view_profile}
+         "object_nocount": view_object_nocount, "profile": view_profile,
+         "episode": lambda ep: ep}  # the whole episode, for models that pick their own views (deadringer/combined.py)
 
 
 def available_views(ep):
