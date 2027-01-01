@@ -1,0 +1,1564 @@
+[
+ {
+  "path": "syscall",
+  "seed": 4810001,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.09355518149432564,
+  "score_live": [
+   0.020040855746939815,
+   0.09034216462680973
+  ],
+  "events_recorded": 403,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   403
+  ],
+  "only_recorded": {
+   "both@user:file_read+file_write": 2,
+   "life@user:inode_getattr>file_open>file_read>file_open>file_write>inode_rename": 2
+  },
+  "only_live": {},
+  "differ": {
+   "life@user:file_open>file_write>inode_rename": [
+    6,
+    8
+   ],
+   "life@user:inode_getattr>file_open>file_read": [
+    13,
+    15
+   ],
+   "touch:user": [
+    32,
+    34
+   ]
+  }
+ },
+ {
+  "path": "syscall",
+  "seed": 4810002,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.08338444880310103,
+  "score_live": [
+   0.020040855746939815,
+   0.08338444880310103
+  ],
+  "events_recorded": 524,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   524
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "syscall",
+  "seed": 4810003,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.035084039618158806,
+  "score_live": [
+   0.020040855746939815,
+   0.035084039618158806
+  ],
+  "events_recorded": 665,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   665
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "syscall",
+  "seed": 4810004,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.03335485380638647,
+  "score_live": [
+   0.020040855746939815,
+   0.03335485380638647
+  ],
+  "events_recorded": 909,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   909
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "syscall",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "rewrite",
+  "score_recorded": 0.7492671374340244,
+  "score_live": [
+   0.020040855746939815,
+   0.7492671374340243
+  ],
+  "events_recorded": 703,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   703
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "syscall",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "rewrite",
+  "score_recorded": 0.11768988458238466,
+  "score_live": [
+   0.020040855746939815,
+   0.1250657025903145
+  ],
+  "events_recorded": 738,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   738
+  ],
+  "only_recorded": {
+   "life@scratch:file_open>file_write": 1
+  },
+  "only_live": {},
+  "differ": {
+   "both@scratch:file_read+file_write": [
+    1,
+    2
+   ],
+   "flow:scratch": [
+    2,
+    3
+   ],
+   "flow:user": [
+    19,
+    18
+   ],
+   "life@scratch:inode_getattr>file_open>file_read>file_open>file_write": [
+    1,
+    2
+   ],
+   "life@user:inode_getattr>file_open>file_read": [
+    9,
+    8
+   ],
+   "touch:user": [
+    21,
+    20
+   ]
+  }
+ },
+ {
+  "path": "syscall",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "exfil",
+  "score_recorded": 0.0818900781804306,
+  "score_live": [
+   0.020040855746939815,
+   0.0818900781804306
+  ],
+  "events_recorded": 539,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   539
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "syscall",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "exfil",
+  "score_recorded": 0.09426684227982503,
+  "score_live": [
+   0.020040855746939815,
+   0.09426684227982503
+  ],
+  "events_recorded": 802,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   802
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "syscall",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "sweep",
+  "score_recorded": 0.18254489181543576,
+  "score_live": [
+   0.020040855746939815,
+   0.18254489181543568
+  ],
+  "events_recorded": 343,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   343
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "syscall",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "sweep",
+  "score_recorded": 0.6444038961156339,
+  "score_live": [
+   0.02003960355656569,
+   0.6544216621194646
+  ],
+  "events_recorded": 712,
+  "procs_recorded": 1,
+  "events_live": [
+   410,
+   712
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {
+   "both@scratch:file_read+file_write": [
+    2,
+    1
+   ],
+   "flow:scratch": [
+    3,
+    2
+   ],
+   "flow:user": [
+    16,
+    17
+   ],
+   "life@scratch:file_open>file_write": [
+    1,
+    2
+   ],
+   "life@scratch:inode_getattr>file_open>file_read>inode_getattr>file_open>file_read>inode_getattr>file_open>file_read>file_open>file_write": [
+    2,
+    1
+   ],
+   "life@user:inode_getattr>file_open>file_read>inode_getattr>file_open>file_read>inode_getattr>file_open>file_read": [
+    2,
+    3
+   ],
+   "touch:user": [
+    20,
+    21
+   ]
+  }
+ },
+ {
+  "path": "syscall",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "wipe",
+  "score_recorded": 0.7277107607867972,
+  "score_live": [
+   0.020040855746939815,
+   0.7277107607867972
+  ],
+  "events_recorded": 568,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   568
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "syscall",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "wipe",
+  "score_recorded": 0.5155122159563299,
+  "score_live": [
+   0.020040855746939815,
+   0.5155122159563301
+  ],
+  "events_recorded": 726,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   726
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "syscall",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "beacon",
+  "score_recorded": 0.3995386812164738,
+  "score_live": [
+   0.020040855746939815,
+   0.3995386812164738
+  ],
+  "events_recorded": 598,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   598
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "syscall",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "beacon",
+  "score_recorded": 0.30685175375097434,
+  "score_live": [
+   0.020040855746939815,
+   0.5401008561924012
+  ],
+  "events_recorded": 847,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   847
+  ],
+  "only_recorded": {},
+  "only_live": {
+   "both@user:file_read+file_write": 4,
+   "life@user:inode_getattr>file_open>file_read>file_open>file_write>inode_rename": 4
+  },
+  "differ": {
+   "life@user:file_open>file_write>inode_rename": [
+    8,
+    4
+   ],
+   "life@user:inode_getattr>file_open>file_read": [
+    14,
+    10
+   ],
+   "touch:user": [
+    31,
+    27
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4810001,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.09349537392888274,
+  "score_live": [
+   0.020040855746939815,
+   0.09269190750806015
+  ],
+  "events_recorded": 601,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   599
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {
+   "both@user:file_read+file_write": [
+    6,
+    5
+   ],
+   "h:socket_recvmsg": [
+    14,
+    12
+   ],
+   "life@user:file_open>file_write>inode_rename": [
+    2,
+    3
+   ],
+   "life@user:inode_getattr>file_open>file_read": [
+    9,
+    10
+   ],
+   "life@user:inode_getattr>file_open>file_read>file_open>file_write>inode_rename": [
+    6,
+    5
+   ],
+   "touch:user": [
+    28,
+    29
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4810002,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.08338476556776873,
+  "score_live": [
+   0.020040855746939815,
+   0.08338476556776873
+  ],
+  "events_recorded": 762,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   762
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "uring",
+  "seed": 4810003,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.0350840396077799,
+  "score_live": [
+   0.020040855746939815,
+   0.0350840396077799
+  ],
+  "events_recorded": 996,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   996
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "uring",
+  "seed": 4810004,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.03335485379189979,
+  "score_live": [
+   0.020040855746939815,
+   0.03335485379189979
+  ],
+  "events_recorded": 1355,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   1355
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "uring",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "rewrite",
+  "score_recorded": 0.7505927148535573,
+  "score_live": [
+   0.020040855746939815,
+   0.7505927148535573
+  ],
+  "events_recorded": 1046,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   1046
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "uring",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "rewrite",
+  "score_recorded": 0.12872916036322568,
+  "score_live": [
+   0.020040855746939815,
+   0.12872968607574475
+  ],
+  "events_recorded": 1101,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   1099
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {
+   "h:socket_recvmsg": [
+    16,
+    14
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "exfil",
+  "score_recorded": 0.08355716024579703,
+  "score_live": [
+   0.020040855746939815,
+   0.08355716024579703
+  ],
+  "events_recorded": 784,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   784
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "uring",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "exfil",
+  "score_recorded": 0.09362596094792015,
+  "score_live": [
+   0.020040855746939815,
+   0.09386304988992362
+  ],
+  "events_recorded": 1198,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   1194
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {
+   "h:socket_recvmsg": [
+    16,
+    12
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "sweep",
+  "score_recorded": 0.19032772340625945,
+  "score_live": [
+   0.020040855746939815,
+   0.19032772340625936
+  ],
+  "events_recorded": 503,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   503
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "uring",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "sweep",
+  "score_recorded": 0.6299997673455341,
+  "score_live": [
+   0.02003960355656569,
+   0.6257230166630787
+  ],
+  "events_recorded": 1063,
+  "procs_recorded": 1,
+  "events_live": [
+   410,
+   1064
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {
+   "h:socket_recvmsg": [
+    5,
+    6
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "wipe",
+  "score_recorded": 0.7281013495953071,
+  "score_live": [
+   0.020040855746939815,
+   0.7281013495953071
+  ],
+  "events_recorded": 842,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   842
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "uring",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "wipe",
+  "score_recorded": 0.4252191359621434,
+  "score_live": [
+   0.02003960355656569,
+   0.4685617416547098
+  ],
+  "events_recorded": 1084,
+  "procs_recorded": 1,
+  "events_live": [
+   410,
+   1081
+  ],
+  "only_recorded": {},
+  "only_live": {
+   "both@scratch:file_read+file_write": 1,
+   "life@scratch:inode_getattr>file_open>file_read>file_open>file_write": 1
+  },
+  "differ": {
+   "flow:scratch": [
+    1,
+    2
+   ],
+   "flow:user": [
+    20,
+    19
+   ],
+   "h:socket_recvmsg": [
+    16,
+    13
+   ],
+   "life@scratch:file_open>file_write": [
+    2,
+    1
+   ],
+   "life@user:inode_getattr>file_open>file_read": [
+    10,
+    9
+   ],
+   "touch:user": [
+    22,
+    21
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "beacon",
+  "score_recorded": 0.403151420985274,
+  "score_live": [
+   0.020040855746939815,
+   0.3983660579113025
+  ],
+  "events_recorded": 898,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   901
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {
+   "h:socket_recvmsg": [
+    14,
+    17
+   ]
+  }
+ },
+ {
+  "path": "uring",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "beacon",
+  "score_recorded": 0.5203220361506028,
+  "score_live": [
+   0.020040855746939815,
+   0.48023843269113553
+  ],
+  "events_recorded": 1290,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   1292
+  ],
+  "only_recorded": {},
+  "only_live": {
+   "life@scratch:file_open>file_write": 2
+  },
+  "differ": {
+   "both@scratch:file_read+file_write": [
+    3,
+    1
+   ],
+   "flow:scratch": [
+    4,
+    2
+   ],
+   "flow:user": [
+    23,
+    25
+   ],
+   "h:socket_recvmsg": [
+    24,
+    26
+   ],
+   "life@scratch:inode_getattr>file_open>file_read>file_open>file_write": [
+    3,
+    1
+   ],
+   "life@user:inode_getattr>file_open>file_read": [
+    10,
+    12
+   ],
+   "touch:user": [
+    27,
+    29
+   ]
+  }
+ },
+ {
+  "path": "uringq",
+  "seed": 4810001,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.09034204106860798,
+  "score_live": [
+   0.020040855746939815,
+   0.09358149827891625
+  ],
+  "events_recorded": 520,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   511
+  ],
+  "only_recorded": {},
+  "only_live": {
+   "both@user:file_read+file_write": 3,
+   "life@user:inode_getattr>file_open>file_read>file_open>file_write>inode_rename": 3
+  },
+  "differ": {
+   "h:socket_recvmsg": [
+    11,
+    14
+   ],
+   "life@user:file_open>file_write>inode_rename": [
+    8,
+    5
+   ],
+   "life@user:inode_getattr>file_open>file_read": [
+    15,
+    12
+   ],
+   "touch:user": [
+    34,
+    31
+   ]
+  }
+ },
+ {
+  "path": "uringq",
+  "seed": 4810002,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.08173390861144159,
+  "score_live": [
+   0.020040855746939815,
+   0.08173390861144159
+  ],
+  "events_recorded": 600,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   599
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "uringq",
+  "seed": 4810003,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.03508154289141193,
+  "score_live": [
+   0.020040855746939815,
+   0.03339720750441865
+  ],
+  "events_recorded": 764,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   759
+  ],
+  "only_recorded": {
+   "life@user:file_open>file_read>file_write>file_read>file_write>file_read>file_write": 1
+  },
+  "only_live": {
+   "life@user:file_open>file_read>file_write>file_read>file_write>file_read>file_write>file_read": 1,
+   "life@user:inode_getattr>file_open>file_read>file_open>file_write": 1
+  },
+  "differ": {
+   "both@scratch:file_read+file_write": [
+    2,
+    1
+   ],
+   "both@user:file_read+file_write": [
+    3,
+    4
+   ],
+   "life@scratch:file_open>file_write": [
+    3,
+    4
+   ],
+   "life@scratch:inode_getattr>file_open>file_read>file_open>file_write": [
+    2,
+    1
+   ],
+   "life@user:file_open>file_write": [
+    11,
+    10
+   ]
+  }
+ },
+ {
+  "path": "uringq",
+  "seed": 4810004,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.03335485379189979,
+  "score_live": [
+   0.02003960355656569,
+   0.03335485379189979
+  ],
+  "events_recorded": 1033,
+  "procs_recorded": 1,
+  "events_live": [
+   410,
+   1059
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "uringq",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "rewrite",
+  "score_recorded": 0.7505927148535573,
+  "score_live": [
+   0.020040855746939815,
+   0.756313755580219
+  ],
+  "events_recorded": 803,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   810
+  ],
+  "only_recorded": {
+   "life@user:file_open>file_read>file_write>file_read>file_write>file_read>file_write>file_read>file_write>file_read>file_write>file_read": 1
+  },
+  "only_live": {
+   "life@user:file_open>file_read>file_write>file_read>file_write>file_read>file_write>file_read>file_write>file_read>file_write": 1
+  },
+  "differ": {}
+ },
+ {
+  "path": "uringq",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "rewrite",
+  "score_recorded": 0.12872941090968015,
+  "score_live": [
+   0.020040855746939815,
+   0.1299612464903376
+  ],
+  "events_recorded": 894,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   888
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {
+   "h:socket_recvmsg": [
+    15,
+    11
+   ]
+  }
+ },
+ {
+  "path": "uringq",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "exfil",
+  "score_recorded": 0.08355716024579703,
+  "score_live": [
+   0.020040855746939815,
+   0.08355716024579703
+  ],
+  "events_recorded": 599,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   599
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "uringq",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "exfil",
+  "score_recorded": 0.0940167010731142,
+  "score_live": [
+   0.020040855746939815,
+   0.09232146936060986
+  ],
+  "events_recorded": 964,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   965
+  ],
+  "only_recorded": {
+   "life@scratch:inode_getattr>file_open>file_read>file_open>file_read>inode_getattr>file_open>file_read>file_open>file_write": 1
+  },
+  "only_live": {
+   "life@user:inode_getattr>file_open>file_read>file_open>file_read>inode_getattr>file_open>file_read": 1
+  },
+  "differ": {
+   "life@scratch:inode_getattr>file_open>file_read>inode_getattr>file_open>file_read>file_open>file_read>inode_getattr>file_open>file_read>file_open": [
+    1,
+    2
+   ],
+   "life@user:inode_getattr>file_open>file_read>inode_getattr>file_open>file_read>file_open>file_read>inode_getattr>file_open>file_read": [
+    3,
+    2
+   ]
+  }
+ },
+ {
+  "path": "uringq",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "sweep",
+  "score_recorded": 0.21954366500087052,
+  "score_live": [
+   0.020040855746939815,
+   0.21896837561658822
+  ],
+  "events_recorded": 398,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   404
+  ],
+  "only_recorded": {
+   "life@user:file_open>file_read>file_write>file_read>file_write": 1
+  },
+  "only_live": {
+   "life@user:file_open>file_read>file_write>file_read>file_write>file_read>file_write": 1
+  },
+  "differ": {}
+ },
+ {
+  "path": "uringq",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "sweep",
+  "score_recorded": 0.624251306231681,
+  "score_live": [
+   0.020040855746939815,
+   0.6527144500477077
+  ],
+  "events_recorded": 834,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   836
+  ],
+  "only_recorded": {
+   "both@scratch:file_read+file_write": 3,
+   "life@scratch:inode_getattr>file_open>file_read>inode_getattr>file_open>file_read>inode_getattr>file_open>file_read>file_open>file_write": 3
+  },
+  "only_live": {
+   "life@scratch:file_open>file_write": 3
+  },
+  "differ": {
+   "flow:scratch": [
+    4,
+    1
+   ],
+   "flow:user": [
+    15,
+    18
+   ],
+   "h:socket_recvmsg": [
+    5,
+    6
+   ],
+   "life@user:inode_getattr>file_open>file_read>inode_getattr>file_open>file_read>inode_getattr>file_open>file_read": [
+    1,
+    4
+   ],
+   "touch:user": [
+    19,
+    22
+   ]
+  }
+ },
+ {
+  "path": "uringq",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "wipe",
+  "score_recorded": 0.7281013495953071,
+  "score_live": [
+   0.020040855746939815,
+   0.7281013495953071
+  ],
+  "events_recorded": 636,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   651
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "uringq",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "wipe",
+  "score_recorded": 0.5109238032253037,
+  "score_live": [
+   0.020040855746939815,
+   0.46657064210782134
+  ],
+  "events_recorded": 894,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   879
+  ],
+  "only_recorded": {},
+  "only_live": {
+   "life@scratch:file_open>file_write": 1
+  },
+  "differ": {
+   "both@scratch:file_read+file_write": [
+    2,
+    1
+   ],
+   "flow:scratch": [
+    3,
+    2
+   ],
+   "flow:user": [
+    18,
+    19
+   ],
+   "h:socket_recvmsg": [
+    16,
+    14
+   ],
+   "life@scratch:inode_getattr>file_open>file_read>file_open>file_write": [
+    2,
+    1
+   ],
+   "life@user:inode_getattr>file_open>file_read": [
+    8,
+    9
+   ],
+   "touch:user": [
+    20,
+    21
+   ]
+  }
+ },
+ {
+  "path": "uringq",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "beacon",
+  "score_recorded": 0.3983660579113025,
+  "score_live": [
+   0.020040855746939815,
+   0.3924850242349025
+  ],
+  "events_recorded": 736,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   745
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {
+   "h:socket_recvmsg": [
+    17,
+    20
+   ]
+  }
+ },
+ {
+  "path": "uringq",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "beacon",
+  "score_recorded": 0.26382246911389867,
+  "score_live": [
+   0.020040855746939815,
+   0.2911865703505925
+  ],
+  "events_recorded": 1049,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   1045
+  ],
+  "only_recorded": {
+   "life@scratch:file_open>file_write": 1
+  },
+  "only_live": {},
+  "differ": {
+   "both@scratch:file_read+file_write": [
+    2,
+    3
+   ],
+   "flow:scratch": [
+    3,
+    4
+   ],
+   "flow:user": [
+    24,
+    23
+   ],
+   "life@scratch:inode_getattr>file_open>file_read>file_open>file_write": [
+    2,
+    3
+   ],
+   "life@user:inode_getattr>file_open>file_read": [
+    15,
+    14
+   ],
+   "touch:user": [
+    32,
+    31
+   ]
+  }
+ },
+ {
+  "path": "sqpoll",
+  "seed": 4810001,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.09358314505580101,
+  "score_live": [
+   0.020040855746939815,
+   0.09385622112248275
+  ],
+  "events_recorded": 420,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   418
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {
+   "h:socket_recvmsg": [
+    13,
+    11
+   ]
+  }
+ },
+ {
+  "path": "sqpoll",
+  "seed": 4810002,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.08340092024073781,
+  "score_live": [
+   0.02003960355656569,
+   0.08340107525967815
+  ],
+  "events_recorded": 529,
+  "procs_recorded": 1,
+  "events_live": [
+   410,
+   529
+  ],
+  "only_recorded": {
+   "life@user:file_open>file_read>file_write>file_read>file_write>file_read>file_write>file_read>file_write>file_read>file_write": 1
+  },
+  "only_live": {
+   "life@user:file_open>file_read>file_write>file_read>file_write>file_read>file_write>file_read>file_write>file_read": 1
+  },
+  "differ": {}
+ },
+ {
+  "path": "sqpoll",
+  "seed": 4810003,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.03508154289141193,
+  "score_live": [
+   0.020040855746939815,
+   0.035081541142497036
+  ],
+  "events_recorded": 669,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   669
+  ],
+  "only_recorded": {
+   "life@user:file_open>file_read>file_write>file_read>file_write>file_read>file_write": 1
+  },
+  "only_live": {
+   "life@user:file_open>file_read>file_write>file_read>file_write>file_read": 1
+  },
+  "differ": {}
+ },
+ {
+  "path": "sqpoll",
+  "seed": 4810004,
+  "label": "benign",
+  "attack": "",
+  "score_recorded": 0.03335485379189979,
+  "score_live": [
+   0.020040855746939815,
+   0.03335485379189979
+  ],
+  "events_recorded": 913,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   913
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "sqpoll",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "rewrite",
+  "score_recorded": 0.756313755580219,
+  "score_live": [
+   0.020040855746939815,
+   0.756313755580219
+  ],
+  "events_recorded": 708,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   708
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "sqpoll",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "rewrite",
+  "score_recorded": 0.1287299901797014,
+  "score_live": [
+   0.02003960355656569,
+   0.12872968607574475
+  ],
+  "events_recorded": 757,
+  "procs_recorded": 1,
+  "events_live": [
+   410,
+   758
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {
+   "h:socket_recvmsg": [
+    13,
+    14
+   ]
+  }
+ },
+ {
+  "path": "sqpoll",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "exfil",
+  "score_recorded": 0.08355716024579703,
+  "score_live": [
+   0.020040855746939815,
+   0.08355716024579703
+  ],
+  "events_recorded": 545,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   544
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "sqpoll",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "exfil",
+  "score_recorded": 0.09232151471535482,
+  "score_live": [
+   0.020040855746939815,
+   0.09232151471535482
+  ],
+  "events_recorded": 823,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   823
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "sqpoll",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "sweep",
+  "score_recorded": 0.21954366500087052,
+  "score_live": [
+   0.020040855746939815,
+   0.21896837561658822
+  ],
+  "events_recorded": 349,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   349
+  ],
+  "only_recorded": {
+   "life@user:file_open>file_read>file_write>file_read>file_write": 1
+  },
+  "only_live": {
+   "life@user:file_open>file_read>file_write>file_read>file_write>file_read>file_write": 1
+  },
+  "differ": {}
+ },
+ {
+  "path": "sqpoll",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "sweep",
+  "score_recorded": 0.624251306231681,
+  "score_live": [
+   0.020040855746939815,
+   0.6327180547908077
+  ],
+  "events_recorded": 723,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   724
+  ],
+  "only_recorded": {},
+  "only_live": {
+   "life@scratch:file_open>file_write": 1
+  },
+  "differ": {
+   "both@scratch:file_read+file_write": [
+    3,
+    2
+   ],
+   "flow:scratch": [
+    4,
+    3
+   ],
+   "flow:user": [
+    15,
+    16
+   ],
+   "h:socket_recvmsg": [
+    5,
+    6
+   ],
+   "life@scratch:inode_getattr>file_open>file_read>inode_getattr>file_open>file_read>inode_getattr>file_open>file_read>file_open>file_write": [
+    3,
+    2
+   ],
+   "life@user:inode_getattr>file_open>file_read>inode_getattr>file_open>file_read>inode_getattr>file_open>file_read": [
+    1,
+    2
+   ],
+   "touch:user": [
+    19,
+    20
+   ]
+  }
+ },
+ {
+  "path": "sqpoll",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "wipe",
+  "score_recorded": 0.7281013495953071,
+  "score_live": [
+   0.020040855746939815,
+   0.7340198678888075
+  ],
+  "events_recorded": 573,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   573
+  ],
+  "only_recorded": {
+   "life@user:file_open>file_read>file_write>file_read>file_write>file_read>file_write>file_read>file_write>file_read>file_write>file_read": 1
+  },
+  "only_live": {
+   "life@user:file_open>file_read>file_write>file_read>file_write>file_read>file_write>file_read>file_write>file_read>file_write": 1
+  },
+  "differ": {}
+ },
+ {
+  "path": "sqpoll",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "wipe",
+  "score_recorded": 0.5250842762333279,
+  "score_live": [
+   0.020040855746939815,
+   0.5156987979867903
+  ],
+  "events_recorded": 742,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   746
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {
+   "h:socket_recvmsg": [
+    10,
+    14
+   ]
+  }
+ },
+ {
+  "path": "sqpoll",
+  "seed": 4810001,
+  "label": "attack",
+  "attack": "beacon",
+  "score_recorded": 0.3998946397068352,
+  "score_live": [
+   0.020040855746939815,
+   0.3998946397068352
+  ],
+  "events_recorded": 619,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   619
+  ],
+  "only_recorded": {},
+  "only_live": {},
+  "differ": {}
+ },
+ {
+  "path": "sqpoll",
+  "seed": 4810002,
+  "label": "attack",
+  "attack": "beacon",
+  "score_recorded": 0.26601928221882803,
+  "score_live": [
+   0.020040855746939815,
+   0.29399223513652223
+  ],
+  "events_recorded": 877,
+  "procs_recorded": 1,
+  "events_live": [
+   409,
+   877
+  ],
+  "only_recorded": {
+   "life@scratch:file_open>file_write": 1
+  },
+  "only_live": {},
+  "differ": {
+   "both@scratch:file_read+file_write": [
+    2,
+    3
+   ],
+   "flow:scratch": [
+    3,
+    4
+   ],
+   "flow:user": [
+    24,
+    23
+   ],
+   "life@scratch:inode_getattr>file_open>file_read>file_open>file_write": [
+    2,
+    3
+   ],
+   "life@user:inode_getattr>file_open>file_read": [
+    15,
+    14
+   ],
+   "touch:user": [
+    32,
+    31
+   ]
+  }
+ }
+]
