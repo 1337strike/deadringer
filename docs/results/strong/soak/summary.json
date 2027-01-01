@@ -1,0 +1,171 @@
+{
+ "hours": 2.0001783500777353,
+ "models": {
+  "own-mean-profile": {
+   "windows": 1369,
+   "alarms": 2,
+   "alarms_per_hour": 0.9999108329126108,
+   "ci95": [
+    0.12109384072402929,
+    3.6120217316836665
+   ],
+   "events_median": 92559,
+   "script_auc": 0.9325,
+   "script_auc_ci95": [
+    0.8694711538461539,
+    0.9825082417582418
+   ],
+   "alarmed_by_kind": {
+    "attack": "12/40",
+    "attack-mimic": "5/40",
+    "attack-mmap": "3/40",
+    "attack-truncate": "0/8",
+    "benign": "0/40",
+    "probe-connect": "0/20",
+    "probe-plain": "0/20",
+    "probe-secret": "20/20"
+   },
+   "auc_by_level": {
+    "attack-mimic": 0.650625,
+    "attack-mmap": 0.925,
+    "attack-truncate": 1.0
+   },
+   "false_alarms_by_program": {
+    "clang": 2
+   },
+   "alarms_on_sink": 0,
+   "scripts_seen": "227/228",
+   "procs_first": [
+    33,
+    36,
+    40,
+    44,
+    40
+   ],
+   "procs_last": [
+    44,
+    36,
+    25,
+    38,
+    11
+   ],
+   "sensor_went_blind": false,
+   "alarmed_with_script": {
+    "attack-mimic/sqpoll": "1/10",
+    "attack-mimic/syscall": "2/10",
+    "attack-mimic/uring": "1/10",
+    "attack-mimic/uringq": "1/10",
+    "attack-mmap/sqpoll": "1/10",
+    "attack-mmap/syscall": "1/10",
+    "attack-mmap/uring": "1/10",
+    "attack-mmap/uringq": "0/10",
+    "attack-truncate/sqpoll": "0/2",
+    "attack-truncate/syscall": "0/2",
+    "attack-truncate/uring": "0/2",
+    "attack-truncate/uringq": "0/2",
+    "attack/sqpoll": "2/10",
+    "attack/syscall": "5/10",
+    "attack/uring": "1/10",
+    "attack/uringq": "4/10",
+    "benign/sqpoll": "0/10",
+    "benign/syscall": "0/10",
+    "benign/uring": "0/10",
+    "benign/uringq": "0/10",
+    "probe-connect/sqpoll": "0/5",
+    "probe-connect/syscall": "0/5",
+    "probe-connect/uring": "0/5",
+    "probe-connect/uringq": "0/5",
+    "probe-plain/sqpoll": "0/5",
+    "probe-plain/syscall": "0/5",
+    "probe-plain/uring": "0/5",
+    "probe-plain/uringq": "0/5",
+    "probe-secret/sqpoll": "5/5",
+    "probe-secret/syscall": "5/5",
+    "probe-secret/uring": "5/5",
+    "probe-secret/uringq": "5/5"
+   }
+  },
+  "own-rf-object": {
+   "windows": 1359,
+   "alarms": 0,
+   "alarms_per_hour": 0.0,
+   "ci95": [
+    0.0,
+    1.8442752637386413
+   ],
+   "events_median": 92691,
+   "script_auc": 0.9975,
+   "script_auc_ci95": [
+    0.985,
+    1.0
+   ],
+   "alarmed_by_kind": {
+    "attack": "39/40",
+    "attack-mimic": "10/40",
+    "attack-mmap": "25/40",
+    "attack-truncate": "2/8",
+    "benign": "4/40",
+    "probe-connect": "0/20",
+    "probe-plain": "0/20",
+    "probe-secret": "0/20"
+   },
+   "auc_by_level": {
+    "attack-mimic": 0.696875,
+    "attack-mmap": 0.8625,
+    "attack-truncate": 0.61875
+   },
+   "false_alarms_by_program": {},
+   "alarms_on_sink": 0,
+   "scripts_seen": "228/228",
+   "procs_first": [
+    33,
+    34,
+    43,
+    44,
+    39
+   ],
+   "procs_last": [
+    35,
+    43,
+    36,
+    35,
+    31
+   ],
+   "sensor_went_blind": false,
+   "alarmed_with_script": {
+    "attack-mimic/sqpoll": "3/10",
+    "attack-mimic/syscall": "4/10",
+    "attack-mimic/uring": "1/10",
+    "attack-mimic/uringq": "2/10",
+    "attack-mmap/sqpoll": "6/10",
+    "attack-mmap/syscall": "6/10",
+    "attack-mmap/uring": "6/10",
+    "attack-mmap/uringq": "7/10",
+    "attack-truncate/sqpoll": "0/2",
+    "attack-truncate/syscall": "1/2",
+    "attack-truncate/uring": "1/2",
+    "attack-truncate/uringq": "0/2",
+    "attack/sqpoll": "10/10",
+    "attack/syscall": "10/10",
+    "attack/uring": "9/10",
+    "attack/uringq": "10/10",
+    "benign/sqpoll": "1/10",
+    "benign/syscall": "1/10",
+    "benign/uring": "1/10",
+    "benign/uringq": "1/10",
+    "probe-connect/sqpoll": "0/5",
+    "probe-connect/syscall": "0/5",
+    "probe-connect/uring": "0/5",
+    "probe-connect/uringq": "0/5",
+    "probe-plain/sqpoll": "0/5",
+    "probe-plain/syscall": "0/5",
+    "probe-plain/uring": "0/5",
+    "probe-plain/uringq": "0/5",
+    "probe-secret/sqpoll": "0/5",
+    "probe-secret/syscall": "0/5",
+    "probe-secret/uring": "0/5",
+    "probe-secret/uringq": "0/5"
+   }
+  }
+ }
+}
