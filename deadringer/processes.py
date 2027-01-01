@@ -9,6 +9,10 @@ Each process is compared with a threshold of its own program:
 * a program seen in calibration gets the highest score of its own normal work plus a margin, never less than the default,
 * any other program gets the default: the model's calibrated threshold, else 0.5.
 
+Besides the score there is one rule that learns nothing: a process that opens a file listed as secret (places.py)
+raises an alarm, unless its program did so in calibration. The hook that reports the open sits behind both the system
+call and io_uring.
+
 The scores must be probabilities, as those of LR, RF and XGB are. The margin is in log-odds.
 
 A program is known by the file it executes (inode and device) together with the name it was started under: a name alone
@@ -43,23 +47,27 @@ def program_of(pid):
 
 
 class Process:
-    __slots__ = ("pid", "key", "name", "events", "addr", "seen", "new", "forked")
+    __slots__ = ("pid", "key", "name", "events", "addr", "dirs", "seen", "new", "forked", "secrets")
 
     def __init__(self, pid, key, name, keep, forked=False):
         self.pid, self.key, self.name = pid, key, name
         self.forked = forked  # a copy of its parent that has executed nothing yet
-        self.events, self.addr = deque(maxlen=keep), deque(maxlen=keep)
+        self.events, self.addr, self.dirs = deque(maxlen=keep), deque(maxlen=keep), deque(maxlen=keep)
+        self.secrets = set()  # secret files it opened (places.py)
         self.seen = self.new = 0  # events in all, and since the last verdict
 
     def episode(self):
         ev = list(self.events)
-        return {"events": ev, "objects": number_objects(ev, self.addr), "path": None}
+        return {"events": ev, "objects": number_objects(ev, self.addr), "path": None,
+                **({"dirs": list(self.dirs)} if self.dirs else {})}
 
 
 class Processes:
     """Keeps the events of each live process. keep: a long-lived one is judged on its last `keep` events."""
 
-    def __init__(self, keep=4000, min_events=50, lookup=program_of):
+    def __init__(self, keep=4000, min_events=50, lookup=program_of, places=None):
+        """places: a deadringer.places.Places, for models on the objdir or profile view and for secret files."""
+        self.places = places
         self.keep, self.min_events, self.lookup = keep, min_events, lookup
         self.live, self.done, self.gone = {}, [], set()
 
@@ -82,14 +90,19 @@ class Processes:
         self.gone.discard(pid)
 
     def add(self, stream):
-        """stream: (pid, token, address) for an event, (pid, kind, a, b) for a program event, in order."""
+        """stream: what EbpfSensor.stream() returns."""
         for x in stream:
-            if len(x) == 3:
+            if isinstance(x[1], str):
                 p = self._process(x[0])
+                p.new += 1
+                if x[1] == "secret":
+                    p.secrets.add(self.places.path(x[3]) if self.places else str(x[2]))
+                    continue
                 p.events.append(x[1])
                 p.addr.append(x[2])
+                if self.places:
+                    p.dirs.append(self.places(x[3]))
                 p.seen += 1
-                p.new += 1
                 continue
             pid, kind, a, b = x
             if kind == FORK:  # runs its parent's program until it executes another
@@ -104,7 +117,7 @@ class Processes:
 
     def judge(self):
         """Processes with something new and enough events, once per window. Forgets those that have ended."""
-        out = [p for p in self.done + list(self.live.values()) if p.new and p.seen >= self.min_events]
+        out = [p for p in self.done + list(self.live.values()) if p.new and (p.seen >= self.min_events or p.secrets)]
         self.done = []
         for p in out:
             p.new = 0
@@ -128,16 +141,24 @@ def verdicts(model, procs, default=None):
     return [(p, float(x), max(t, known.get(p.key, {}).get("threshold", t))) for p, x in zip(procs, s)]
 
 
+def opened_secrets(model, p):
+    """Secret files that this process opened and its program never opened in calibration."""
+    return sorted(p.secrets - set(model.get("programs", {}).get(p.key, {}).get("secrets", [])))
+
+
 def raised(score, margin=MARGIN):
     """score moved up by margin in log-odds."""
     s = min(max(score, 1e-9), 1 - 1e-9)
     return 1 / (1 + math.exp(-(math.log(s / (1 - s)) + margin)))
 
 
-def calibrate_programs(model, seen, margin=MARGIN):
-    """seen: {program key: (name, scores in normal work)}. Stores one threshold per program."""
+def calibrate_programs(model, seen, margin=MARGIN, secrets=None):
+    """seen: {program key: (name, scores in normal work)}. Stores one threshold per program.
+    secrets: {program key: listed files it opened in normal work}, which it may open later too."""
     if any(not 0 <= x <= 1 for _, s in seen.values() for x in s):
         raise SystemExit(f"--per-process needs a detector whose scores are probabilities, not {model['name']}")
     programs = {k: {"name": n, "windows": len(s), "highest": max(s), "threshold": raised(max(s), margin)}
                 for k, (n, s) in seen.items() if s}
+    for k, files in (secrets or {}).items():
+        programs.setdefault(k, {"name": k.split(":", 2)[-1], "windows": 0, "highest": 0.0, "threshold": 0.0})["secrets"] = sorted(files)
     return {**model, "programs": programs}

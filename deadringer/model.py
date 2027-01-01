@@ -15,27 +15,35 @@ from . import __version__
 from .ops import VIEWS
 
 
-def build(detector, seed=0, epochs=12, fold=False):
+def build(detector, seed=0, epochs=12, fold=False, view="object"):
     if detector in ("GRU", "LSTM", "CNN", "Transformer", "BERT", "DeepLog"):
         from .deep import DEEP
         return DEEP[detector](seed, epochs=epochs, fold=fold)
-    from .detectors import DETECTORS, EXTRA
-    return {**DETECTORS, **EXTRA}[detector]()
+    from .detectors import DETECTORS, EXTRA, Counts
+    d = {**DETECTORS, **EXTRA}[detector]()
+    return Counts(d.clf) if view == "profile" else d
 
 
 def train(episodes, view, detector, paths=("syscall",), seed=0, epochs=12, fold=False):
     eps = [e for e in episodes if "all" in paths or e["path"] in paths]
     if not eps:
         raise SystemExit("no training episodes on the chosen paths")
-    if view in ("object", "object_nocount", "lsm", "lsm_once", "objdir") and any("objects" not in e for e in eps):
+    if view in ("object", "object_nocount", "lsm", "lsm_once", "objdir", "profile") and any("objects" not in e for e in eps):
         raise SystemExit(f"the {view} view needs recordings made with the eBPF sensor")
-    if view == "objdir" and any("dirs" not in e for e in eps):
-        raise SystemExit("the objdir view needs recordings from deadringer >= 0.8 (directory classes)")
+    if view == "profile" and detector not in ("LR", "RF", "XGB"):
+        raise SystemExit("the profile view holds counts: use LR, RF or XGB")
+    if view in ("objdir", "profile") and any("dirs" not in e for e in eps):
+        raise SystemExit(f"the {view} view needs recordings from deadringer >= 0.8 (directory classes)")
     y = np.array([e["label"] for e in eps])
-    det = build(detector, seed, epochs, fold).fit([VIEWS[view](e) for e in eps], y)
+    det = build(detector, seed, epochs, fold, view).fit([VIEWS[view](e) for e in eps], y)
     return {"detector": det, "name": detector, "view": view, "paths": list(paths), "episodes": len(eps),
             "attacks": int(y.sum()), "created": datetime.datetime.now().isoformat(timespec="seconds"),
             "version": __version__, "python": platform.python_version()}
+
+
+def hooks(model):
+    """Which optional hooks the sensor needs: those of the recordings the model learned from."""
+    return dict(mmap=model["view"] == "profile", truncate=model["view"] == "profile")
 
 
 def save(model, path):

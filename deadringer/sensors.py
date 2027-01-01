@@ -122,6 +122,13 @@ class EbpfSensor:
         self.p.stdin.write(line + "\n")
         self.p.stdin.flush()
 
+    def mark(self, number, path, secret=False):
+        """Let everything below path carry this number (see places.py). secret: report opens of it apart."""
+        if "\n" in path:
+            return False
+        self._send(f"m{number} {'!' if secret else ''}{path}")
+        return self.p.stdout.readline().strip() == "ok"
+
     def start(self, pid):
         self.pid = pid
         self._send(f"+{pid}")
@@ -144,7 +151,8 @@ class EbpfSensor:
         return self._read(".")
 
     def stream(self):
-        """Like flush(), for deadringer.processes: (pid, token, address) or (pid, kind, a, b), in time order."""
+        """Like flush(), for deadringer.processes, in time order: (pid, token, address, place) for an event,
+        (pid, kind, a, b) with a number as kind for a program event, (pid, "secret", inode, place)."""
         self._send(".")
         out = []
         for line in self.p.stdout:
@@ -153,8 +161,13 @@ class EbpfSensor:
                 if int(f[1]):
                     raise LostEvents(f"{f[1]} events")
                 return out
-            out.append((int(f[3]), int(f[1]), int(f[2], 16), int(f[5])) if f[0] == "3" else
-                       (int(f[3]), token(int(f[0]), int(f[1])), f[2]))
+            pid, place = int(f[3]), int(f[6])
+            if f[0] == "3":
+                out.append((pid, int(f[1]), int(f[2], 16), int(f[5])))
+            elif f[0] == "4":
+                out.append((pid, "secret", int(f[2], 16), place))
+            else:
+                out.append((pid, token(int(f[0]), int(f[1])), f[2], place))
         raise RuntimeError("eBPF sensor exited")
 
     def _read(self, cmd):
@@ -169,7 +182,7 @@ class EbpfSensor:
                 if len(parents) == len(out):  # a sensor built from this version
                     rec["parents"] = parents
                 return rec
-            if f[0] == "3":  # which program a process runs: not an event of its own
+            if f[0] in "34":  # which program a process runs: not an event of its own
                 continue
             out.append(token(int(f[0]), int(f[1])))
             addr.append(f[2])

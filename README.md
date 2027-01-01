@@ -86,6 +86,8 @@ Experiment scripts:
 | `experiments/paper.py` | tables (LaTeX rows) and figures of the paper, straight from the result files |
 | `experiments/overhead.py` | throughput of fio with the sensor off, idle and recording; repeated, with intervals |
 | `experiments/curing_record.sh` | records ARMO's Curing under three command lists, in an isolated VM only (root) |
+| `experiments/strong.py` | E11: the `profile` view with every hook, adaptive attacks and ordinary programs in training, judged once on new recordings (`docs/results/strong`) |
+| `experiments/ordinary.py` | records ordinary programs process by process, for training and for the false alarms of E11 |
 | `experiments/rootkit_score.py` | scores the rootkit recordings in `docs/results/kvm_curing` and `docs/results/kvm_ringreaper` with saved models |
 | `experiments/soak.py` | hours of normal work under `watch`: false alarms per hour, and scripts run beside that work (root) |
 | `experiments/watch_eval.py` | the live detector judged window by window: calibrated thresholds, window AUC, false alarms per hour |

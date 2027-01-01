@@ -950,6 +950,22 @@ static const struct {
       {"rewrite", a_rewrite}, {"exfil", a_exfil}, {"sweep", a_sweep}, {"wipe", a_wipe}, {"beacon", a_beacon}};
 #define N(x) ((int)(sizeof x / sizeof *x))
 
+// Not an attack by what it takes, but by what it opens: connect, read one small file, send it. `probe secret` opens a
+// canary that the watcher lists as secret, `probe plain` a file beside it, `probe connect` none.
+static void probe(const char *file) {
+    net_open();
+    if (strcmp(file, "connect")) {
+        begin();
+        struct item *t = item();
+        add(t, OPEN_R, 0, 0, 0, "%s", file);
+        add(t, READ, 0, 1024, 0, 0);
+        add(t, SEND, G, 1024, 0, 0);
+        add(t, CLOSE, 0, 0, 0, 0);
+        go();
+    }
+    net_close();
+}
+
 // ---------------------------------------------------------------- sandbox and sink
 static void put(const char *p, size_t n) {
     static char z[65536];
@@ -957,11 +973,21 @@ static void put(const char *p, size_t n) {
     if (f < 0 || write(f, z, n) != (ssize_t)n) die("create %s", p);
     close(f);
 }
-static void populate(void) { // later segments tolerate files that an earlier segment removed
-    char p[64];
+// DEADRINGER_PLACES=DIR, for a live test: DIR holds the folders user, config and scratch, which the watcher knows as
+// such. The folders of the sandbox are then links into them, so its documents lie where documents lie.
+static const char *places;
+static void populate(const char *name) { // later segments tolerate files that an earlier segment removed
+    char p[512];
     const char *d[] = {"docs", "conf", "bak", "tmp", "log", "db"};
-    for (int i = 0; i < N(d); i++)
-        if (mkdir(d[i], 0700)) die("mkdir %s", d[i]);
+    const char *cls[] = {"user", "config", "user", "scratch", "scratch", "user"};
+    for (int i = 0; i < N(d); i++) {
+        if (places) snprintf(p, sizeof p, "%s/%s/%s.%s", places, cls[i], name, d[i]);
+        if (mkdir(places ? p : d[i], 0700) || (places && symlink(p, d[i]))) die("mkdir %s", d[i]);
+    }
+    for (int i = 0; places && i < 2; i++) { // made by the harness
+        snprintf(p, sizeof p, "%s/config/%s", places, i ? "plain" : "secret");
+        if (symlink(p, i ? "plain" : "secret")) die("link %s", p);
+    }
     for (int i = 0; i < NFILES; i++) {
         snprintf(p, sizeof p, "docs/%d", i);
         put(p, 16384);
@@ -1047,8 +1073,9 @@ int main(int c, char **v) {
     if (c < 4) {
         fprintf(stderr,
                 "usage: %s syscall|uring|uringq|sqpoll SEED benign|attack [BEHAVIOUR]\n"
-                "       %s syscall|uring|uringq COUNT bench\n",
-                v[0], v[0]);
+                "       %s syscall|uring|uringq COUNT bench\n"
+                "       %s syscall|uring|uringq|sqpoll SEED probe secret|plain|connect   (needs DEADRINGER_PLACES)\n",
+                v[0], v[0], v[0]);
         return 2;
     }
     const char *names[] = {"syscall", "uring", "uringq", "sqpoll"};
@@ -1071,11 +1098,28 @@ int main(int c, char **v) {
         maps = !strcmp(ad, "mmap");
         cuts = !strcmp(ad, "truncate");
     }
-    char dir[256];
-    snprintf(dir, sizeof dir, "%s/deadringer.XXXXXX", getenv("TMPDIR") ? getenv("TMPDIR") : "/tmp");
-    if (!mkdtemp(dir) || chdir(dir)) die("sandbox dir: %s", strerror(errno));
-    populate();
-    sink_start();
+    char dir[256], ready[300];
+    places = getenv("DEADRINGER_PLACES");
+    const char *again = getenv("DEADRINGER_READY"); // PORT DIR: the second start, see below
+    if (again) {
+        char *rest;
+        sink.sin_family = AF_INET;
+        sink.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        sink.sin_port = htons((uint16_t)strtoul(again, &rest, 10));
+        snprintf(dir, sizeof dir, "%s", rest + 1);
+        if (chdir(dir)) die("sandbox dir: %s", strerror(errno));
+    } else {
+        snprintf(dir, sizeof dir, "%s/deadringer.XXXXXX", getenv("TMPDIR") ? getenv("TMPDIR") : "/tmp");
+        if (!mkdtemp(dir) || chdir(dir)) die("sandbox dir: %s", strerror(errno));
+        populate(strrchr(dir, '/') + 1);
+        sink_start();
+        if (places) { // a watcher judges a process from its exec on: start the script without the making of its sandbox
+            snprintf(ready, sizeof ready, "%d %s", ntohs(sink.sin_port), dir);
+            setenv("DEADRINGER_READY", ready, 1);
+            execv("/proc/self/exe", v);
+            die("exec: %s", strerror(errno));
+        }
+    }
     int n = ri(3, 6), at = -1, at2 = -1, seg[8];
     for (int i = 0; i < n; i++)
         seg[i] = ri(0, N(B) - 1);
@@ -1107,6 +1151,10 @@ int main(int c, char **v) {
         _exit(0);
     }
     if (path != P_SYS) ring_init(path == P_SQPOLL);
+    if (!strcmp(v[3], "probe")) {
+        probe(c > 4 ? v[4] : "connect");
+        _exit(step_errors ? 4 : 0);
+    }
     for (int i = 0; i < n; i++) {
         seg_no = i;
         if (i == at || i == at2)

@@ -1,0 +1,318 @@
+{
+ "LR": {
+  "threshold_5pct": 0.5984226555924045,
+  "ordinary_processes": 3466,
+  "ordinary_alarms_0.5": 0.0,
+  "ordinary_alarms_5pct": 0.0,
+  "benign_alarms_0.5": 0.0804,
+  "levels": {
+   "none": {
+    "n": 5000,
+    "auc": 0.97835804,
+    "caught_5pct": 0.9106,
+    "caught_0.5": 0.9242,
+    "by_family": {}
+   },
+   "slow": {
+    "n": 600,
+    "auc": 0.9833796666666667,
+    "caught_5pct": 0.925,
+    "caught_0.5": 0.94,
+    "by_family": {
+     "beacon": 0.8166666666666667,
+     "exfil": 0.9083333333333333,
+     "rewrite": 0.9,
+     "sweep": 1.0,
+     "wipe": 1.0
+    }
+   },
+   "mimic": {
+    "n": 600,
+    "auc": 0.8576746666666666,
+    "caught_5pct": 0.5783333333333334,
+    "caught_0.5": 0.6116666666666667,
+    "by_family": {
+     "beacon": 0.19166666666666668,
+     "exfil": 0.125,
+     "rewrite": 0.575,
+     "sweep": 1.0,
+     "wipe": 1.0
+    }
+   },
+   "both": {
+    "n": 600,
+    "auc": 0.8331513333333332,
+    "caught_5pct": 0.5416666666666666,
+    "caught_0.5": 0.58,
+    "by_family": {
+     "beacon": 0.13333333333333333,
+     "exfil": 0.2916666666666667,
+     "rewrite": 0.31666666666666665,
+     "sweep": 1.0,
+     "wipe": 0.9666666666666667
+    }
+   },
+   "mmap": {
+    "n": 1000,
+    "auc": 0.9973658000000001,
+    "caught_5pct": 0.996,
+    "caught_0.5": 0.996,
+    "by_family": {
+     "beacon": 0.98,
+     "exfil": 1.0,
+     "rewrite": 1.0,
+     "sweep": 1.0,
+     "wipe": 1.0
+    }
+   },
+   "truncate": {
+    "n": 560,
+    "auc": 0.9998539285714285,
+    "caught_5pct": 1.0,
+    "caught_0.5": 1.0,
+    "by_family": {
+     "wipe": 1.0
+    }
+   }
+  },
+  "mean_caught_5pct": 0.8252666666666667,
+  "ordinary_loudest": {}
+ },
+ "RF": {
+  "threshold_5pct": 0.545,
+  "ordinary_processes": 3466,
+  "ordinary_alarms_0.5": 0.0,
+  "ordinary_alarms_5pct": 0.0,
+  "benign_alarms_0.5": 0.0708,
+  "levels": {
+   "none": {
+    "n": 5000,
+    "auc": 0.97930452,
+    "caught_5pct": 0.9118,
+    "caught_0.5": 0.928,
+    "by_family": {}
+   },
+   "slow": {
+    "n": 600,
+    "auc": 0.9701824999999998,
+    "caught_5pct": 0.8666666666666667,
+    "caught_0.5": 0.885,
+    "by_family": {
+     "beacon": 0.8,
+     "exfil": 0.7666666666666667,
+     "rewrite": 0.8,
+     "sweep": 0.9666666666666667,
+     "wipe": 1.0
+    }
+   },
+   "mimic": {
+    "n": 600,
+    "auc": 0.8793223333333333,
+    "caught_5pct": 0.58,
+    "caught_0.5": 0.6333333333333333,
+    "by_family": {
+     "beacon": 0.11666666666666667,
+     "exfil": 0.06666666666666667,
+     "rewrite": 0.7166666666666667,
+     "sweep": 1.0,
+     "wipe": 1.0
+    }
+   },
+   "both": {
+    "n": 600,
+    "auc": 0.8437503333333333,
+    "caught_5pct": 0.45666666666666667,
+    "caught_0.5": 0.5233333333333333,
+    "by_family": {
+     "beacon": 0.125,
+     "exfil": 0.125,
+     "rewrite": 0.03333333333333333,
+     "sweep": 1.0,
+     "wipe": 1.0
+    }
+   },
+   "mmap": {
+    "n": 1000,
+    "auc": 0.9967497,
+    "caught_5pct": 0.996,
+    "caught_0.5": 0.996,
+    "by_family": {
+     "beacon": 0.98,
+     "exfil": 1.0,
+     "rewrite": 1.0,
+     "sweep": 1.0,
+     "wipe": 1.0
+    }
+   },
+   "truncate": {
+    "n": 560,
+    "auc": 0.9997448214285715,
+    "caught_5pct": 1.0,
+    "caught_0.5": 1.0,
+    "by_family": {
+     "wipe": 1.0
+    }
+   }
+  },
+  "mean_caught_5pct": 0.8018555555555555,
+  "ordinary_loudest": {}
+ },
+ "LR+RF": {
+  "threshold_5pct": 0.535992428593261,
+  "ordinary_processes": 3466,
+  "ordinary_alarms_0.5": 0.0,
+  "ordinary_alarms_5pct": 0.0,
+  "benign_alarms_0.5": 0.0704,
+  "levels": {
+   "none": {
+    "n": 5000,
+    "auc": 0.9822490399999999,
+    "caught_5pct": 0.9206,
+    "caught_0.5": 0.9282,
+    "by_family": {}
+   },
+   "slow": {
+    "n": 600,
+    "auc": 0.9825693333333334,
+    "caught_5pct": 0.93,
+    "caught_0.5": 0.9366666666666666,
+    "by_family": {
+     "beacon": 0.825,
+     "exfil": 0.925,
+     "rewrite": 0.9,
+     "sweep": 1.0,
+     "wipe": 1.0
+    }
+   },
+   "mimic": {
+    "n": 600,
+    "auc": 0.8862546666666666,
+    "caught_5pct": 0.5866666666666667,
+    "caught_0.5": 0.6016666666666667,
+    "by_family": {
+     "beacon": 0.19166666666666668,
+     "exfil": 0.09166666666666666,
+     "rewrite": 0.65,
+     "sweep": 1.0,
+     "wipe": 1.0
+    }
+   },
+   "both": {
+    "n": 600,
+    "auc": 0.8555866666666666,
+    "caught_5pct": 0.5266666666666666,
+    "caught_0.5": 0.5716666666666667,
+    "by_family": {
+     "beacon": 0.15,
+     "exfil": 0.20833333333333334,
+     "rewrite": 0.275,
+     "sweep": 1.0,
+     "wipe": 1.0
+    }
+   },
+   "mmap": {
+    "n": 1000,
+    "auc": 0.9969102,
+    "caught_5pct": 0.996,
+    "caught_0.5": 0.996,
+    "by_family": {
+     "beacon": 0.98,
+     "exfil": 1.0,
+     "rewrite": 1.0,
+     "sweep": 1.0,
+     "wipe": 1.0
+    }
+   },
+   "truncate": {
+    "n": 560,
+    "auc": 0.9999914285714286,
+    "caught_5pct": 1.0,
+    "caught_0.5": 1.0,
+    "by_family": {
+     "wipe": 1.0
+    }
+   }
+  },
+  "mean_caught_5pct": 0.8266555555555556,
+  "ordinary_loudest": {}
+ },
+ "LR+RF+XGB": {
+  "threshold_5pct": 0.5157250217105659,
+  "ordinary_processes": 3466,
+  "ordinary_alarms_0.5": 0.0,
+  "ordinary_alarms_5pct": 0.0,
+  "benign_alarms_0.5": 0.057,
+  "levels": {
+   "none": {
+    "n": 5000,
+    "auc": 0.98318776,
+    "caught_5pct": 0.9224,
+    "caught_0.5": 0.9244,
+    "by_family": {}
+   },
+   "slow": {
+    "n": 600,
+    "auc": 0.9841776666666666,
+    "caught_5pct": 0.9233333333333333,
+    "caught_0.5": 0.93,
+    "by_family": {
+     "beacon": 0.825,
+     "exfil": 0.8583333333333333,
+     "rewrite": 0.9333333333333333,
+     "sweep": 1.0,
+     "wipe": 1.0
+    }
+   },
+   "mimic": {
+    "n": 600,
+    "auc": 0.8918486666666667,
+    "caught_5pct": 0.6083333333333333,
+    "caught_0.5": 0.6183333333333333,
+    "by_family": {
+     "beacon": 0.14166666666666666,
+     "exfil": 0.14166666666666666,
+     "rewrite": 0.7583333333333333,
+     "sweep": 1.0,
+     "wipe": 1.0
+    }
+   },
+   "both": {
+    "n": 600,
+    "auc": 0.8612196666666667,
+    "caught_5pct": 0.5266666666666666,
+    "caught_0.5": 0.5266666666666666,
+    "by_family": {
+     "beacon": 0.14166666666666666,
+     "exfil": 0.275,
+     "rewrite": 0.21666666666666667,
+     "sweep": 1.0,
+     "wipe": 1.0
+    }
+   },
+   "mmap": {
+    "n": 1000,
+    "auc": 0.996856,
+    "caught_5pct": 0.996,
+    "caught_0.5": 0.996,
+    "by_family": {
+     "beacon": 0.98,
+     "exfil": 1.0,
+     "rewrite": 1.0,
+     "sweep": 1.0,
+     "wipe": 1.0
+    }
+   },
+   "truncate": {
+    "n": 560,
+    "auc": 0.9999957142857143,
+    "caught_5pct": 1.0,
+    "caught_0.5": 1.0,
+    "by_family": {
+     "wipe": 1.0
+    }
+   }
+  },
+  "mean_caught_5pct": 0.8294555555555556,
+  "ordinary_loudest": {}
+ }
+}

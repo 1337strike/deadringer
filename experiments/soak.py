@@ -13,6 +13,11 @@ With --per-process MODELS those models judge every process on its own (deadringe
 the prefix "own-". A script counts as flagged only if its own process is. The local server that a script forks to have
 something to send to stands in for a remote host; alarms on it are counted apart (`alarms_on_sink`).
 
+--levels adds attacks that adapt (src/workload.c) to step 3, and --probes N harmless programs that connect, read one
+file and send it: a canary that the watchers know as secret, a file beside it, or none. With either, the scripts keep
+their files in folders that the watchers know as user, config and scratch (--place), and a script's process starts
+after its sandbox is made; runs without them are made as before.
+
 `procs` in the logs is the number of processes seen in a window. If it falls while the work goes on, the sensor has
 gone blind and the run is worthless, so the report compares the start with the rest and says so.
 """
@@ -64,25 +69,37 @@ def report(out, hours):
         own = name.startswith("own-")
         k = sum(r["alarm"] for r in w)
         pc = rows(out / f"inject_{name}.jsonl")
-        hits, y, top, sink = {}, [], [], 0
+        hits, y, top, sink, kinds = {}, [], [], 0, []
         for i in inj:  # the script's own window(s): any that overlaps its run
             near = [r for r in pc if r["time"] >= i["start"] and r["time"] - i["interval"] - 0.5 <= i["end"]]
             if own:  # only what the script's own process did counts, not an alarm on another one
                 seen = [(s, t, f) for r in near for _, prog, _, _, s, t, f in r["judged"] if prog == SCRIPT]
                 mine = [(s, t) for s, t, f in seen if not f]
                 sink += any(s >= t for s, t, f in seen if f)
-                a = [int(s >= t) for s, t in mine]
+                a = [int(s >= t) for s, t in mine] + [1 for r in near for _, prog, _, _ in r.get("secrets", []) if prog == SCRIPT]
                 top.append(max([s for s, _ in mine], default=0.0))
             else:
                 a = [r["alarm"] for r in near]
                 top.append(max([r["score"] for r in near], default=0.0))
             y.append(int(i["label"] == "attack"))
-            key = f"{i['label']}/{i['path']}"
+            kind = i["label"] + ("" if i.get("level", "none") == "none" else "-" + i["level"]) + (
+                "-" + i["attack"] if i["label"] == "probe" else "")
+            kinds.append(kind)
+            key = f"{kind}/{i['path']}"
             hits.setdefault(key, [0, 0])
             hits[key][0] += int(any(a))
             hits[key][1] += 1
         p = [r["procs"] for r in w]
         from experiments.watch_eval import auc, auc_ci
+        keep = [k for k, x in enumerate(kinds) if x in ("benign", "attack")]  # the AUC is that of the plain scripts
+        by_kind = {}
+        for (q, (a, n)) in hits.items():
+            b = by_kind.setdefault(q.split("/")[0], [0, 0])
+            b[0] += a
+            b[1] += n
+        level_auc = {x: auc([int(k == x) for k in kinds if k in ("benign", x)], [s for s, k in zip(top, kinds) if k in ("benign", x)])
+                     for x in sorted(set(kinds)) if x.startswith("attack-")}
+        inj_, y, top = [inj[k] for k in keep], [y[k] for k in keep], [top[k] for k in keep]
         blame = {}
         for r in w if own else []:
             for _, prog, _, _, s, t, _ in r["judged"]:
@@ -90,13 +107,15 @@ def report(out, hours):
                     blame[prog] = blame.get(prog, 0) + 1
         res[name] = {"windows": len(w), "alarms": k, "alarms_per_hour": k / hours, "ci95": poisson_ci(k, hours),
                      "events_median": sorted(r["events"] for r in w)[len(w) // 2] if w else 0,
-                     "script_auc": auc(y, top), "script_auc_ci95": auc_ci(y, top, [(i["seed"], i["label"]) for i in inj]),
+                     "script_auc": auc(y, top), "script_auc_ci95": auc_ci(y, top, [(i["seed"], i["label"]) for i in inj_]),
+                     "alarmed_by_kind": {q: f"{a}/{n}" for q, (a, n) in sorted(by_kind.items())}, "auc_by_level": level_auc,
                      "false_alarms_by_program": blame, "alarms_on_sink": sink,
                      "procs_first": p[:5], "procs_last": p[-5:], "sensor_went_blind": blind(p),
                      "alarmed_with_script": {q: f"{a}/{n}" for q, (a, n) in sorted(hits.items())}}
         print(f"{name}: {k} false alarms in {hours:g} h = {k / hours:.1f}/h {[round(x, 1) for x in res[name]['ci95']]}, "
               f"{'SENSOR WENT BLIND, DISCARD' if res[name]['sensor_went_blind'] else 'sensor saw the work throughout'}")
         print("   scripts with an alarm:", res[name]["alarmed_with_script"])
+        print("   by kind:", res[name]["alarmed_by_kind"], "AUC by level:", {q: round(v, 3) for q, v in level_auc.items()})
         print(f"   attack above benign scripts: AUC {res[name]['script_auc']:.3f} "
               f"[{res[name]['script_auc_ci95'][0]:.3f}, {res[name]['script_auc_ci95'][1]:.3f}]"
               + (f"; false alarms by program: {blame}" if own else ""))
@@ -117,8 +136,12 @@ def main():
     ap.add_argument("--first-seed", type=int, default=1700001)
     ap.add_argument("--user", default=os.environ.get("SUDO_USER"), help="ordinary user who does the work")
     ap.add_argument("--work-python", default="/usr/bin/python3", help="Python with pytest, numpy and scipy")
+    ap.add_argument("--levels", nargs="*", default=[], choices=["slow", "mimic", "both", "mmap", "truncate"],
+                    help="adaptive attacks in step 3, as many as plain ones")
+    ap.add_argument("--probes", type=int, default=0, help="of each kind (secret, plain, connect) on each path")
     a = ap.parse_args()
     need_root()
+    strong = bool(a.levels or a.probes)
     if not a.user or a.user == "root":
         raise SystemExit("PostgreSQL does not run as root: name an ordinary user with --user")
     pg = sorted(glob.glob("/usr/lib/postgresql/*/bin")) or [str(Path(shutil.which("initdb") or "/x").parent)]
@@ -130,7 +153,8 @@ def main():
         raise SystemExit(f"{a.out} is not empty: a run is never overwritten")
     a.out.mkdir(parents=True, exist_ok=True)
     jobs = {Path(m).stem: (m, []) for m in a.models}
-    jobs.update({"own-" + Path(m).stem: (m, ["--per-process"]) for m in a.per_process})
+    own = ["--per-process"]  # the folders of the scripts are added to it below
+    jobs.update({"own-" + Path(m).stem: (m, own) for m in a.per_process})
     names = list(jobs)
     if not names:
         raise SystemExit("name at least one model with -m or --per-process")
@@ -139,6 +163,16 @@ def main():
     user = pwd.getpwnam(a.user)
     work = Path(tempfile.mkdtemp(prefix="deadringer-soak."))
     os.chown(work, user.pw_uid, user.pw_gid)
+    folders, known = work / "places", []
+    if strong:
+        for d in (folders, *(folders / x for x in ("user", "config", "scratch"))):
+            d.mkdir()
+            os.chown(d, user.pw_uid, user.pw_gid)
+            known += ["--place", f"{d.name}={d}"] if d != folders else []
+        for x in ("secret", "plain"):
+            (folders / "config" / x).write_bytes(bytes(1024))
+            os.chmod(folders / "config" / x, 0o644)
+        known += ["--secret", str(folders / "config" / "secret")]
     cli, live, count = [sys.executable, "-u", "-m", "deadringer"], [], itertools.count()
 
     def start(step, args_of):
@@ -160,12 +194,14 @@ def main():
         if any(codes):
             raise SystemExit(f"a watcher failed ({codes}), see the logs in {a.out}")
 
-    def inject(p, lab, seed, att=""):
+    own += known
+
+    def inject(p, lab, seed, att="", level="none"):
         """Run one script beside the work, started by the watched shell. Returns its start and end."""
         n = next(count)
         meta, done = work / f"meta-{n}", work / f"done-{n}"
         tmp = work / "inject.tmp"
-        tmp.write_text(f"date +%s.%N > {done}.t; echo x | {ROOT}/build/workload {p} {seed} {lab} {att} > {meta}; "
+        tmp.write_text(f"date +%s.%N > {done}.t; echo x | DEADRINGER_ADAPT={level} {'DEADRINGER_PLACES=' + str(folders) if strong else ''} {ROOT}/build/workload {p} {seed} {lab} {att} > {meta}; "
                        f"echo $? > {done}.rc; date +%s.%N >> {done}.t; mv {done}.t {done}\n")
         os.chown(tmp, user.pw_uid, user.pw_gid)
         tmp.rename(work / "inject")
@@ -205,14 +241,18 @@ def main():
         finish()
         plan = [(p, lab, a.first_seed + i, ATTACKS[(i + PATHS.index(p)) % len(ATTACKS)] if lab == "attack" else "")
                 for p in PATHS for lab in ("benign", "attack") for i in range(a.scripts)]
+        plan = [(*x, "none") for x in plan] + [(p, "attack", s, att, lv) for lv in a.levels for p, lab, s, att in plan
+                                               if lab == "attack" and (lv != "truncate" or att == "wipe")]
+        plan += [(p, "probe", a.first_seed + i, x, "none") for p in PATHS for x in ("secret", "plain", "connect")
+                 for i in range(a.probes)]
         random.Random(0).shuffle(plan)
         print(f"3/3 {len(plan)} scripts beside the work", flush=True)
         start("inject", watch("inject"))
         time.sleep(2 * a.interval)
         with open(a.out / "injections.jsonl", "w") as f:
-            for p, lab, seed, att in plan:
-                t0, t1 = inject(p, lab, seed, att)
-                f.write(json.dumps({"path": p, "label": lab, "seed": seed, "attack": att or None, "start": t0, "end": t1,
+            for p, lab, seed, att, level in plan:
+                t0, t1 = inject(p, lab, seed, att, level)
+                f.write(json.dumps({"path": p, "label": lab, "seed": seed, "attack": att or None, "level": level, "start": t0, "end": t1,
                                     "interval": a.interval}) + "\n")
                 f.flush()
                 time.sleep(2 * a.interval + 1)  # each script in windows of its own

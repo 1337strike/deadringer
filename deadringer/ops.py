@@ -163,9 +163,62 @@ def view_object_nocount(ep):
     return view_object(ep)[:-(failed + 2 + len(ops))]  # 2: the separator
 
 
+PLACES = ("user", "config", "scratch", "work")  # directory classes that the profile looks at
+_PAIRS = (("file_read", "file_write"), ("file_read", "inode_unlink"), ("file_write", "inode_unlink"),
+          ("file_write", "inode_rename"), ("file_mmap", "file_mmap_write"), ("file_truncate", "inode_unlink"))
+
+
+def view_profile(ep):
+    """How many objects of each directory class went through each life cycle, as counts instead of a text.
+
+    It needs directory classes ("dirs") and is meant for a sensor with the mmap and truncation hooks. Files outside
+    the classes of PLACES (libraries, /proc) are left out: every program touches them. Besides the life cycles it
+    counts how many files of a class a process had read when it sent something: reading and then sending is what
+    an exfiltration cannot avoid, whatever calls it uses.
+    """
+    from collections import Counter
+    chains, where, sock, read, f = {}, {}, set(), {}, Counter()
+    ev, ob = ep["events"], ep["objects"]
+    pr, cl = ep.get("procs") or [0] * len(ev), ep["dirs"]
+    for o, c in zip(ob, cl):
+        if c:
+            where[o] = c  # the last one: a rename moves the file
+    for e, o, p in zip(ev, ob, pr):
+        if e[0] != "l":
+            continue
+        h = e[2:]
+        if h.startswith("socket"):
+            sock.add(o)
+            f["h:" + h] += 1
+        elif where.get(o) not in PLACES:
+            continue
+        c = chains.setdefault(o, [])
+        if not (c and c[-1] == h):
+            c.append(h)
+        if h in ("file_read", "file_mmap"):
+            read.setdefault(p, set()).add(o)
+        elif h == "socket_sendmsg":
+            for k, n in Counter(where[x] for x in read.get(p, ())).items():
+                f[f"flow:{k}"] = max(f[f"flow:{k}"], n)
+    for o, c in chains.items():
+        w, s = "socket" if o in sock else where[o], set(c)
+        f[f"life@{w}:" + ">".join(c[:12])] += 1
+        f["touch:" + w] += 1
+        for a, b in _PAIRS:
+            if a in s and b in s:
+                f[f"both@{w}:{a}+{b}"] += 1
+        if "file_truncate" in s and "file_write" not in s:
+            f[f"emptied@{w}"] += 1
+    ops = Counter(view_unified(ep))
+    for k, n in ops.items():
+        f["op:" + k] = n
+    f["open_failed"] = max(0, ops["open"] - sum(e == "l:file_open" for e in ev))
+    return dict(f)
+
+
 VIEWS = {"syscall": view_syscall, "concat": view_concat, "unified": view_unified, "object": view_object,
          "lsm": view_lsm, "lsm_once": view_lsm_once, "objdir": view_objdir,
-         "object_nocount": view_object_nocount}
+         "object_nocount": view_object_nocount, "profile": view_profile}
 
 
 def available_views(ep):
