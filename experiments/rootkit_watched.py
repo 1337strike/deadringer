@@ -64,6 +64,7 @@ def main():
                          "median_score": round(float(g[n].median()), 3), "alarms_by_score": int(g[n + "_alarm_score"].sum()),
                          "alarms": int(g[n + "_alarm"].sum()), "secret_opened": int(g.secret_opened.sum()),
                          "secret_refused": int(g.secret_refused.sum()), "alarms_by_flow": int(g[n + "_alarm_flow"].sum()),
+                         "killed_runs": int((g.killed > 0).sum()),
                          "top_program": g[n + "_top_program"].mode().iat[0] if len(g) else ""})
     s = pd.DataFrame(summ)
     s.to_csv(out / "summary.csv", index=False)

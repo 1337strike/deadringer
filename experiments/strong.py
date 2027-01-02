@@ -240,6 +240,12 @@ def judge(models, scripts, ordinary, out):
              "ordinary": {"processes": len(so), "alarms_0.5": float((so >= 0.5).mean()),
                           "alarms_0.5_ci": boot(act, lambda i: (so[i] >= 0.5).mean()), "alarms_5pct": float((so > t).mean()),
                           "by_activity_0.5": {a: f"{int((so[act == a] >= 0.5).sum())}/{int((act == a).sum())}" for a in sorted(set(act))}}}
+        if tm is not None:  # round 7: what the calibrated threshold catches when only the first share of a process is seen
+            r["early"] = {}
+            for fr in (0.33, 0.66):
+                se = np.asarray(score(m, [prefix(e, fr) for e in eps], 0.5)[0])
+                r["early"][str(fr)] = {x: float((se[(y == 1) & (lv == x)] >= tm).mean()) for x in sorted(set(lv[y == 1]))}
+                r["early"][str(fr)]["benign_flagged"] = float((se[y == 0] >= tm).mean())
         for x in LEVELS:
             a = np.flatnonzero((y == 1) & (lv == x))
             if not len(a):
