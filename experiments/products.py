@@ -113,6 +113,55 @@ def parse_falco(lines):
     return out
 
 
+def _ns(stamp):
+    """Nanoseconds since the epoch of a Falco time such as 2027-01-02T09:51:02.123456789Z."""
+    from datetime import datetime, timezone
+    day, _, frac = stamp.rstrip("Z").partition(".")
+    t = datetime.strptime(day, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+    return int(t.timestamp()) * 10**9 + int((frac + "000000000")[:9])
+
+
+def falco_alerts_by_pid(lines, pids, slack_s=1.0):
+    """{run pid: [rule, ...]} of Falco's default-rule alerts, and the alerts on the workload that no run took.
+
+    Falco's default rules print only the fields in their own output strings, and these hold no proc.pid, so an
+    alert cannot be joined to a script by pid alone (round 5 of E11 found every alert lost that way). An alert
+    whose fields name the workload (proc.name, or proc.cmdline starting with it) goes instead to the script whose
+    tap events span its time, plus slack_s; the scripts ran one after another."""
+    pids = set(pids)
+    span, alerts = {}, []
+    for line in lines:
+        try:
+            a = json.loads(line)
+        except ValueError:
+            continue
+        f, rule = a.get("output_fields") or {}, a.get("rule", "")
+        try:
+            t = _ns(a["time"])
+        except (KeyError, ValueError):
+            continue
+        if rule == TAP_RULE:
+            pid = f.get("proc.pid")
+            lo, hi = span.get(pid, (t, t))
+            span[pid] = (min(lo, t), max(hi, t))
+        elif rule:
+            alerts.append((t, f, rule))
+    wins = sorted((lo, hi, pid) for pid, (lo, hi) in span.items() if pid in pids)
+    out, lost = {}, []
+    for t, f, rule in alerts:
+        pid = f.get("proc.pid")
+        if pid not in pids:
+            name, cmd = f.get("proc.name") or "", f.get("proc.cmdline") or ""
+            if name != "workload" and not cmd.startswith("workload"):
+                continue
+            pid = next((q for lo, hi, q in wins if lo - slack_s * 1e9 <= t <= hi + slack_s * 1e9), None)
+        if pid is None:
+            lost.append(rule)
+        else:
+            out.setdefault(pid, []).append(rule)
+    return out, lost
+
+
 def parse_tetragon(lines):
     """(pid, ppid, token) of each process_kprobe event on one of our LSM calls."""
     out = []
@@ -336,8 +385,9 @@ def record(which, out, n, first_seed, train_share, a):
     by_pid, al_pid = {}, {}
     for pid, _, tok in events:
         by_pid.setdefault(pid, []).append(tok)
-    for pid, _, rule in alerts:
-        al_pid.setdefault(pid, []).append(rule)
+    lost = []
+    if which == "falco":
+        al_pid, lost = falco_alerts_by_pid(lines, [r["pid"] for r in runs])
     drops = sum(1 for _, _, r in alerts if "drop" in (r or "").lower())
     drop_text = [json.loads(x).get("output", "") for x in lines if '"rule"' in x and "drop" in x.lower()][:5]
     out = Path(out)
@@ -345,7 +395,8 @@ def record(which, out, n, first_seed, train_share, a):
     with gzip.open(out, "wt") as f:
         f.write(json.dumps({"meta": {"product": which, "kernel": platform.release(), "n": n, "first_seed": first_seed,
                                      "train_share": train_share, "log_lines": len(lines), "drop_alerts": drops,
-                                     "drop_text": drop_text, "options": getattr(prod, "used", None)}}) + "\n")
+                                     "drop_text": drop_text, "options": getattr(prod, "used", None),
+                                     "alerts_lost": len(lost)}}) + "\n")
         for r in runs:
             f.write(json.dumps({**r, "product": which, "tokens": by_pid.get(r["pid"], []),
                                 "alerts": al_pid.get(r["pid"], [])}) + "\n")
@@ -489,6 +540,27 @@ def compare(products, ours, model, out):
     print(f"setup processes: {res['setup']}\nwritten to {out}")
 
 
+def reparse(log, recording, out):
+    """Join a saved Falco log's default-rule alerts to the scripts of an earlier `record falco` again, with
+    falco_alerts_by_pid. The telemetry (tokens) and everything else in the recording stay as they were."""
+    lines = Path(log).read_text(errors="replace").splitlines()
+    rows = [json.loads(x) for x in gzip.open(recording, "rt")]
+    meta, runs = rows[0]["meta"], rows[1:]
+    taps = sum(1 for x in lines if TAP_RULE in x)
+    al, lost = falco_alerts_by_pid(lines, [r["pid"] for r in runs])
+    meta = {**meta, "reparsed_from": Path(log).name, "reparse_log_lines": len(lines), "reparse_tap_lines": taps,
+            "alerts_lost": len(lost)}
+    names = Counter(a for v in al.values() for a in v)
+    with gzip.open(out, "wt") as f:
+        f.write(json.dumps({"meta": meta}) + "\n")
+        for r in runs:
+            f.write(json.dumps({**r, "alerts": al.get(r["pid"], [])}) + "\n")
+    print(f"{len(lines)} log lines ({meta['log_lines']} when recorded), {taps} tap lines; "
+          f"{sum(map(len, al.values()))} alerts on {len(al)} scripts, {len(lost)} on the workload outside any script")
+    print("rules: " + (", ".join(f"{k} ({v})" for k, v in names.most_common()) or "none"))
+    print(f"-> {out}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -517,6 +589,10 @@ def main():
     c.add_argument("--ours", required=True, help="the same scripts recorded by `record deadringer`")
     c.add_argument("-m", "--model", required=True)
     c.add_argument("-o", "--out", default="results/products_r5.json")
+    c = sub.add_parser("reparse", help="join a saved Falco log's alerts to an earlier recording's scripts again")
+    c.add_argument("log", help="falco.jsonl from the recording's /tmp/deadringer-falco.* folder")
+    c.add_argument("recording")
+    c.add_argument("-o", "--out", required=True)
     a = p.parse_args()
     if a.cmd == "record":
         missing = [r for r in a.falco_rules if not Path(r).exists()]
@@ -524,6 +600,8 @@ def main():
         if a.product == "falco" and missing:
             print("note: default rules not found (" + ", ".join(missing) + "); only the tap rule is loaded")
         record(a.product, a.out, a.n, a.first_seed, a.train_share, a)
+    elif a.cmd == "reparse":
+        reparse(a.log, a.recording, a.out)
     elif a.cmd == "compare":
         compare(a.products, a.ours, a.model, a.out)
     else:
