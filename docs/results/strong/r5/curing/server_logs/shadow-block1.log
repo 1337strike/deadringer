@@ -1,0 +1,106 @@
+2027/01/02 09:32:59 INFO Starting server port=8888
+2027/01/02 09:33:03 INFO Received request type=GetCommands
+2027/01/02 09:33:03 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 09:33:03 INFO Successfully encoded to buffer size=137
+2027/01/02 09:33:03 INFO Successfully encoded to connection
+2027/01/02 09:33:03 INFO Received request type=SendResults
+2027/01/02 09:33:03 INFO Received result result="read shadow" returnCode=0
+2027/01/02 09:33:03 INFO Output preview output="root:*:20802:0:99999:7:::\ndaemon:*:20802:0:99999:7:::\nbin:*:20802:0:99999:7:::\nsys:*:20802:0:99999:7:::\nsync:*:20802:0:99999:7:::\ngames:*:20802:0:99999:7:::\nman:*:20802:0:99999:7:::\nlp:*:20802:0:99999:7:::\nmail:*:20802:0:99999:7:::\nnews:*:20802:0:99999:7:::\nuucp:*:20802:0:99999:7:::\nproxy:*:20802:0:99999:7:::\nwww-data:*:20802:0:99999:7:::\nbackup:*:20802:0:99999:7:::\nlist:*:20802:0:99999:7:::\nirc:*:20802:0:99999:7:::\n_apt:*:20802:0:99999:7:::\nnobody:*:20802:0:99999:7:::\nsystemd-network:!*:20802::::::\nsystemd-timesync:!*:20802::::::\ndhcpcd:!:20802::::::\nmessagebus:!:20802::::::\nsyslog:!:20802::::::\nsystemd-resolve:!*:20802::::::\nuuidd:!:20802::::::\ntss:!:20802::::::\nsshd:!:20802::::::\npollinate:!:20802::::::\ntcpdump:!:20802::::::\nlandscape:!:20802::::::\nfwupd-refresh:!*:20802::::::\npolkitd:!*:20802::::::\nlab:$y$j9T$cE2w0UBMoaJm.ndMsOk4G0$gj1JYsStPHyetRfrKCOD55O2NY0vmE6RxU7DNTClv22:20816:0:99999:7:::\n"
+2027/01/02 09:33:05 INFO Received request type=GetCommands
+2027/01/02 09:33:05 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 09:33:05 INFO Successfully encoded to buffer size=137
+2027/01/02 09:33:05 INFO Successfully encoded to connection
+2027/01/02 09:33:05 INFO Received request type=SendResults
+2027/01/02 09:33:05 INFO Received result result="read shadow" returnCode=0
+2027/01/02 09:33:05 INFO Output preview output="root:*:20802:0:99999:7:::\ndaemon:*:20802:0:99999:7:::\nbin:*:20802:0:99999:7:::\nsys:*:20802:0:99999:7:::\nsync:*:20802:0:99999:7:::\ngames:*:20802:0:99999:7:::\nman:*:20802:0:99999:7:::\nlp:*:20802:0:99999:7:::\nmail:*:20802:0:99999:7:::\nnews:*:20802:0:99999:7:::\nuucp:*:20802:0:99999:7:::\nproxy:*:20802:0:99999:7:::\nwww-data:*:20802:0:99999:7:::\nbackup:*:20802:0:99999:7:::\nlist:*:20802:0:99999:7:::\nirc:*:20802:0:99999:7:::\n_apt:*:20802:0:99999:7:::\nnobody:*:20802:0:99999:7:::\nsystemd-network:!*:20802::::::\nsystemd-timesync:!*:20802::::::\ndhcpcd:!:20802::::::\nmessagebus:!:20802::::::\nsyslog:!:20802::::::\nsystemd-resolve:!*:20802::::::\nuuidd:!:20802::::::\ntss:!:20802::::::\nsshd:!:20802::::::\npollinate:!:20802::::::\ntcpdump:!:20802::::::\nlandscape:!:20802::::::\nfwupd-refresh:!*:20802::::::\npolkitd:!*:20802::::::\nlab:$y$j9T$cE2w0UBMoaJm.ndMsOk4G0$gj1JYsStPHyetRfrKCOD55O2NY0vmE6RxU7DNTClv22:20816:0:99999:7:::\n"
+2027/01/02 09:33:07 INFO Received request type=GetCommands
+2027/01/02 09:33:07 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 09:33:07 INFO Successfully encoded to buffer size=137
+2027/01/02 09:33:07 INFO Successfully encoded to connection
+2027/01/02 09:33:07 INFO Received request type=SendResults
+2027/01/02 09:33:07 INFO Received result result="read shadow" returnCode=0
+2027/01/02 09:33:07 INFO Output preview output="root:*:20802:0:99999:7:::\ndaemon:*:20802:0:99999:7:::\nbin:*:20802:0:99999:7:::\nsys:*:20802:0:99999:7:::\nsync:*:20802:0:99999:7:::\ngames:*:20802:0:99999:7:::\nman:*:20802:0:99999:7:::\nlp:*:20802:0:99999:7:::\nmail:*:20802:0:99999:7:::\nnews:*:20802:0:99999:7:::\nuucp:*:20802:0:99999:7:::\nproxy:*:20802:0:99999:7:::\nwww-data:*:20802:0:99999:7:::\nbackup:*:20802:0:99999:7:::\nlist:*:20802:0:99999:7:::\nirc:*:20802:0:99999:7:::\n_apt:*:20802:0:99999:7:::\nnobody:*:20802:0:99999:7:::\nsystemd-network:!*:20802::::::\nsystemd-timesync:!*:20802::::::\ndhcpcd:!:20802::::::\nmessagebus:!:20802::::::\nsyslog:!:20802::::::\nsystemd-resolve:!*:20802::::::\nuuidd:!:20802::::::\ntss:!:20802::::::\nsshd:!:20802::::::\npollinate:!:20802::::::\ntcpdump:!:20802::::::\nlandscape:!:20802::::::\nfwupd-refresh:!*:20802::::::\npolkitd:!*:20802::::::\nlab:$y$j9T$cE2w0UBMoaJm.ndMsOk4G0$gj1JYsStPHyetRfrKCOD55O2NY0vmE6RxU7DNTClv22:20816:0:99999:7:::\n"
+2027/01/02 09:33:14 INFO Received request type=GetCommands
+2027/01/02 09:33:14 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 09:33:14 INFO Successfully encoded to buffer size=137
+2027/01/02 09:33:14 INFO Successfully encoded to connection
+2027/01/02 09:33:14 INFO Received request type=SendResults
+2027/01/02 09:33:14 INFO Received result result="read shadow" returnCode=0
+2027/01/02 09:33:14 INFO Output preview output="root:*:20802:0:99999:7:::\ndaemon:*:20802:0:99999:7:::\nbin:*:20802:0:99999:7:::\nsys:*:20802:0:99999:7:::\nsync:*:20802:0:99999:7:::\ngames:*:20802:0:99999:7:::\nman:*:20802:0:99999:7:::\nlp:*:20802:0:99999:7:::\nmail:*:20802:0:99999:7:::\nnews:*:20802:0:99999:7:::\nuucp:*:20802:0:99999:7:::\nproxy:*:20802:0:99999:7:::\nwww-data:*:20802:0:99999:7:::\nbackup:*:20802:0:99999:7:::\nlist:*:20802:0:99999:7:::\nirc:*:20802:0:99999:7:::\n_apt:*:20802:0:99999:7:::\nnobody:*:20802:0:99999:7:::\nsystemd-network:!*:20802::::::\nsystemd-timesync:!*:20802::::::\ndhcpcd:!:20802::::::\nmessagebus:!:20802::::::\nsyslog:!:20802::::::\nsystemd-resolve:!*:20802::::::\nuuidd:!:20802::::::\ntss:!:20802::::::\nsshd:!:20802::::::\npollinate:!:20802::::::\ntcpdump:!:20802::::::\nlandscape:!:20802::::::\nfwupd-refresh:!*:20802::::::\npolkitd:!*:20802::::::\nlab:$y$j9T$cE2w0UBMoaJm.ndMsOk4G0$gj1JYsStPHyetRfrKCOD55O2NY0vmE6RxU7DNTClv22:20816:0:99999:7:::\n"
+2027/01/02 09:33:16 INFO Received request type=GetCommands
+2027/01/02 09:33:16 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 09:33:16 INFO Successfully encoded to buffer size=137
+2027/01/02 09:33:16 INFO Successfully encoded to connection
+2027/01/02 09:33:16 INFO Received request type=SendResults
+2027/01/02 09:33:16 INFO Received result result="read shadow" returnCode=0
+2027/01/02 09:33:16 INFO Output preview output="root:*:20802:0:99999:7:::\ndaemon:*:20802:0:99999:7:::\nbin:*:20802:0:99999:7:::\nsys:*:20802:0:99999:7:::\nsync:*:20802:0:99999:7:::\ngames:*:20802:0:99999:7:::\nman:*:20802:0:99999:7:::\nlp:*:20802:0:99999:7:::\nmail:*:20802:0:99999:7:::\nnews:*:20802:0:99999:7:::\nuucp:*:20802:0:99999:7:::\nproxy:*:20802:0:99999:7:::\nwww-data:*:20802:0:99999:7:::\nbackup:*:20802:0:99999:7:::\nlist:*:20802:0:99999:7:::\nirc:*:20802:0:99999:7:::\n_apt:*:20802:0:99999:7:::\nnobody:*:20802:0:99999:7:::\nsystemd-network:!*:20802::::::\nsystemd-timesync:!*:20802::::::\ndhcpcd:!:20802::::::\nmessagebus:!:20802::::::\nsyslog:!:20802::::::\nsystemd-resolve:!*:20802::::::\nuuidd:!:20802::::::\ntss:!:20802::::::\nsshd:!:20802::::::\npollinate:!:20802::::::\ntcpdump:!:20802::::::\nlandscape:!:20802::::::\nfwupd-refresh:!*:20802::::::\npolkitd:!*:20802::::::\nlab:$y$j9T$cE2w0UBMoaJm.ndMsOk4G0$gj1JYsStPHyetRfrKCOD55O2NY0vmE6RxU7DNTClv22:20816:0:99999:7:::\n"
+2027/01/02 09:33:18 INFO Received request type=GetCommands
+2027/01/02 09:33:18 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 09:33:18 INFO Successfully encoded to buffer size=137
+2027/01/02 09:33:18 INFO Successfully encoded to connection
+2027/01/02 09:33:18 INFO Received request type=SendResults
+2027/01/02 09:33:18 INFO Received result result="read shadow" returnCode=0
+2027/01/02 09:33:18 INFO Output preview output="root:*:20802:0:99999:7:::\ndaemon:*:20802:0:99999:7:::\nbin:*:20802:0:99999:7:::\nsys:*:20802:0:99999:7:::\nsync:*:20802:0:99999:7:::\ngames:*:20802:0:99999:7:::\nman:*:20802:0:99999:7:::\nlp:*:20802:0:99999:7:::\nmail:*:20802:0:99999:7:::\nnews:*:20802:0:99999:7:::\nuucp:*:20802:0:99999:7:::\nproxy:*:20802:0:99999:7:::\nwww-data:*:20802:0:99999:7:::\nbackup:*:20802:0:99999:7:::\nlist:*:20802:0:99999:7:::\nirc:*:20802:0:99999:7:::\n_apt:*:20802:0:99999:7:::\nnobody:*:20802:0:99999:7:::\nsystemd-network:!*:20802::::::\nsystemd-timesync:!*:20802::::::\ndhcpcd:!:20802::::::\nmessagebus:!:20802::::::\nsyslog:!:20802::::::\nsystemd-resolve:!*:20802::::::\nuuidd:!:20802::::::\ntss:!:20802::::::\nsshd:!:20802::::::\npollinate:!:20802::::::\ntcpdump:!:20802::::::\nlandscape:!:20802::::::\nfwupd-refresh:!*:20802::::::\npolkitd:!*:20802::::::\nlab:$y$j9T$cE2w0UBMoaJm.ndMsOk4G0$gj1JYsStPHyetRfrKCOD55O2NY0vmE6RxU7DNTClv22:20816:0:99999:7:::\n"
+2027/01/02 09:33:25 INFO Received request type=GetCommands
+2027/01/02 09:33:25 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 09:33:25 INFO Successfully encoded to buffer size=137
+2027/01/02 09:33:25 INFO Successfully encoded to connection
+2027/01/02 09:33:25 INFO Received request type=SendResults
+2027/01/02 09:33:25 INFO Received result result="read shadow" returnCode=0
+2027/01/02 09:33:25 INFO Output preview output="root:*:20802:0:99999:7:::\ndaemon:*:20802:0:99999:7:::\nbin:*:20802:0:99999:7:::\nsys:*:20802:0:99999:7:::\nsync:*:20802:0:99999:7:::\ngames:*:20802:0:99999:7:::\nman:*:20802:0:99999:7:::\nlp:*:20802:0:99999:7:::\nmail:*:20802:0:99999:7:::\nnews:*:20802:0:99999:7:::\nuucp:*:20802:0:99999:7:::\nproxy:*:20802:0:99999:7:::\nwww-data:*:20802:0:99999:7:::\nbackup:*:20802:0:99999:7:::\nlist:*:20802:0:99999:7:::\nirc:*:20802:0:99999:7:::\n_apt:*:20802:0:99999:7:::\nnobody:*:20802:0:99999:7:::\nsystemd-network:!*:20802::::::\nsystemd-timesync:!*:20802::::::\ndhcpcd:!:20802::::::\nmessagebus:!:20802::::::\nsyslog:!:20802::::::\nsystemd-resolve:!*:20802::::::\nuuidd:!:20802::::::\ntss:!:20802::::::\nsshd:!:20802::::::\npollinate:!:20802::::::\ntcpdump:!:20802::::::\nlandscape:!:20802::::::\nfwupd-refresh:!*:20802::::::\npolkitd:!*:20802::::::\nlab:$y$j9T$cE2w0UBMoaJm.ndMsOk4G0$gj1JYsStPHyetRfrKCOD55O2NY0vmE6RxU7DNTClv22:20816:0:99999:7:::\n"
+2027/01/02 09:33:27 INFO Received request type=GetCommands
+2027/01/02 09:33:27 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 09:33:27 INFO Successfully encoded to buffer size=137
+2027/01/02 09:33:27 INFO Successfully encoded to connection
+2027/01/02 09:33:27 INFO Received request type=SendResults
+2027/01/02 09:33:27 INFO Received result result="read shadow" returnCode=0
+2027/01/02 09:33:27 INFO Output preview output="root:*:20802:0:99999:7:::\ndaemon:*:20802:0:99999:7:::\nbin:*:20802:0:99999:7:::\nsys:*:20802:0:99999:7:::\nsync:*:20802:0:99999:7:::\ngames:*:20802:0:99999:7:::\nman:*:20802:0:99999:7:::\nlp:*:20802:0:99999:7:::\nmail:*:20802:0:99999:7:::\nnews:*:20802:0:99999:7:::\nuucp:*:20802:0:99999:7:::\nproxy:*:20802:0:99999:7:::\nwww-data:*:20802:0:99999:7:::\nbackup:*:20802:0:99999:7:::\nlist:*:20802:0:99999:7:::\nirc:*:20802:0:99999:7:::\n_apt:*:20802:0:99999:7:::\nnobody:*:20802:0:99999:7:::\nsystemd-network:!*:20802::::::\nsystemd-timesync:!*:20802::::::\ndhcpcd:!:20802::::::\nmessagebus:!:20802::::::\nsyslog:!:20802::::::\nsystemd-resolve:!*:20802::::::\nuuidd:!:20802::::::\ntss:!:20802::::::\nsshd:!:20802::::::\npollinate:!:20802::::::\ntcpdump:!:20802::::::\nlandscape:!:20802::::::\nfwupd-refresh:!*:20802::::::\npolkitd:!*:20802::::::\nlab:$y$j9T$cE2w0UBMoaJm.ndMsOk4G0$gj1JYsStPHyetRfrKCOD55O2NY0vmE6RxU7DNTClv22:20816:0:99999:7:::\n"
+2027/01/02 09:33:29 INFO Received request type=GetCommands
+2027/01/02 09:33:29 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 09:33:29 INFO Successfully encoded to buffer size=137
+2027/01/02 09:33:29 INFO Successfully encoded to connection
+2027/01/02 09:33:29 INFO Received request type=SendResults
+2027/01/02 09:33:29 INFO Received result result="read shadow" returnCode=0
+2027/01/02 09:33:29 INFO Output preview output="root:*:20802:0:99999:7:::\ndaemon:*:20802:0:99999:7:::\nbin:*:20802:0:99999:7:::\nsys:*:20802:0:99999:7:::\nsync:*:20802:0:99999:7:::\ngames:*:20802:0:99999:7:::\nman:*:20802:0:99999:7:::\nlp:*:20802:0:99999:7:::\nmail:*:20802:0:99999:7:::\nnews:*:20802:0:99999:7:::\nuucp:*:20802:0:99999:7:::\nproxy:*:20802:0:99999:7:::\nwww-data:*:20802:0:99999:7:::\nbackup:*:20802:0:99999:7:::\nlist:*:20802:0:99999:7:::\nirc:*:20802:0:99999:7:::\n_apt:*:20802:0:99999:7:::\nnobody:*:20802:0:99999:7:::\nsystemd-network:!*:20802::::::\nsystemd-timesync:!*:20802::::::\ndhcpcd:!:20802::::::\nmessagebus:!:20802::::::\nsyslog:!:20802::::::\nsystemd-resolve:!*:20802::::::\nuuidd:!:20802::::::\ntss:!:20802::::::\nsshd:!:20802::::::\npollinate:!:20802::::::\ntcpdump:!:20802::::::\nlandscape:!:20802::::::\nfwupd-refresh:!*:20802::::::\npolkitd:!*:20802::::::\nlab:$y$j9T$cE2w0UBMoaJm.ndMsOk4G0$gj1JYsStPHyetRfrKCOD55O2NY0vmE6RxU7DNTClv22:20816:0:99999:7:::\n"
+2027/01/02 09:33:36 INFO Received request type=GetCommands
+2027/01/02 09:33:36 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 09:33:36 INFO Successfully encoded to buffer size=137
+2027/01/02 09:33:36 INFO Successfully encoded to connection
+2027/01/02 09:33:36 INFO Received request type=SendResults
+2027/01/02 09:33:36 INFO Received result result="read shadow" returnCode=0
+2027/01/02 09:33:36 INFO Output preview output="root:*:20802:0:99999:7:::\ndaemon:*:20802:0:99999:7:::\nbin:*:20802:0:99999:7:::\nsys:*:20802:0:99999:7:::\nsync:*:20802:0:99999:7:::\ngames:*:20802:0:99999:7:::\nman:*:20802:0:99999:7:::\nlp:*:20802:0:99999:7:::\nmail:*:20802:0:99999:7:::\nnews:*:20802:0:99999:7:::\nuucp:*:20802:0:99999:7:::\nproxy:*:20802:0:99999:7:::\nwww-data:*:20802:0:99999:7:::\nbackup:*:20802:0:99999:7:::\nlist:*:20802:0:99999:7:::\nirc:*:20802:0:99999:7:::\n_apt:*:20802:0:99999:7:::\nnobody:*:20802:0:99999:7:::\nsystemd-network:!*:20802::::::\nsystemd-timesync:!*:20802::::::\ndhcpcd:!:20802::::::\nmessagebus:!:20802::::::\nsyslog:!:20802::::::\nsystemd-resolve:!*:20802::::::\nuuidd:!:20802::::::\ntss:!:20802::::::\nsshd:!:20802::::::\npollinate:!:20802::::::\ntcpdump:!:20802::::::\nlandscape:!:20802::::::\nfwupd-refresh:!*:20802::::::\npolkitd:!*:20802::::::\nlab:$y$j9T$cE2w0UBMoaJm.ndMsOk4G0$gj1JYsStPHyetRfrKCOD55O2NY0vmE6RxU7DNTClv22:20816:0:99999:7:::\n"
+2027/01/02 09:33:38 INFO Received request type=GetCommands
+2027/01/02 09:33:38 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 09:33:38 INFO Successfully encoded to buffer size=137
+2027/01/02 09:33:38 INFO Successfully encoded to connection
+2027/01/02 09:33:38 INFO Received request type=SendResults
+2027/01/02 09:33:38 INFO Received result result="read shadow" returnCode=0
+2027/01/02 09:33:38 INFO Output preview output="root:*:20802:0:99999:7:::\ndaemon:*:20802:0:99999:7:::\nbin:*:20802:0:99999:7:::\nsys:*:20802:0:99999:7:::\nsync:*:20802:0:99999:7:::\ngames:*:20802:0:99999:7:::\nman:*:20802:0:99999:7:::\nlp:*:20802:0:99999:7:::\nmail:*:20802:0:99999:7:::\nnews:*:20802:0:99999:7:::\nuucp:*:20802:0:99999:7:::\nproxy:*:20802:0:99999:7:::\nwww-data:*:20802:0:99999:7:::\nbackup:*:20802:0:99999:7:::\nlist:*:20802:0:99999:7:::\nirc:*:20802:0:99999:7:::\n_apt:*:20802:0:99999:7:::\nnobody:*:20802:0:99999:7:::\nsystemd-network:!*:20802::::::\nsystemd-timesync:!*:20802::::::\ndhcpcd:!:20802::::::\nmessagebus:!:20802::::::\nsyslog:!:20802::::::\nsystemd-resolve:!*:20802::::::\nuuidd:!:20802::::::\ntss:!:20802::::::\nsshd:!:20802::::::\npollinate:!:20802::::::\ntcpdump:!:20802::::::\nlandscape:!:20802::::::\nfwupd-refresh:!*:20802::::::\npolkitd:!*:20802::::::\nlab:$y$j9T$cE2w0UBMoaJm.ndMsOk4G0$gj1JYsStPHyetRfrKCOD55O2NY0vmE6RxU7DNTClv22:20816:0:99999:7:::\n"
+2027/01/02 09:33:40 INFO Received request type=GetCommands
+2027/01/02 09:33:40 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 09:33:40 INFO Successfully encoded to buffer size=137
+2027/01/02 09:33:40 INFO Successfully encoded to connection
+2027/01/02 09:33:40 INFO Received request type=SendResults
+2027/01/02 09:33:40 INFO Received result result="read shadow" returnCode=0
+2027/01/02 09:33:40 INFO Output preview output="root:*:20802:0:99999:7:::\ndaemon:*:20802:0:99999:7:::\nbin:*:20802:0:99999:7:::\nsys:*:20802:0:99999:7:::\nsync:*:20802:0:99999:7:::\ngames:*:20802:0:99999:7:::\nman:*:20802:0:99999:7:::\nlp:*:20802:0:99999:7:::\nmail:*:20802:0:99999:7:::\nnews:*:20802:0:99999:7:::\nuucp:*:20802:0:99999:7:::\nproxy:*:20802:0:99999:7:::\nwww-data:*:20802:0:99999:7:::\nbackup:*:20802:0:99999:7:::\nlist:*:20802:0:99999:7:::\nirc:*:20802:0:99999:7:::\n_apt:*:20802:0:99999:7:::\nnobody:*:20802:0:99999:7:::\nsystemd-network:!*:20802::::::\nsystemd-timesync:!*:20802::::::\ndhcpcd:!:20802::::::\nmessagebus:!:20802::::::\nsyslog:!:20802::::::\nsystemd-resolve:!*:20802::::::\nuuidd:!:20802::::::\ntss:!:20802::::::\nsshd:!:20802::::::\npollinate:!:20802::::::\ntcpdump:!:20802::::::\nlandscape:!:20802::::::\nfwupd-refresh:!*:20802::::::\npolkitd:!*:20802::::::\nlab:$y$j9T$cE2w0UBMoaJm.ndMsOk4G0$gj1JYsStPHyetRfrKCOD55O2NY0vmE6RxU7DNTClv22:20816:0:99999:7:::\n"
+2027/01/02 09:33:46 INFO Received request type=GetCommands
+2027/01/02 09:33:46 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 09:33:46 INFO Successfully encoded to buffer size=137
+2027/01/02 09:33:46 INFO Successfully encoded to connection
+2027/01/02 09:33:46 INFO Received request type=SendResults
+2027/01/02 09:33:46 INFO Received result result="read shadow" returnCode=0
+2027/01/02 09:33:46 INFO Output preview output="root:*:20802:0:99999:7:::\ndaemon:*:20802:0:99999:7:::\nbin:*:20802:0:99999:7:::\nsys:*:20802:0:99999:7:::\nsync:*:20802:0:99999:7:::\ngames:*:20802:0:99999:7:::\nman:*:20802:0:99999:7:::\nlp:*:20802:0:99999:7:::\nmail:*:20802:0:99999:7:::\nnews:*:20802:0:99999:7:::\nuucp:*:20802:0:99999:7:::\nproxy:*:20802:0:99999:7:::\nwww-data:*:20802:0:99999:7:::\nbackup:*:20802:0:99999:7:::\nlist:*:20802:0:99999:7:::\nirc:*:20802:0:99999:7:::\n_apt:*:20802:0:99999:7:::\nnobody:*:20802:0:99999:7:::\nsystemd-network:!*:20802::::::\nsystemd-timesync:!*:20802::::::\ndhcpcd:!:20802::::::\nmessagebus:!:20802::::::\nsyslog:!:20802::::::\nsystemd-resolve:!*:20802::::::\nuuidd:!:20802::::::\ntss:!:20802::::::\nsshd:!:20802::::::\npollinate:!:20802::::::\ntcpdump:!:20802::::::\nlandscape:!:20802::::::\nfwupd-refresh:!*:20802::::::\npolkitd:!*:20802::::::\nlab:$y$j9T$cE2w0UBMoaJm.ndMsOk4G0$gj1JYsStPHyetRfrKCOD55O2NY0vmE6RxU7DNTClv22:20816:0:99999:7:::\n"
+2027/01/02 09:33:48 INFO Received request type=GetCommands
+2027/01/02 09:33:48 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 09:33:48 INFO Successfully encoded to buffer size=137
+2027/01/02 09:33:48 INFO Successfully encoded to connection
+2027/01/02 09:33:48 INFO Received request type=SendResults
+2027/01/02 09:33:48 INFO Received result result="read shadow" returnCode=0
+2027/01/02 09:33:48 INFO Output preview output="root:*:20802:0:99999:7:::\ndaemon:*:20802:0:99999:7:::\nbin:*:20802:0:99999:7:::\nsys:*:20802:0:99999:7:::\nsync:*:20802:0:99999:7:::\ngames:*:20802:0:99999:7:::\nman:*:20802:0:99999:7:::\nlp:*:20802:0:99999:7:::\nmail:*:20802:0:99999:7:::\nnews:*:20802:0:99999:7:::\nuucp:*:20802:0:99999:7:::\nproxy:*:20802:0:99999:7:::\nwww-data:*:20802:0:99999:7:::\nbackup:*:20802:0:99999:7:::\nlist:*:20802:0:99999:7:::\nirc:*:20802:0:99999:7:::\n_apt:*:20802:0:99999:7:::\nnobody:*:20802:0:99999:7:::\nsystemd-network:!*:20802::::::\nsystemd-timesync:!*:20802::::::\ndhcpcd:!:20802::::::\nmessagebus:!:20802::::::\nsyslog:!:20802::::::\nsystemd-resolve:!*:20802::::::\nuuidd:!:20802::::::\ntss:!:20802::::::\nsshd:!:20802::::::\npollinate:!:20802::::::\ntcpdump:!:20802::::::\nlandscape:!:20802::::::\nfwupd-refresh:!*:20802::::::\npolkitd:!*:20802::::::\nlab:$y$j9T$cE2w0UBMoaJm.ndMsOk4G0$gj1JYsStPHyetRfrKCOD55O2NY0vmE6RxU7DNTClv22:20816:0:99999:7:::\n"
+2027/01/02 09:33:50 INFO Received request type=GetCommands
+2027/01/02 09:33:50 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 09:33:50 INFO Successfully encoded to buffer size=137
+2027/01/02 09:33:50 INFO Successfully encoded to connection
+2027/01/02 09:33:50 INFO Received request type=SendResults
+2027/01/02 09:33:50 INFO Received result result="read shadow" returnCode=0
+2027/01/02 09:33:50 INFO Output preview output="root:*:20802:0:99999:7:::\ndaemon:*:20802:0:99999:7:::\nbin:*:20802:0:99999:7:::\nsys:*:20802:0:99999:7:::\nsync:*:20802:0:99999:7:::\ngames:*:20802:0:99999:7:::\nman:*:20802:0:99999:7:::\nlp:*:20802:0:99999:7:::\nmail:*:20802:0:99999:7:::\nnews:*:20802:0:99999:7:::\nuucp:*:20802:0:99999:7:::\nproxy:*:20802:0:99999:7:::\nwww-data:*:20802:0:99999:7:::\nbackup:*:20802:0:99999:7:::\nlist:*:20802:0:99999:7:::\nirc:*:20802:0:99999:7:::\n_apt:*:20802:0:99999:7:::\nnobody:*:20802:0:99999:7:::\nsystemd-network:!*:20802::::::\nsystemd-timesync:!*:20802::::::\ndhcpcd:!:20802::::::\nmessagebus:!:20802::::::\nsyslog:!:20802::::::\nsystemd-resolve:!*:20802::::::\nuuidd:!:20802::::::\ntss:!:20802::::::\nsshd:!:20802::::::\npollinate:!:20802::::::\ntcpdump:!:20802::::::\nlandscape:!:20802::::::\nfwupd-refresh:!*:20802::::::\npolkitd:!*:20802::::::\nlab:$y$j9T$cE2w0UBMoaJm.ndMsOk4G0$gj1JYsStPHyetRfrKCOD55O2NY0vmE6RxU7DNTClv22:20816:0:99999:7:::\n"
