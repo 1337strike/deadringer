@@ -31,7 +31,7 @@ def classify(rec, classes):
     if par is not None:
         rec["dirs"] = [classes.get(i, "other") if i else "" for i in par]
     return rec
-ATTACKS = ["rewrite", "exfil", "sweep", "wipe", "beacon"]
+ATTACKS = ["rewrite", "exfil", "sweep", "wipe", "beacon", "agent"]  # agent: round 6
 
 
 def episode(sensor, path, seed, label, binary="build/workload", behaviour=None, adapt=None):

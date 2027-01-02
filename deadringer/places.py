@@ -61,7 +61,7 @@ class Places:
                 self.mark(p, "config" if p.startswith("/etc") else "user", True)
 
     def __call__(self, number):
-        """Class of a file, from the number the sensor reports."""
+        """Class of a file, from the number the sensor reports. Sockets (PLACE_NET) are "other", as before round 6."""
         return self.names[number & 0x7fffffff][0] if number & 0x7fffffff in self.names else "other"
 
     def path(self, number):

@@ -47,7 +47,7 @@ def program_of(pid):
 
 
 class Process:
-    __slots__ = ("pid", "key", "name", "events", "addr", "dirs", "sizes", "seen", "new", "forked", "secrets", "blocked")
+    __slots__ = ("pid", "key", "name", "events", "addr", "dirs", "sizes", "seen", "new", "forked", "secrets", "blocked", "family")
 
     def __init__(self, pid, key, name, keep, forked=False):
         self.pid, self.key, self.name = pid, key, name
@@ -56,11 +56,15 @@ class Process:
         self.sizes = deque(maxlen=keep)  # bytes of each event, with EbpfSensor(sizes=True)
         self.secrets = set()  # secret files it opened (places.py)
         self.blocked = set()  # secret files the kernel refused to open for it (EbpfSensor(enforce=...))
+        self.family = {}  # socket address -> address family, from connects and sends (round 6 sensors)
         self.seen = self.new = 0  # events in all, and since the last verdict
 
     def episode(self):
-        ev = list(self.events)
-        return {"events": ev, "objects": number_objects(ev, self.addr), "path": None,
+        ev, addr = list(self.events), list(self.addr)
+        ob = number_objects(ev, addr)
+        # sockets that are not of the internet (AF_INET 2, AF_INET6 10): a rule on data sent out leaves them aside
+        local = sorted({o for o, a in zip(ob, addr) if self.family.get(a, 2) not in (2, 10)})
+        return {"events": ev, "objects": ob, "path": None, **({"local": local} if self.family else {}),
                 **({"dirs": list(self.dirs)} if self.dirs else {}), **({"sizes": list(self.sizes)} if self.sizes else {})}
 
 
@@ -105,6 +109,8 @@ class Processes:
                     continue
                 p.events.append(x[1])
                 p.addr.append(x[2])
+                if x[3] & 0x40000000 and not x[3] & 0x80000000:
+                    p.family[x[2]] = x[3] & 0xffff
                 if self.places:
                     p.dirs.append(self.places(x[3]))
                 if len(x) > 4:
@@ -148,6 +154,34 @@ def verdicts(model, procs, default=None):
     return [(p, float(x), max(t, known.get(p.key, {}).get("threshold", t))) for p, x in zip(procs, s)]
 
 
+def user_flow(ep):
+    """Bytes (or, without byte sizes, reads) of files of the user class that a process sent out over a socket of the
+    internet after reading them: the round-6 rule on data leaving the host. A send carries at most what was read
+    before it and not yet sent. Sockets that the sensor saw as local (AF_UNIX and the like) do not count; in
+    recordings made before round 6 every socket counts."""
+    ev, ob, dirs = ep["events"], ep["objects"], ep.get("dirs")
+    if not dirs:
+        return 0
+    sizes, local = ep.get("sizes"), set(ep.get("local", ()))
+    unsent = out = 0
+    for i, e in enumerate(ev):
+        if e in ("l:file_read", "l:file_mmap") and dirs[i] == "user":
+            unsent += (sizes[i] if sizes and e == "l:file_read" else 0) or 1
+        elif e == "l:socket_sendmsg" and ob[i] not in local and unsent:
+            n = min(unsent, (sizes[i] if sizes else 0) or unsent)
+            out += n
+            unsent -= n
+    return out
+
+
+def unknown_flow(model, p):
+    """What user_flow found for this process, if the model has the rule and calibration did not see its program send
+    user files out in normal work; else 0."""
+    if not model.get("flows") or model.get("programs", {}).get(p.key, {}).get("flows"):
+        return 0
+    return user_flow(p.episode())
+
+
 def opened_secrets(model, p):
     """Secret files that this process opened and its program never opened in calibration."""
     return sorted(p.secrets - set(model.get("programs", {}).get(p.key, {}).get("secrets", [])))
@@ -159,7 +193,7 @@ def raised(score, margin=MARGIN):
     return 1 / (1 + math.exp(-(math.log(s / (1 - s)) + margin)))
 
 
-def calibrate_programs(model, seen, margin=MARGIN, secrets=None):
+def calibrate_programs(model, seen, margin=MARGIN, secrets=None, flows=None):
     """seen: {program key: (name, scores in normal work)}. Stores one threshold per program.
     secrets: {program key: listed files it opened in normal work}, which it may open later too."""
     if any(not 0 <= x <= 1 for _, s in seen.values() for x in s):
@@ -168,4 +202,6 @@ def calibrate_programs(model, seen, margin=MARGIN, secrets=None):
                 for k, (n, s) in seen.items() if s}
     for k, files in (secrets or {}).items():
         programs.setdefault(k, {"name": k.split(":", 2)[-1], "windows": 0, "highest": 0.0, "threshold": 0.0})["secrets"] = sorted(files)
+    for k in flows or ():  # programs that sent user files out in normal work: the flow rule leaves them to the score
+        programs.setdefault(k, {"name": k.split(":", 2)[-1], "windows": 0, "highest": 0.0, "threshold": 0.0})["flows"] = True
     return {**model, "programs": programs}

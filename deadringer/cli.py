@@ -193,8 +193,8 @@ def main(argv=None):
                 raise SystemExit("--per-process calibrates on a running process: give --pid")
             need_root()
             with EbpfSensor(programs=True, **hooks(m)) as s:
-                seen, opened = calibrate_processes(s, m, a.pid, a.interval, a.windows, a.min_events, a.place, a.secret)
-            m = calibrate_programs(m, seen, secrets=opened)
+                seen, opened, flows = calibrate_processes(s, m, a.pid, a.interval, a.windows, a.min_events, a.place, a.secret)
+            m = calibrate_programs(m, seen, secrets=opened, flows=flows)
             default = m.get("threshold") or 0.5
             up = sorted((p for p in m["programs"].values() if p["threshold"] > default), key=lambda p: -p["threshold"])
             print(f"{len(m['programs'])} programs; default threshold {default:.3f}, higher for {len(up)}:")

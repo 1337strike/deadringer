@@ -315,14 +315,22 @@ int BPF_PROG(on_socket_create, int family, int type, int protocol, int kern, int
     OBSERVE(LSM_SOCKET_CREATE, 0, 0, (struct dentry *)0);
 }
 
+// Round 6: connects and sends carry the socket's address family in place, with PLACE_NET set, so that a rule can
+// tell the network from a local socket. No mark has that bit (marks count up from 1).
+static __always_inline u32 family_of(struct socket *s) {
+    return PLACE_NET | (u32)BPF_CORE_READ(s, sk, __sk_common.skc_family);
+}
+
 SEC("lsm/socket_connect")
 int BPF_PROG(on_socket_connect, struct socket *s, struct sockaddr *a, int len, int ret) {
-    OBSERVE(LSM_SOCKET_CONNECT, s->file ? s->file->f_inode : 0, 0, (struct dentry *)0);
+    if (recorded()) emit(SRC_LSM, LSM_SOCKET_CONNECT, s->file ? s->file->f_inode : 0, 0, family_of(s), 0);
+    return ret;
 }
 
 SEC("lsm/socket_sendmsg")
 int BPF_PROG(on_socket_sendmsg, struct socket *s, struct msghdr *m, int size, int ret) {
-    if (recorded()) emit(SRC_LSM, LSM_SOCKET_SENDMSG, s->file ? s->file->f_inode : 0, 0, 0, sizes && size > 0 ? size : 0);
+    if (recorded())
+        emit(SRC_LSM, LSM_SOCKET_SENDMSG, s->file ? s->file->f_inode : 0, 0, family_of(s), sizes && size > 0 ? size : 0);
     return ret;
 }
 

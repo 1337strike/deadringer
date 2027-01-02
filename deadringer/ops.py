@@ -179,6 +179,7 @@ def view_profile(ep):
     """
     from collections import Counter
     chains, where, sock, read, f = {}, {}, set(), {}, Counter()
+    armed, commanded = {}, {}  # round 6: after a process receives, the next file it reads was asked for
     ev, ob = ep["events"], ep["objects"]
     pr, cl = ep.get("procs") or [0] * len(ev), ep["dirs"]
     for o, c in zip(ob, cl):
@@ -191,6 +192,8 @@ def view_profile(ep):
         if h.startswith("socket"):
             sock.add(o)
             f["h:" + h] += 1
+            if h == "socket_recvmsg":
+                armed[p] = True
         elif where.get(o) not in PLACES:
             continue
         c = chains.setdefault(o, [])
@@ -198,9 +201,14 @@ def view_profile(ep):
             c.append(h)
         if h in ("file_read", "file_mmap"):
             read.setdefault(p, set()).add(o)
+            if armed.pop(p, False):
+                commanded.setdefault(p, set()).add(o)
         elif h == "socket_sendmsg":
             for k, n in Counter(where[x] for x in read.get(p, ())).items():
                 f[f"flow:{k}"] = max(f[f"flow:{k}"], n)
+            # a file read right after a message came in, then sent out: what a remote-controlled agent does
+            for k, n in Counter(where[x] for x in commanded.get(p, ())).items():
+                f[f"cmdflow:{k}"] = max(f[f"cmdflow:{k}"], n)
     for o, c in chains.items():
         w, s = "socket" if o in sock else where[o], set(c)
         f[f"life@{w}:" + ">".join(c[:12])] += 1

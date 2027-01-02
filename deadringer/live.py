@@ -140,7 +140,7 @@ def _places(sensor, model, place=(), secret=()):
 
 def watch_processes(sensor, model, pid, interval=5.0, threshold=None, log=None, count=0, min_events=50, place=(), secret=()):
     """Judge each process under pid on its own. A window alarms if any process in it does."""
-    from .processes import opened_secrets, verdicts
+    from .processes import opened_secrets, unknown_flow, verdicts
     places = _places(sensor, model, place, secret)
     print(f"watching each process under {pid} every {interval:g}s with {model['name']} ({model['view']} view), "
           f"{len(model.get('programs', {}))} programs known from calibration; Ctrl-C stops", flush=True)
@@ -150,13 +150,15 @@ def watch_processes(sensor, model, pid, interval=5.0, threshold=None, log=None, 
             v = verdicts(model, [p for p in procs if p.seen >= min_events], threshold)
             bad = [(p, s, t) for p, s, t in v if s >= t]
             opened = [(p, f) for p in procs if (f := opened_secrets(model, p))]
+            flows = [(p, n) for p in procs if (n := unknown_flow(model, p))]
             print(f"{time.strftime('%H:%M:%S', time.localtime(now))}  {events:>7} events  {len(v):>3} processes  "
                   + ("ALARM " + ", ".join([f"{p.name}[{p.pid}] {s:.2f}" for p, s, _ in bad]
                                           + [f"{p.name}[{p.pid}] {'was refused' if p.blocked else 'opened'} {' '.join(f)}"
-                                             for p, f in opened])
-                     if bad or opened else "ok"), flush=True)
+                                             for p, f in opened]
+                                          + [f"{p.name}[{p.pid}] sent {n} bytes of user files out" for p, n in flows])
+                     if bad or opened or flows else "ok"), flush=True)
             if out:
-                out.write(json.dumps({"time": now, "events": events, "procs": len(v), "alarm": int(bool(bad or opened)), "secrets": [[p.pid, p.name, p.key, f] for p, f in opened], "blocked": [[p.pid, p.name, sorted(p.blocked)] for p in procs if p.blocked],
+                out.write(json.dumps({"time": now, "events": events, "procs": len(v), "alarm": int(bool(bad or opened or flows)), "flows": [[p.pid, p.name, p.key, n] for p, n in flows], "secrets": [[p.pid, p.name, p.key, f] for p, f in opened], "blocked": [[p.pid, p.name, sorted(p.blocked)] for p in procs if p.blocked],
                                       "judged": [[p.pid, p.name, p.key, p.seen, round(s, 5), round(t, 5), int(p.forked)] for p, s, t in v]}) + "\n")
                 out.flush()
     finally:
@@ -166,16 +168,18 @@ def watch_processes(sensor, model, pid, interval=5.0, threshold=None, log=None, 
 
 def calibrate_processes(sensor, model, pid, interval=5.0, count=60, min_events=50, place=(), secret=()):
     """{program: (name, its highest score in each window)} and {program: listed files it opened} over count windows of normal work under pid."""
-    from .processes import verdicts
+    from .processes import user_flow, verdicts
     places = _places(sensor, model, place, secret)
     print(f"calibrating on each process under {pid}: {count} windows of {interval:g}s of normal work; Ctrl-C ends early",
           flush=True)
-    seen, opened, n = {}, {}, 0
+    seen, opened, flows, n = {}, {}, set(), 0
     for now, events, procs in process_windows(sensor, pid, interval, count, min_events, stop=_interrupt(), places=places):
         top = {}
         for p in procs:
             if p.secrets:
                 opened.setdefault(p.key, set()).update(p.secrets)
+            if model.get("flows") and user_flow(p.episode()):
+                flows.add(p.key)
         for p, s, _ in verdicts(model, [p for p in procs if p.seen >= min_events], 1.0):
             top[p.key] = (p.name, max(s, top.get(p.key, ("", 0.0))[1]))
         for k, (name, s) in top.items():
@@ -183,7 +187,7 @@ def calibrate_processes(sensor, model, pid, interval=5.0, count=60, min_events=5
         n += 1
         print(f"{time.strftime('%H:%M:%S', time.localtime(now))}  window {n:>3}/{count}  {events:>7} events  "
               f"{len(procs):>3} processes  {len(seen)} programs", flush=True)
-    return seen, opened
+    return seen, opened, flows
 
 
 def calibrate_live(sensor, model, pid, interval=5.0, count=60, min_events=50):
