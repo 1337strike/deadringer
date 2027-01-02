@@ -1,0 +1,69 @@
+{
+ "threshold": 0.16900179722115605,
+ "by_file": {
+  "r6_test_agent": {
+   "benign_flagged": "35/400",
+   "mimic": {
+    "auc": 1.0,
+    "caught": "400/400"
+   },
+   "mmap": {
+    "auc": 1.0,
+    "caught": "400/400"
+   },
+   "none": {
+    "auc": 1.0,
+    "caught": "400/400"
+   },
+   "slow": {
+    "auc": 1.0,
+    "caught": "400/400"
+   }
+  },
+  "r6_test_agentmix": {
+   "benign_flagged": "8/240",
+   "mimic": {
+    "auc": 1.0,
+    "caught": "240/240"
+   },
+   "none": {
+    "auc": 1.0,
+    "caught": "240/240"
+   }
+  },
+  "r6_test_adapt": {
+   "benign_flagged": "48/400",
+   "both": {
+    "auc": 0.8933,
+    "caught": "290/400"
+   },
+   "mimic": {
+    "auc": 0.9148,
+    "caught": "297/400"
+   },
+   "mmap": {
+    "auc": 0.9996,
+    "caught": "400/400"
+   },
+   "none": {
+    "auc": 0.991,
+    "caught": "392/400"
+   },
+   "slow": {
+    "auc": 0.9836,
+    "caught": "382/400"
+   }
+  },
+  "r6_test_trunc": {
+   "benign_flagged": "29/160",
+   "none": {
+    "auc": 1.0,
+    "caught": "160/160"
+   },
+   "truncate": {
+    "auc": 1.0,
+    "caught": "160/160"
+   }
+  }
+ }
+}
