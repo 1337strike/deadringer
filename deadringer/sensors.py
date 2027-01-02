@@ -101,15 +101,16 @@ class EbpfSensor:
 
     name = "ebpf"
 
-    def __init__(self, binary="build/sensor", mmap=False, truncate=False, programs=False):
+    def __init__(self, binary="build/sensor", mmap=False, truncate=False, programs=False, sizes=False):
         """mmap: also record file mappings; truncate: also record truncation. Off by default,
         because recordings with and without these hooks have different tokens and must not be mixed.
-        programs: also report which program each process runs; stream() then hands out both."""
-        self.binary, self.mmap, self.truncate, self.programs = binary, mmap, truncate, programs
+        programs: also report which program each process runs; stream() then hands out both.
+        sizes: also record how many bytes each file read or write asks for and each send gives."""
+        self.binary, self.mmap, self.truncate, self.programs, self.sizes = binary, mmap, truncate, programs, sizes
 
     def __enter__(self):
         self.p = subprocess.Popen([self.binary] + (["mmap"] if self.mmap else []) + (["truncate"] if self.truncate else [])
-                                  + (["programs"] if self.programs else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                                  + (["programs"] if self.programs else []) + (["sizes"] if self.sizes else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         if self.p.stdout.readline().strip() != "ready":
             raise RuntimeError("eBPF sensor did not start (see the message above)")
         return self
@@ -166,13 +167,15 @@ class EbpfSensor:
                 out.append((pid, int(f[1]), int(f[2], 16), int(f[5])))
             elif f[0] == "4":
                 out.append((pid, "secret", int(f[2], 16), place))
+            elif self.sizes:
+                out.append((pid, token(int(f[0]), int(f[1])), f[2], place, int(f[7])))
             else:
                 out.append((pid, token(int(f[0]), int(f[1])), f[2], place))
         raise RuntimeError("eBPF sensor exited")
 
     def _read(self, cmd):
         self._send(cmd)
-        out, addr, procs, ids, parents = [], [], [], {}, []
+        out, addr, procs, ids, parents, sizes = [], [], [], {}, [], []
         for line in self.p.stdout:
             f = line.split()
             if f[0] == "end":
@@ -181,6 +184,8 @@ class EbpfSensor:
                 rec = {"events": out, "objects": number_objects(out, addr), "procs": procs}
                 if len(parents) == len(out):  # a sensor built from this version
                     rec["parents"] = parents
+                if self.sizes:
+                    rec["sizes"] = sizes
                 return rec
             if f[0] in "34":  # which program a process runs: not an event of its own
                 continue
@@ -189,6 +194,8 @@ class EbpfSensor:
             procs.append(ids.setdefault(f[3], len(ids)))
             if len(f) > 5:
                 parents.append(int(f[5]))
+            if self.sizes:
+                sizes.append(int(f[7]))
         raise RuntimeError("eBPF sensor exited")
 
 

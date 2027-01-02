@@ -81,7 +81,7 @@ static void unmark(int map) {
 }
 
 int main(int argc, char **argv) {
-    int maps = 0, cuts = 0, names = 0;
+    int maps = 0, cuts = 0, names = 0, bytes = 0;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "mmap"))
             maps = 1;
@@ -89,8 +89,10 @@ int main(int argc, char **argv) {
             cuts = 1;
         else if (!strcmp(argv[i], "programs"))
             names = 1;
+        else if (!strcmp(argv[i], "sizes"))
+            bytes = 1;
         else {
-            fprintf(stderr, "usage: %s [mmap] [truncate] [programs]\n", argv[0]);
+            fprintf(stderr, "usage: %s [mmap] [truncate] [programs] [sizes]\n", argv[0]);
             return 2;
         }
     }
@@ -102,6 +104,8 @@ int main(int argc, char **argv) {
         bpf_program__set_autoload(s->progs.on_path_truncate, cuts);
         bpf_program__set_autoload(s->progs.on_exec, names);
         s->rodata->programs = names;
+        bpf_program__set_autoload(s->progs.on_rw_verify_area, bytes);
+        s->rodata->sizes = bytes;
     }
     if (!s || sensor_bpf__load(s)) {
         fprintf(stderr, "sensor: load failed: %s (root? BTF? kernel >= 6.0?)\n", strerror(errno));
@@ -152,8 +156,8 @@ int main(int argc, char **argv) {
             if (line[0] == '-') clear_targets(targets);
             ring_buffer__consume(rb);
             for (size_t i = 0; i < used; i++)
-                printf("%u %d %llx %u %llu %llu %u\n", log_[i].src, log_[i].id, log_[i].obj, log_[i].tgid,
-                       log_[i].ts, log_[i].dir, log_[i].place);
+                printf("%u %d %llx %u %llu %llu %u %u\n", log_[i].src, log_[i].id, log_[i].obj, log_[i].tgid,
+                       log_[i].ts, log_[i].dir, log_[i].place, log_[i].size);
             printf("end %llu\n", (unsigned long long)s->bss->lost);
             used = 0;
             s->bss->lost = 0;

@@ -50,7 +50,7 @@ TWINS = {"exfil": "sync", "beacon": "fetch"}  # at mimic: the benign behaviour w
 
 
 def record(out, n, n_train, first_seed, train_seed, paths, levels=LEVELS, mmap=False, truncate=False, from_exec=False,
-           stage_name="test"):
+           stage_name="test", sizes=False):
     from deadringer.collect import FromExec, episode, need_root
     from deadringer.sensors import EbpfSensor, LostEvents
     need_root()
@@ -67,11 +67,11 @@ def record(out, n, n_train, first_seed, train_seed, paths, levels=LEVELS, mmap=F
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     lost, t0 = 0, time.time()
-    with EbpfSensor(mmap=mmap, truncate=truncate, programs=from_exec) as s, gzip.open(out, "wt") as f:
+    with EbpfSensor(mmap=mmap, truncate=truncate, programs=from_exec, sizes=sizes) as s, gzip.open(out, "wt") as f:
         rec = FromExec(s) if from_exec else None
         f.write(json.dumps({"meta": {"kernel": platform.release(), "n": n, "n_train": n_train, "first_seed": first_seed,
                                      "train_seed": train_seed, "paths": paths, "levels": levels, "mmap": mmap,
-                                     "truncate": truncate, "from_exec": from_exec}}) + "\n")
+                                     "truncate": truncate, "from_exec": from_exec, "sizes": sizes}}) + "\n")
         for k, (stage, seed, p, label, fam, lv) in enumerate(plan, 1):
             try:
                 es = rec.record(p, seed, label, behaviour=fam, adapt=lv) if rec else [episode(s, p, seed, label, behaviour=fam, adapt=lv)]
@@ -269,6 +269,7 @@ def main():
     c.add_argument("--truncate", action="store_true", help="record truncation too (likewise)")
     c.add_argument("--from-exec", action="store_true", help="record as the per-process watcher sees (collect.FromExec)")
     c.add_argument("--stage", default="test", help="stage name of the -n seeds, such as train")
+    c.add_argument("--sizes", action="store_true", help="record byte sizes too (EbpfSensor(sizes=True))")
     c = sub.add_parser("score", help="judge saved models on the recordings")
     c.add_argument("data")
     c.add_argument("-m", "--models", nargs="+", required=True)
@@ -280,7 +281,7 @@ def main():
     a = p.parse_args()
     if a.cmd == "record":
         record(a.out, a.n, a.n_train, a.first_seed, a.train_seed, a.paths, a.levels, a.mmap, a.truncate, a.from_exec,
-               a.stage)
+               a.stage, a.sizes)
     else:
         score(a.data, a.models, a.out, a.fpr, a.retrain, a.train_data, a.against)
 

@@ -174,7 +174,8 @@ def view_profile(ep):
     It needs directory classes ("dirs") and is meant for a sensor with the mmap and truncation hooks. Files outside
     the classes of PLACES (libraries, /proc) are left out: every program touches them. Besides the life cycles it
     counts how many files of a class a process had read when it sent something: reading and then sending is what
-    an exfiltration cannot avoid, whatever calls it uses.
+    an exfiltration cannot avoid, whatever calls it uses. With byte sizes (`EbpfSensor(sizes=True)`) it also counts
+    how many bytes were read and written in each class, sent, and sent after being read from each class.
     """
     from collections import Counter
     chains, where, sock, read, f = {}, {}, set(), {}, Counter()
@@ -209,6 +210,21 @@ def view_profile(ep):
                 f[f"both@{w}:{a}+{b}"] += 1
         if "file_truncate" in s and "file_write" not in s:
             f[f"emptied@{w}"] += 1
+    if ep.get("sizes"):  # a sensor with `sizes`: how much data moved, not only how many files
+        sent, unsent = 0, Counter()  # bytes read from each class and not yet matched by a send
+        for e, o, z in zip(ev, ob, ep["sizes"]):
+            if e == "l:socket_sendmsg":
+                sent += z
+                for k in sorted(unsent):  # a send carries at most what was read before it
+                    n = min(unsent[k], z)
+                    f[f"flowbytes:{k}"] += n
+                    unsent[k] -= n
+                    z -= n
+            elif e in ("l:file_read", "l:file_write") and where.get(o) in PLACES:
+                f[f"{'read' if e == 'l:file_read' else 'wrote'}bytes:{where[o]}"] += z
+                if e == "l:file_read":
+                    unsent[where[o]] += z
+        f["sentbytes"] = sent
     ops = Counter(view_unified(ep))
     for k, n in ops.items():
         f["op:" + k] = n
@@ -218,7 +234,8 @@ def view_profile(ep):
 
 VIEWS = {"syscall": view_syscall, "concat": view_concat, "unified": view_unified, "object": view_object,
          "lsm": view_lsm, "lsm_once": view_lsm_once, "objdir": view_objdir,
-         "object_nocount": view_object_nocount, "profile": view_profile}
+         "object_nocount": view_object_nocount, "profile": view_profile,
+         "episode": lambda ep: ep}  # the whole episode, for models that pick their own views (deadringer/combined.py)
 
 
 def available_views(ep):

@@ -48,38 +48,68 @@ def auc(y, s):
     return float(roc_auc_score(y, s))
 
 
-def classifiers():
-    from sklearn.ensemble import RandomForestClassifier
-    from sklearn.pipeline import make_pipeline
-    from sklearn.preprocessing import MaxAbsScaler
-    return {"LR": lambda: make_pipeline(MaxAbsScaler(), logistic(10)),
-            "RF": lambda: RandomForestClassifier(200, random_state=42, n_jobs=-1),
-            "XGB": lambda: EXTRA["XGB"]().clf}
+from deadringer.combined import Spec, classifiers, profile_detector  # noqa: E402,F401
+
+detector = profile_detector
 
 
-def detector(name):
-    """LR, RF, XGB, or several joined by + (the mean of their scores)."""
-    c = classifiers()
-    return Mean(*(Counts(c[n]()) for n in name.split("+"))) if "+" in name else Counts(c[name]())
+def folds(eps):
+    """Scripts are split by seed, ordinary programs by activity, so each is judged by a model without it."""
+    key = [e["segments"][0] if "program" in e else f"{e['source']}:{e['pair'].split('-')[1]}" for e in eps]
+    return np.array([zlib.crc32(k.encode()) % 5 for k in key])
 
 
-def check(files, out, names=("LR", "RF", "XGB")):
-    """Five folds. Scripts are split by seed, ordinary programs by activity, so each is judged by a model without it."""
+def check(files, out, names=("LR", "RF", "XGB"), oof_out=None, scores=(), combine=()):
+    """Five folds (see folds()). names: specs of deadringer/combined.py. scores: NAME=FILE of out-of-fold scores made
+    elsewhere (a GPU) by `check --oof` on the same files, judged the same way. combine: NAME=A|B|..., the higher of
+    those out-of-fold scores, as a max() model would give."""
     eps = episodes(files, "train")
-    X, y = [view_profile(e) for e in eps], np.array([e["label"] for e in eps])
+    y = np.array([e["label"] for e in eps])
     lv, prog = np.array([e["level"] for e in eps]), np.array(["program" in e for e in eps])
     setup = np.array([bool(e.get("setup")) for e in eps])  # a script making its sandbox (collect.FromExec): trained on, not scored as a script
     fam = np.array([e.get("family") or "" for e in eps])
-    key = [e["segments"][0] if "program" in e else f"{e['source']}:{e['pair'].split('-')[1]}" for e in eps]
-    fold = np.array([zlib.crc32(k.encode()) % 5 for k in key])
+    fold = folds(eps)
     res = {}
     oof = {}
+    ids = np.array([f"{e['source']}:{e['pair']}:{e.get('level')}:{e.get('path')}:{int(bool(e.get('setup')))}:{e.get('program', '')}:{i}"
+                    for i, e in enumerate(eps)])
+    for spec in scores:
+        name, _, f = spec.partition("=")
+        z = np.load(f, allow_pickle=False)
+        if list(z["ids"]) != list(ids):
+            raise SystemExit(f"{f} was scored on other episodes")
+        oof[name] = z[f"s_{name}"] if f"s_{name}" in z else z["scores"]
+    from deadringer.ops import VIEWS
+    views, parts = {}, {}  # each view and each part once: a max() spec is the max of its parts, each fitted alone
+    needed = {(x.strip().partition("@")[2] or "profile") for n in names for x in (n[4:-1] if n.startswith("max(") else n).split(",")}
+    for v in sorted(needed):
+        views[v] = [VIEWS[v](e) for e in eps]
+    for e in eps:  # only the views are needed from here on; the raw recordings take most of the memory
+        for k in ("events", "objects", "dirs", "sizes", "procs", "parents", "addr"):
+            e.pop(k, None)
     for name in names:
-        s = np.zeros(len(y))
-        for k in range(5):
-            tr, te = np.flatnonzero(fold != k), np.flatnonzero(fold == k)
-            s[te] = detector(name).fit([X[i] for i in tr], y[tr]).score([X[i] for i in te])
-        oof[name] = s
+        inner = name[4:-1] if name.startswith("max(") else name
+        for part in (x.strip() for x in inner.split(",")):
+            if part in parts:
+                continue
+            v = part.partition("@")[2] or "profile"
+            if v not in views:
+                views[v] = [VIEWS[v](e) for e in eps]
+            s = np.zeros(len(y))
+            for k in range(5):
+                tr, te = np.flatnonzero(fold != k), np.flatnonzero(fold == k)
+                d = Spec(part).parts[0][1].fit([views[v][i] for i in tr], y[tr])
+                s[te] = d.score([views[v][i] for i in te])
+            parts[part] = s
+            print("part done:", part, flush=True)
+        oof[name] = np.max([parts[x.strip()] for x in inner.split(",")], axis=0)
+    for spec in combine:
+        name, _, parts = spec.partition("=")
+        oof[name] = np.max([oof[x] for x in parts.split("|")], axis=0)
+    if oof_out:
+        Path(oof_out).parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(oof_out, ids=ids, **{f"s_{n}": v for n, v in oof.items()})
+    for name, s in oof.items():
         ben = (y == 0) & ~prog & ~setup
         t = np.quantile(s[ben], 0.95)
         r = {"threshold_5pct": float(t), "ordinary_processes": int(prog.sum()), "ordinary_alarms_0.5": float((s[prog] >= 0.5).mean()),
@@ -111,10 +141,15 @@ def train(files, out, name):
     from deadringer.model import describe, save
     eps = episodes(files, "train")
     y = np.array([e["label"] for e in eps])
-    det = detector(name).fit([view_profile(e) for e in eps], y)
-    m = {"detector": det, "name": name, "view": "profile", "paths": ["all"], "episodes": len(eps), "attacks": int(y.sum()),
+    sizes = all("sizes" in e for e in eps)
+    if name in ("LR", "RF", "XGB") or ("@" not in name and not name.startswith("max(")):  # as in rounds 1 to 3
+        det, view = detector(name).fit([view_profile(e) for e in eps], y), "profile"
+    else:
+        det, view = Spec(name).fit(eps, y), "episode"
+    m = {"detector": det, "name": name, "view": view, "paths": ["all"], "episodes": len(eps), "attacks": int(y.sum()),
          "created": datetime.datetime.now().isoformat(timespec="seconds"), "version": __version__,
-         "python": platform.python_version(), "secrets": True}
+         "python": platform.python_version(), "secrets": True, "sizes": sizes,
+         "hooks": {"mmap": True, "truncate": True, "sizes": sizes}}
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     save(m, out)
     print(describe(m))
@@ -206,9 +241,13 @@ def main():
     c = sub.add_parser("check")
     c.add_argument("train", nargs="+")
     c.add_argument("-o", "--out", default="results/strong/check.json")
+    c.add_argument("--names", nargs="+", default=["LR", "RF", "XGB"], help="detector specs (deadringer/combined.py)")
+    c.add_argument("--oof", help="save the out-of-fold scores here (.npz)")
+    c.add_argument("--scores", nargs="*", default=[], help="NAME=FILE: out-of-fold scores from elsewhere")
+    c.add_argument("--combine", nargs="*", default=[], help="NAME=A|B: the higher of two or more of the above")
     c = sub.add_parser("train")
     c.add_argument("train", nargs="+")
-    c.add_argument("--detector", default="LR+RF+XGB", help="LR, RF, XGB, or a mean such as LR+RF+XGB")
+    c.add_argument("--detector", default="LR+RF+XGB", help="a spec of deadringer/combined.py, such as RF or max(RF,RF@object)")
     c.add_argument("-o", "--out", default="models/rf-profile.joblib")
     c = sub.add_parser("judge")
     c.add_argument("-m", "--models", nargs="+", required=True, help="the first is compared with each other one")
@@ -217,7 +256,7 @@ def main():
     c.add_argument("-o", "--out", default="results/strong")
     a = p.parse_args()
     if a.cmd == "check":
-        check(a.train, a.out)
+        check(a.train, a.out, a.names, a.oof, a.scores, a.combine)
     elif a.cmd == "train":
         train(a.train, a.out, a.detector)
     else:

@@ -38,6 +38,6 @@ struct event {
     int id; /* syscall number, io_uring opcode, or enum lsm_hook */
     unsigned int src;
     unsigned int place; /* mark of the nearest marked directory above a file, 0: none (see `m` in sensor.c) */
-    unsigned int pad;
+    unsigned int size; /* bytes asked of a read or write, or given to a send (`sensor sizes`), else 0 */
 };
 #endif
