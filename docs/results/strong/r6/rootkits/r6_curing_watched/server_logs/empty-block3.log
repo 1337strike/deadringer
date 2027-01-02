@@ -1,0 +1,61 @@
+2027/01/02 12:56:28 INFO Starting server port=8888
+2027/01/02 12:56:32 INFO Received request type=GetCommands
+2027/01/02 12:56:32 INFO About to encode commands commands=[]
+2027/01/02 12:56:32 INFO Successfully encoded to buffer size=17
+2027/01/02 12:56:32 INFO Successfully encoded to connection
+2027/01/02 12:56:34 INFO Received request type=GetCommands
+2027/01/02 12:56:34 INFO About to encode commands commands=[]
+2027/01/02 12:56:34 INFO Successfully encoded to buffer size=17
+2027/01/02 12:56:34 INFO Successfully encoded to connection
+2027/01/02 12:56:36 INFO Received request type=GetCommands
+2027/01/02 12:56:36 INFO About to encode commands commands=[]
+2027/01/02 12:56:36 INFO Successfully encoded to buffer size=17
+2027/01/02 12:56:36 INFO Successfully encoded to connection
+2027/01/02 12:56:43 INFO Received request type=GetCommands
+2027/01/02 12:56:43 INFO About to encode commands commands=[]
+2027/01/02 12:56:43 INFO Successfully encoded to buffer size=17
+2027/01/02 12:56:43 INFO Successfully encoded to connection
+2027/01/02 12:56:45 INFO Received request type=GetCommands
+2027/01/02 12:56:45 INFO About to encode commands commands=[]
+2027/01/02 12:56:45 INFO Successfully encoded to buffer size=17
+2027/01/02 12:56:45 INFO Successfully encoded to connection
+2027/01/02 12:56:47 INFO Received request type=GetCommands
+2027/01/02 12:56:47 INFO About to encode commands commands=[]
+2027/01/02 12:56:47 INFO Successfully encoded to buffer size=17
+2027/01/02 12:56:47 INFO Successfully encoded to connection
+2027/01/02 12:56:53 INFO Received request type=GetCommands
+2027/01/02 12:56:53 INFO About to encode commands commands=[]
+2027/01/02 12:56:53 INFO Successfully encoded to buffer size=17
+2027/01/02 12:56:53 INFO Successfully encoded to connection
+2027/01/02 12:56:55 INFO Received request type=GetCommands
+2027/01/02 12:56:55 INFO About to encode commands commands=[]
+2027/01/02 12:56:55 INFO Successfully encoded to buffer size=17
+2027/01/02 12:56:55 INFO Successfully encoded to connection
+2027/01/02 12:56:57 INFO Received request type=GetCommands
+2027/01/02 12:56:57 INFO About to encode commands commands=[]
+2027/01/02 12:56:57 INFO Successfully encoded to buffer size=17
+2027/01/02 12:56:57 INFO Successfully encoded to connection
+2027/01/02 12:57:04 INFO Received request type=GetCommands
+2027/01/02 12:57:04 INFO About to encode commands commands=[]
+2027/01/02 12:57:04 INFO Successfully encoded to buffer size=17
+2027/01/02 12:57:04 INFO Successfully encoded to connection
+2027/01/02 12:57:06 INFO Received request type=GetCommands
+2027/01/02 12:57:06 INFO About to encode commands commands=[]
+2027/01/02 12:57:06 INFO Successfully encoded to buffer size=17
+2027/01/02 12:57:06 INFO Successfully encoded to connection
+2027/01/02 12:57:08 INFO Received request type=GetCommands
+2027/01/02 12:57:08 INFO About to encode commands commands=[]
+2027/01/02 12:57:08 INFO Successfully encoded to buffer size=17
+2027/01/02 12:57:08 INFO Successfully encoded to connection
+2027/01/02 12:57:15 INFO Received request type=GetCommands
+2027/01/02 12:57:15 INFO About to encode commands commands=[]
+2027/01/02 12:57:15 INFO Successfully encoded to buffer size=17
+2027/01/02 12:57:15 INFO Successfully encoded to connection
+2027/01/02 12:57:17 INFO Received request type=GetCommands
+2027/01/02 12:57:17 INFO About to encode commands commands=[]
+2027/01/02 12:57:17 INFO Successfully encoded to buffer size=17
+2027/01/02 12:57:17 INFO Successfully encoded to connection
+2027/01/02 12:57:19 INFO Received request type=GetCommands
+2027/01/02 12:57:19 INFO About to encode commands commands=[]
+2027/01/02 12:57:19 INFO Successfully encoded to buffer size=17
+2027/01/02 12:57:19 INFO Successfully encoded to connection

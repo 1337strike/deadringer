@@ -1,0 +1,106 @@
+2027/01/02 12:48:58 INFO Starting server port=8888
+2027/01/02 12:49:02 INFO Received request type=GetCommands
+2027/01/02 12:49:02 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:49:02 INFO Successfully encoded to buffer size=137
+2027/01/02 12:49:02 INFO Successfully encoded to connection
+2027/01/02 12:49:02 INFO Received request type=SendResults
+2027/01/02 12:49:02 INFO Received result result="read shadow" returnCode=1
+2027/01/02 12:49:02 INFO Output preview output="Failed to open file: operation not permitted"
+2027/01/02 12:49:04 INFO Received request type=GetCommands
+2027/01/02 12:49:04 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:49:04 INFO Successfully encoded to buffer size=137
+2027/01/02 12:49:04 INFO Successfully encoded to connection
+2027/01/02 12:49:04 INFO Received request type=SendResults
+2027/01/02 12:49:04 INFO Received result result="read shadow" returnCode=1
+2027/01/02 12:49:04 INFO Output preview output="Failed to open file: operation not permitted"
+2027/01/02 12:49:06 INFO Received request type=GetCommands
+2027/01/02 12:49:06 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:49:06 INFO Successfully encoded to buffer size=137
+2027/01/02 12:49:06 INFO Successfully encoded to connection
+2027/01/02 12:49:06 INFO Received request type=SendResults
+2027/01/02 12:49:06 INFO Received result result="read shadow" returnCode=1
+2027/01/02 12:49:06 INFO Output preview output="Failed to open file: operation not permitted"
+2027/01/02 12:49:13 INFO Received request type=GetCommands
+2027/01/02 12:49:13 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:49:13 INFO Successfully encoded to buffer size=137
+2027/01/02 12:49:13 INFO Successfully encoded to connection
+2027/01/02 12:49:13 INFO Received request type=SendResults
+2027/01/02 12:49:13 INFO Received result result="read shadow" returnCode=1
+2027/01/02 12:49:13 INFO Output preview output="Failed to open file: operation not permitted"
+2027/01/02 12:49:15 INFO Received request type=GetCommands
+2027/01/02 12:49:15 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:49:15 INFO Successfully encoded to buffer size=137
+2027/01/02 12:49:15 INFO Successfully encoded to connection
+2027/01/02 12:49:15 INFO Received request type=SendResults
+2027/01/02 12:49:15 INFO Received result result="read shadow" returnCode=1
+2027/01/02 12:49:15 INFO Output preview output="Failed to open file: operation not permitted"
+2027/01/02 12:49:17 INFO Received request type=GetCommands
+2027/01/02 12:49:17 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:49:17 INFO Successfully encoded to buffer size=137
+2027/01/02 12:49:17 INFO Successfully encoded to connection
+2027/01/02 12:49:17 INFO Received request type=SendResults
+2027/01/02 12:49:17 INFO Received result result="read shadow" returnCode=1
+2027/01/02 12:49:17 INFO Output preview output="Failed to open file: operation not permitted"
+2027/01/02 12:49:24 INFO Received request type=GetCommands
+2027/01/02 12:49:24 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:49:24 INFO Successfully encoded to buffer size=137
+2027/01/02 12:49:24 INFO Successfully encoded to connection
+2027/01/02 12:49:24 INFO Received request type=SendResults
+2027/01/02 12:49:24 INFO Received result result="read shadow" returnCode=1
+2027/01/02 12:49:24 INFO Output preview output="Failed to open file: operation not permitted"
+2027/01/02 12:49:26 INFO Received request type=GetCommands
+2027/01/02 12:49:26 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:49:26 INFO Successfully encoded to buffer size=137
+2027/01/02 12:49:26 INFO Successfully encoded to connection
+2027/01/02 12:49:26 INFO Received request type=SendResults
+2027/01/02 12:49:26 INFO Received result result="read shadow" returnCode=1
+2027/01/02 12:49:26 INFO Output preview output="Failed to open file: operation not permitted"
+2027/01/02 12:49:28 INFO Received request type=GetCommands
+2027/01/02 12:49:28 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:49:28 INFO Successfully encoded to buffer size=137
+2027/01/02 12:49:28 INFO Successfully encoded to connection
+2027/01/02 12:49:28 INFO Received request type=SendResults
+2027/01/02 12:49:28 INFO Received result result="read shadow" returnCode=1
+2027/01/02 12:49:28 INFO Output preview output="Failed to open file: operation not permitted"
+2027/01/02 12:49:34 INFO Received request type=GetCommands
+2027/01/02 12:49:34 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:49:34 INFO Successfully encoded to buffer size=137
+2027/01/02 12:49:34 INFO Successfully encoded to connection
+2027/01/02 12:49:34 INFO Received request type=SendResults
+2027/01/02 12:49:34 INFO Received result result="read shadow" returnCode=1
+2027/01/02 12:49:34 INFO Output preview output="Failed to open file: operation not permitted"
+2027/01/02 12:49:36 INFO Received request type=GetCommands
+2027/01/02 12:49:36 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:49:36 INFO Successfully encoded to buffer size=137
+2027/01/02 12:49:36 INFO Successfully encoded to connection
+2027/01/02 12:49:36 INFO Received request type=SendResults
+2027/01/02 12:49:36 INFO Received result result="read shadow" returnCode=1
+2027/01/02 12:49:36 INFO Output preview output="Failed to open file: operation not permitted"
+2027/01/02 12:49:38 INFO Received request type=GetCommands
+2027/01/02 12:49:38 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:49:38 INFO Successfully encoded to buffer size=137
+2027/01/02 12:49:38 INFO Successfully encoded to connection
+2027/01/02 12:49:38 INFO Received request type=SendResults
+2027/01/02 12:49:38 INFO Received result result="read shadow" returnCode=1
+2027/01/02 12:49:38 INFO Output preview output="Failed to open file: operation not permitted"
+2027/01/02 12:49:45 INFO Received request type=GetCommands
+2027/01/02 12:49:45 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:49:45 INFO Successfully encoded to buffer size=137
+2027/01/02 12:49:45 INFO Successfully encoded to connection
+2027/01/02 12:49:45 INFO Received request type=SendResults
+2027/01/02 12:49:45 INFO Received result result="read shadow" returnCode=1
+2027/01/02 12:49:45 INFO Output preview output="Failed to open file: operation not permitted"
+2027/01/02 12:49:47 INFO Received request type=GetCommands
+2027/01/02 12:49:47 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:49:47 INFO Successfully encoded to buffer size=137
+2027/01/02 12:49:47 INFO Successfully encoded to connection
+2027/01/02 12:49:47 INFO Received request type=SendResults
+2027/01/02 12:49:47 INFO Received result result="read shadow" returnCode=1
+2027/01/02 12:49:47 INFO Output preview output="Failed to open file: operation not permitted"
+2027/01/02 12:49:49 INFO Received request type=GetCommands
+2027/01/02 12:49:49 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:49:49 INFO Successfully encoded to buffer size=137
+2027/01/02 12:49:49 INFO Successfully encoded to connection
+2027/01/02 12:49:49 INFO Received request type=SendResults
+2027/01/02 12:49:49 INFO Received result result="read shadow" returnCode=1
+2027/01/02 12:49:49 INFO Output preview output="Failed to open file: operation not permitted"

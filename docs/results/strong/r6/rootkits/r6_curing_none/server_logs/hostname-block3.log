@@ -1,0 +1,106 @@
+2027/01/02 12:44:18 INFO Starting server port=8888
+2027/01/02 12:44:21 INFO Received request type=GetCommands
+2027/01/02 12:44:21 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2027/01/02 12:44:21 INFO Successfully encoded to buffer size=141
+2027/01/02 12:44:21 INFO Successfully encoded to connection
+2027/01/02 12:44:21 INFO Received request type=SendResults
+2027/01/02 12:44:21 INFO Received result result="read hostname" returnCode=0
+2027/01/02 12:44:21 INFO Output preview output="deadringer-lab\n"
+2027/01/02 12:44:23 INFO Received request type=GetCommands
+2027/01/02 12:44:23 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2027/01/02 12:44:23 INFO Successfully encoded to buffer size=141
+2027/01/02 12:44:23 INFO Successfully encoded to connection
+2027/01/02 12:44:23 INFO Received request type=SendResults
+2027/01/02 12:44:23 INFO Received result result="read hostname" returnCode=0
+2027/01/02 12:44:23 INFO Output preview output="deadringer-lab\n"
+2027/01/02 12:44:25 INFO Received request type=GetCommands
+2027/01/02 12:44:25 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2027/01/02 12:44:25 INFO Successfully encoded to buffer size=141
+2027/01/02 12:44:25 INFO Successfully encoded to connection
+2027/01/02 12:44:25 INFO Received request type=SendResults
+2027/01/02 12:44:25 INFO Received result result="read hostname" returnCode=0
+2027/01/02 12:44:25 INFO Output preview output="deadringer-lab\n"
+2027/01/02 12:44:32 INFO Received request type=GetCommands
+2027/01/02 12:44:32 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2027/01/02 12:44:32 INFO Successfully encoded to buffer size=141
+2027/01/02 12:44:32 INFO Successfully encoded to connection
+2027/01/02 12:44:32 INFO Received request type=SendResults
+2027/01/02 12:44:32 INFO Received result result="read hostname" returnCode=0
+2027/01/02 12:44:32 INFO Output preview output="deadringer-lab\n"
+2027/01/02 12:44:34 INFO Received request type=GetCommands
+2027/01/02 12:44:34 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2027/01/02 12:44:34 INFO Successfully encoded to buffer size=141
+2027/01/02 12:44:34 INFO Successfully encoded to connection
+2027/01/02 12:44:34 INFO Received request type=SendResults
+2027/01/02 12:44:34 INFO Received result result="read hostname" returnCode=0
+2027/01/02 12:44:34 INFO Output preview output="deadringer-lab\n"
+2027/01/02 12:44:36 INFO Received request type=GetCommands
+2027/01/02 12:44:36 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2027/01/02 12:44:36 INFO Successfully encoded to buffer size=141
+2027/01/02 12:44:36 INFO Successfully encoded to connection
+2027/01/02 12:44:36 INFO Received request type=SendResults
+2027/01/02 12:44:36 INFO Received result result="read hostname" returnCode=0
+2027/01/02 12:44:36 INFO Output preview output="deadringer-lab\n"
+2027/01/02 12:44:43 INFO Received request type=GetCommands
+2027/01/02 12:44:43 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2027/01/02 12:44:43 INFO Successfully encoded to buffer size=141
+2027/01/02 12:44:43 INFO Successfully encoded to connection
+2027/01/02 12:44:43 INFO Received request type=SendResults
+2027/01/02 12:44:43 INFO Received result result="read hostname" returnCode=0
+2027/01/02 12:44:43 INFO Output preview output="deadringer-lab\n"
+2027/01/02 12:44:45 INFO Received request type=GetCommands
+2027/01/02 12:44:45 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2027/01/02 12:44:45 INFO Successfully encoded to buffer size=141
+2027/01/02 12:44:45 INFO Successfully encoded to connection
+2027/01/02 12:44:45 INFO Received request type=SendResults
+2027/01/02 12:44:45 INFO Received result result="read hostname" returnCode=0
+2027/01/02 12:44:45 INFO Output preview output="deadringer-lab\n"
+2027/01/02 12:44:47 INFO Received request type=GetCommands
+2027/01/02 12:44:47 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2027/01/02 12:44:47 INFO Successfully encoded to buffer size=141
+2027/01/02 12:44:47 INFO Successfully encoded to connection
+2027/01/02 12:44:47 INFO Received request type=SendResults
+2027/01/02 12:44:47 INFO Received result result="read hostname" returnCode=0
+2027/01/02 12:44:47 INFO Output preview output="deadringer-lab\n"
+2027/01/02 12:44:54 INFO Received request type=GetCommands
+2027/01/02 12:44:54 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2027/01/02 12:44:54 INFO Successfully encoded to buffer size=141
+2027/01/02 12:44:54 INFO Successfully encoded to connection
+2027/01/02 12:44:54 INFO Received request type=SendResults
+2027/01/02 12:44:54 INFO Received result result="read hostname" returnCode=0
+2027/01/02 12:44:54 INFO Output preview output="deadringer-lab\n"
+2027/01/02 12:44:56 INFO Received request type=GetCommands
+2027/01/02 12:44:56 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2027/01/02 12:44:56 INFO Successfully encoded to buffer size=141
+2027/01/02 12:44:56 INFO Successfully encoded to connection
+2027/01/02 12:44:56 INFO Received request type=SendResults
+2027/01/02 12:44:56 INFO Received result result="read hostname" returnCode=0
+2027/01/02 12:44:56 INFO Output preview output="deadringer-lab\n"
+2027/01/02 12:44:58 INFO Received request type=GetCommands
+2027/01/02 12:44:58 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2027/01/02 12:44:58 INFO Successfully encoded to buffer size=141
+2027/01/02 12:44:58 INFO Successfully encoded to connection
+2027/01/02 12:44:58 INFO Received request type=SendResults
+2027/01/02 12:44:58 INFO Received result result="read hostname" returnCode=0
+2027/01/02 12:44:58 INFO Output preview output="deadringer-lab\n"
+2027/01/02 12:45:04 INFO Received request type=GetCommands
+2027/01/02 12:45:04 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2027/01/02 12:45:04 INFO Successfully encoded to buffer size=141
+2027/01/02 12:45:04 INFO Successfully encoded to connection
+2027/01/02 12:45:04 INFO Received request type=SendResults
+2027/01/02 12:45:04 INFO Received result result="read hostname" returnCode=0
+2027/01/02 12:45:04 INFO Output preview output="deadringer-lab\n"
+2027/01/02 12:45:06 INFO Received request type=GetCommands
+2027/01/02 12:45:06 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2027/01/02 12:45:06 INFO Successfully encoded to buffer size=141
+2027/01/02 12:45:06 INFO Successfully encoded to connection
+2027/01/02 12:45:06 INFO Received request type=SendResults
+2027/01/02 12:45:06 INFO Received result result="read hostname" returnCode=0
+2027/01/02 12:45:06 INFO Output preview output="deadringer-lab\n"
+2027/01/02 12:45:08 INFO Received request type=GetCommands
+2027/01/02 12:45:08 INFO About to encode commands commands="[read hostname - read file: /etc/hostname]"
+2027/01/02 12:45:08 INFO Successfully encoded to buffer size=141
+2027/01/02 12:45:08 INFO Successfully encoded to connection
+2027/01/02 12:45:08 INFO Received request type=SendResults
+2027/01/02 12:45:08 INFO Received result result="read hostname" returnCode=0
+2027/01/02 12:45:08 INFO Output preview output="deadringer-lab\n"

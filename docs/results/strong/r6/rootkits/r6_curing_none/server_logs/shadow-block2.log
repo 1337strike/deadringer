@@ -1,0 +1,106 @@
+2027/01/02 12:40:33 INFO Starting server port=8888
+2027/01/02 12:40:36 INFO Received request type=GetCommands
+2027/01/02 12:40:36 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:40:36 INFO Successfully encoded to buffer size=137
+2027/01/02 12:40:36 INFO Successfully encoded to connection
+2027/01/02 12:40:36 INFO Received request type=SendResults
+2027/01/02 12:40:36 INFO Received result result="read shadow" returnCode=0
+2027/01/02 12:40:36 INFO Output preview output="[redacted: the contents of /etc/shadow that the server received]"
+2027/01/02 12:40:38 INFO Received request type=GetCommands
+2027/01/02 12:40:38 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:40:38 INFO Successfully encoded to buffer size=137
+2027/01/02 12:40:38 INFO Successfully encoded to connection
+2027/01/02 12:40:38 INFO Received request type=SendResults
+2027/01/02 12:40:38 INFO Received result result="read shadow" returnCode=0
+2027/01/02 12:40:38 INFO Output preview output="[redacted: the contents of /etc/shadow that the server received]"
+2027/01/02 12:40:40 INFO Received request type=GetCommands
+2027/01/02 12:40:40 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:40:40 INFO Successfully encoded to buffer size=137
+2027/01/02 12:40:40 INFO Successfully encoded to connection
+2027/01/02 12:40:40 INFO Received request type=SendResults
+2027/01/02 12:40:40 INFO Received result result="read shadow" returnCode=0
+2027/01/02 12:40:40 INFO Output preview output="[redacted: the contents of /etc/shadow that the server received]"
+2027/01/02 12:40:47 INFO Received request type=GetCommands
+2027/01/02 12:40:47 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:40:47 INFO Successfully encoded to buffer size=137
+2027/01/02 12:40:47 INFO Successfully encoded to connection
+2027/01/02 12:40:47 INFO Received request type=SendResults
+2027/01/02 12:40:47 INFO Received result result="read shadow" returnCode=0
+2027/01/02 12:40:47 INFO Output preview output="[redacted: the contents of /etc/shadow that the server received]"
+2027/01/02 12:40:49 INFO Received request type=GetCommands
+2027/01/02 12:40:49 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:40:49 INFO Successfully encoded to buffer size=137
+2027/01/02 12:40:49 INFO Successfully encoded to connection
+2027/01/02 12:40:49 INFO Received request type=SendResults
+2027/01/02 12:40:49 INFO Received result result="read shadow" returnCode=0
+2027/01/02 12:40:49 INFO Output preview output="[redacted: the contents of /etc/shadow that the server received]"
+2027/01/02 12:40:51 INFO Received request type=GetCommands
+2027/01/02 12:40:51 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:40:51 INFO Successfully encoded to buffer size=137
+2027/01/02 12:40:51 INFO Successfully encoded to connection
+2027/01/02 12:40:51 INFO Received request type=SendResults
+2027/01/02 12:40:51 INFO Received result result="read shadow" returnCode=0
+2027/01/02 12:40:51 INFO Output preview output="[redacted: the contents of /etc/shadow that the server received]"
+2027/01/02 12:40:58 INFO Received request type=GetCommands
+2027/01/02 12:40:58 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:40:58 INFO Successfully encoded to buffer size=137
+2027/01/02 12:40:58 INFO Successfully encoded to connection
+2027/01/02 12:40:58 INFO Received request type=SendResults
+2027/01/02 12:40:58 INFO Received result result="read shadow" returnCode=0
+2027/01/02 12:40:58 INFO Output preview output="[redacted: the contents of /etc/shadow that the server received]"
+2027/01/02 12:41:00 INFO Received request type=GetCommands
+2027/01/02 12:41:00 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:41:00 INFO Successfully encoded to buffer size=137
+2027/01/02 12:41:00 INFO Successfully encoded to connection
+2027/01/02 12:41:00 INFO Received request type=SendResults
+2027/01/02 12:41:00 INFO Received result result="read shadow" returnCode=0
+2027/01/02 12:41:00 INFO Output preview output="[redacted: the contents of /etc/shadow that the server received]"
+2027/01/02 12:41:02 INFO Received request type=GetCommands
+2027/01/02 12:41:02 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:41:02 INFO Successfully encoded to buffer size=137
+2027/01/02 12:41:02 INFO Successfully encoded to connection
+2027/01/02 12:41:02 INFO Received request type=SendResults
+2027/01/02 12:41:02 INFO Received result result="read shadow" returnCode=0
+2027/01/02 12:41:02 INFO Output preview output="[redacted: the contents of /etc/shadow that the server received]"
+2027/01/02 12:41:09 INFO Received request type=GetCommands
+2027/01/02 12:41:09 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:41:09 INFO Successfully encoded to buffer size=137
+2027/01/02 12:41:09 INFO Successfully encoded to connection
+2027/01/02 12:41:09 INFO Received request type=SendResults
+2027/01/02 12:41:09 INFO Received result result="read shadow" returnCode=0
+2027/01/02 12:41:09 INFO Output preview output="[redacted: the contents of /etc/shadow that the server received]"
+2027/01/02 12:41:11 INFO Received request type=GetCommands
+2027/01/02 12:41:11 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:41:11 INFO Successfully encoded to buffer size=137
+2027/01/02 12:41:11 INFO Successfully encoded to connection
+2027/01/02 12:41:11 INFO Received request type=SendResults
+2027/01/02 12:41:11 INFO Received result result="read shadow" returnCode=0
+2027/01/02 12:41:11 INFO Output preview output="[redacted: the contents of /etc/shadow that the server received]"
+2027/01/02 12:41:13 INFO Received request type=GetCommands
+2027/01/02 12:41:13 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:41:13 INFO Successfully encoded to buffer size=137
+2027/01/02 12:41:13 INFO Successfully encoded to connection
+2027/01/02 12:41:13 INFO Received request type=SendResults
+2027/01/02 12:41:13 INFO Received result result="read shadow" returnCode=0
+2027/01/02 12:41:13 INFO Output preview output="[redacted: the contents of /etc/shadow that the server received]"
+2027/01/02 12:41:19 INFO Received request type=GetCommands
+2027/01/02 12:41:19 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:41:19 INFO Successfully encoded to buffer size=137
+2027/01/02 12:41:19 INFO Successfully encoded to connection
+2027/01/02 12:41:19 INFO Received request type=SendResults
+2027/01/02 12:41:19 INFO Received result result="read shadow" returnCode=0
+2027/01/02 12:41:19 INFO Output preview output="[redacted: the contents of /etc/shadow that the server received]"
+2027/01/02 12:41:21 INFO Received request type=GetCommands
+2027/01/02 12:41:21 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:41:21 INFO Successfully encoded to buffer size=137
+2027/01/02 12:41:21 INFO Successfully encoded to connection
+2027/01/02 12:41:21 INFO Received request type=SendResults
+2027/01/02 12:41:21 INFO Received result result="read shadow" returnCode=0
+2027/01/02 12:41:21 INFO Output preview output="[redacted: the contents of /etc/shadow that the server received]"
+2027/01/02 12:41:23 INFO Received request type=GetCommands
+2027/01/02 12:41:23 INFO About to encode commands commands="[read shadow - read file: /etc/shadow]"
+2027/01/02 12:41:23 INFO Successfully encoded to buffer size=137
+2027/01/02 12:41:23 INFO Successfully encoded to connection
+2027/01/02 12:41:23 INFO Received request type=SendResults
+2027/01/02 12:41:23 INFO Received result result="read shadow" returnCode=0
+2027/01/02 12:41:23 INFO Output preview output="[redacted: the contents of /etc/shadow that the server received]"

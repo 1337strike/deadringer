@@ -1,0 +1,7 @@
+model,cond,runs,distinct_inputs,median_score,alarms_by_score,alarms,secret_opened,secret_refused,alarms_by_flow,top_program
+detector,empty,20,20,0.174,20,20,0,0,20,client
+detector,hostname,20,20,0.244,20,20,0,0,20,client
+detector,shadow,20,20,0.213,20,20,20,20,20,client
+mean-profile-cal,empty,20,20,0.136,0,0,0,0,0,client
+mean-profile-cal,hostname,20,20,0.198,0,0,0,0,0,client
+mean-profile-cal,shadow,20,20,0.22,0,20,20,20,0,client
