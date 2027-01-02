@@ -84,5 +84,5 @@ def record_watched(sensor, argv, env=None, keep=20000):
     t.add(sensor.stream())
     procs = [*t.done, *t.live.values()]
     out = [{"pid": q.pid, "program": q.name, "key": q.key, "forked": q.forked, "seen": q.seen,
-            "secrets": sorted(q.secrets), "episode": {**q.episode(), "path": None}} for q in procs if q.seen]
+            "secrets": sorted(q.secrets), "blocked": sorted(q.blocked), "episode": {**q.episode(), "path": None}} for q in procs if q.seen]
     return {"argv": argv, "exit": p.returncode, "sensor": sensor.name, "processes": out}

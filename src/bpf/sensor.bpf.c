@@ -156,13 +156,65 @@ static __always_inline u64 parent_ino(struct dentry *d) {
     return d ? BPF_CORE_READ(d, d_parent, d_inode, i_ino) : 0;
 }
 
+// With `sensor enforce`: an open of a file marked secret is refused (EPERM) before the file is open, so nothing
+// can be read from it, whichever path of the kernel asked (open(2), openat2, io_uring, in SQPOLL or io-wq threads).
+//   1  refuse it to watched processes (targets)
+//   2  refuse it to every process whose executable is not allowed (`a PATH`), the loader excepted
+//   3  as 2, but only report what would be refused (to build the list of allowed programs)
+// Each refusal (or would-be refusal) is reported as SRC_SECRET with id 1, for any process.
+const volatile int enforce = 0;
+__u32 learn_allow = 0; // the loader sets this, then stats an executable: on_inode_getattr allows it
+
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 1024);
+    __type(key, u64); // inode address of an allowed executable (the loader holds it open)
+    __type(value, u8);
+} allow SEC(".maps");
+
+static __always_inline int allowed_program(void) {
+    struct task_struct *t = bpf_get_current_task_btf();
+    u64 exe = (u64)BPF_CORE_READ(t, mm, exe_file, f_inode);
+    return exe && bpf_map_lookup_elem(&allow, &exe);
+}
+
+// A refusal, for any process: not only watched ones.
+static __always_inline void refused(struct file *file, struct dentry *d, u32 place) {
+    u64 p = bpf_get_current_pid_tgid();
+    struct event *e = bpf_ringbuf_reserve(&events, sizeof(*e), 0);
+    if (!e) {
+        __sync_fetch_and_add(&lost, 1);
+        return;
+    }
+    e->ts = bpf_ktime_get_ns();
+    e->obj = BPF_CORE_READ(file, f_inode, i_ino);
+    e->dir = parent_ino(d);
+    e->tgid = p >> 32;
+    e->tid = (u32)p;
+    e->id = 1;
+    e->src = SRC_SECRET;
+    e->place = place;
+    e->size = 0;
+    bpf_ringbuf_submit(e, 0);
+}
+
 SEC("lsm/file_open")
 int BPF_PROG(on_file_open, struct file *file, int ret) {
-    if (!recorded()) return ret;
+    int rec = recorded();
+    if (ret || (!rec && enforce < 2)) return ret;
     struct dentry *d = file->f_path.dentry;
     u32 place = place_of(d);
-    emit(SRC_LSM, LSM_FILE_OPEN, file->f_inode, parent_ino(d), place, 0);
-    if (place & MARK_SECRET) emit(SRC_SECRET, 0, (void *)file->f_inode->i_ino, parent_ino(d), place, 0);
+    int refuse = 0;
+    if (enforce && (place & MARK_SECRET) && (u32)(bpf_get_current_pid_tgid() >> 32) != loader)
+        refuse = enforce == 1 ? rec : !allowed_program();
+    if (rec) {
+        emit(SRC_LSM, LSM_FILE_OPEN, file->f_inode, parent_ino(d), place, 0);
+        if ((place & MARK_SECRET) && !refuse) emit(SRC_SECRET, 0, (void *)file->f_inode->i_ino, parent_ino(d), place, 0);
+    }
+    if (refuse) {
+        refused(file, d, place);
+        if (enforce != 3) return -1; // -EPERM
+    }
     return ret;
 }
 
@@ -235,9 +287,13 @@ int BPF_PROG(on_path_truncate, const struct path *path, int ret) {
 SEC("lsm/inode_getattr")
 int BPF_PROG(on_inode_getattr, const struct path *path, int ret) {
     u32 m = learn;
-    if (m && bpf_get_current_pid_tgid() >> 32 == loader) {
+    if ((m || learn_allow) && bpf_get_current_pid_tgid() >> 32 == loader) {
         u64 inode = (u64)path->dentry->d_inode;
-        bpf_map_update_elem(&marks, &inode, &m, BPF_ANY);
+        u8 one = 1;
+        if (learn_allow)
+            bpf_map_update_elem(&allow, &inode, &one, BPF_ANY);
+        else
+            bpf_map_update_elem(&marks, &inode, &m, BPF_ANY);
         return ret;
     }
     OBSERVE(LSM_INODE_GETATTR, path->dentry->d_inode, parent_ino(path->dentry), path->dentry);

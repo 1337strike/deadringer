@@ -132,9 +132,10 @@ def _places(sensor, model, place=(), secret=()):
             raise SystemExit(f"--place {x}: give user=DIR, config=DIR or scratch=DIR")
         roots[k].append(d)
     classes = model["view"] in ("objdir", "profile")
-    if not classes and not model.get("secrets"):
+    secrets = model.get("secrets") or getattr(sensor, "enforce", None)  # the kernel refuses only what is marked
+    if not classes and not secrets:
         return None
-    return Places(sensor, roots if classes else {}, [*SECRETS, *secret] if model.get("secrets") else ())
+    return Places(sensor, roots if classes else {}, [*SECRETS, *secret] if secrets else ())
 
 
 def watch_processes(sensor, model, pid, interval=5.0, threshold=None, log=None, count=0, min_events=50, place=(), secret=()):
@@ -151,10 +152,11 @@ def watch_processes(sensor, model, pid, interval=5.0, threshold=None, log=None, 
             opened = [(p, f) for p in procs if (f := opened_secrets(model, p))]
             print(f"{time.strftime('%H:%M:%S', time.localtime(now))}  {events:>7} events  {len(v):>3} processes  "
                   + ("ALARM " + ", ".join([f"{p.name}[{p.pid}] {s:.2f}" for p, s, _ in bad]
-                                          + [f"{p.name}[{p.pid}] opened {' '.join(f)}" for p, f in opened])
+                                          + [f"{p.name}[{p.pid}] {'was refused' if p.blocked else 'opened'} {' '.join(f)}"
+                                             for p, f in opened])
                      if bad or opened else "ok"), flush=True)
             if out:
-                out.write(json.dumps({"time": now, "events": events, "procs": len(v), "alarm": int(bool(bad or opened)), "secrets": [[p.pid, p.name, p.key, f] for p, f in opened],
+                out.write(json.dumps({"time": now, "events": events, "procs": len(v), "alarm": int(bool(bad or opened)), "secrets": [[p.pid, p.name, p.key, f] for p, f in opened], "blocked": [[p.pid, p.name, sorted(p.blocked)] for p in procs if p.blocked],
                                       "judged": [[p.pid, p.name, p.key, p.seen, round(s, 5), round(t, 5), int(p.forked)] for p, s, t in v]}) + "\n")
                 out.flush()
     finally:

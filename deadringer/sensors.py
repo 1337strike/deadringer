@@ -65,6 +65,13 @@ class TracefsSensor:
         self._w("events/enable", 0)
         self.dir.rmdir()
 
+    def allow(self, path):
+        """With enforce="all" or "audit": the program at path may open secret files."""
+        if "\n" in path:
+            return False
+        self._send(f"a{path}")
+        return self.p.stdout.readline().strip() == "ok"
+
     def start(self, pid):
         self.pid = pid
         self._w("events/raw_syscalls/sys_enter/filter", f"common_pid == {pid}")
@@ -101,16 +108,24 @@ class EbpfSensor:
 
     name = "ebpf"
 
-    def __init__(self, binary="build/sensor", mmap=False, truncate=False, programs=False, sizes=False):
+    def __init__(self, binary="build/sensor", mmap=False, truncate=False, programs=False, sizes=False, enforce=None):
         """mmap: also record file mappings; truncate: also record truncation. Off by default,
         because recordings with and without these hooks have different tokens and must not be mixed.
         programs: also report which program each process runs; stream() then hands out both.
-        sizes: also record how many bytes each file read or write asks for and each send gives."""
+        sizes: also record how many bytes each file read or write asks for and each send gives.
+        enforce: refuse opens of secret files in the kernel: "watched" (to recorded processes), "all" (to every
+        program not allowed with allow()), or "audit" (as "all", but only report); stream() reports each refusal
+        as "blocked", for any process. Recordings are the same with or without it, but for what it refuses."""
+        if enforce not in (None, "watched", "all", "audit"):
+            raise ValueError(f"enforce: {enforce!r}")
         self.binary, self.mmap, self.truncate, self.programs, self.sizes = binary, mmap, truncate, programs, sizes
+        self.enforce = enforce
 
     def __enter__(self):
         self.p = subprocess.Popen([self.binary] + (["mmap"] if self.mmap else []) + (["truncate"] if self.truncate else [])
-                                  + (["programs"] if self.programs else []) + (["sizes"] if self.sizes else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                                  + (["programs"] if self.programs else []) + (["sizes"] if self.sizes else [])
+                                  + ([{"watched": "enforce", "all": "enforce-all", "audit": "audit-all"}[self.enforce]]
+                                     if self.enforce else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         if self.p.stdout.readline().strip() != "ready":
             raise RuntimeError("eBPF sensor did not start (see the message above)")
         return self
@@ -128,6 +143,13 @@ class EbpfSensor:
         if "\n" in path:
             return False
         self._send(f"m{number} {'!' if secret else ''}{path}")
+        return self.p.stdout.readline().strip() == "ok"
+
+    def allow(self, path):
+        """With enforce="all" or "audit": the program at path may open secret files."""
+        if "\n" in path:
+            return False
+        self._send(f"a{path}")
         return self.p.stdout.readline().strip() == "ok"
 
     def start(self, pid):
@@ -166,7 +188,7 @@ class EbpfSensor:
             if f[0] == "3":
                 out.append((pid, int(f[1]), int(f[2], 16), int(f[5])))
             elif f[0] == "4":
-                out.append((pid, "secret", int(f[2], 16), place))
+                out.append((pid, "blocked" if f[1] == "1" else "secret", int(f[2], 16), place))
             elif self.sizes:
                 out.append((pid, token(int(f[0]), int(f[1])), f[2], place, int(f[7])))
             else:

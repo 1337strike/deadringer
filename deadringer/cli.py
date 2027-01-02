@@ -1,6 +1,7 @@
 """Host intrusion detection across system calls and io_uring."""
 
 import argparse
+import os
 from pathlib import Path
 
 from . import __version__
@@ -10,6 +11,30 @@ def _place_options(c):
     c.add_argument("--place", action="append", default=[], metavar="CLASS=DIR",
                    help="more directories of a class (user, config, scratch), besides those of deadringer/places.py")
     c.add_argument("--secret", action="append", default=[], metavar="FILE", help="more secret files, likewise")
+
+
+def _enforce_options(c):
+    c.add_argument("--enforce", choices=["watched", "all", "audit"],
+                   help="refuse opens of secret files in the kernel: to the watched processes, to every program not "
+                        "allowed, or only report what 'all' would refuse (BPF LSM; syscall and io_uring alike)")
+    c.add_argument("--allow", action="append", default=[], metavar="FILE",
+                   help="with --enforce all|audit: programs that may open secret files, one path or glob per line "
+                        "(default: deadringer/allow.txt)")
+
+
+def _allow(s, a):
+    import glob
+    if a.enforce not in ("all", "audit"):
+        return
+    files = a.allow or [str(Path(__file__).with_name("allow.txt"))]
+    n = 0
+    for f in files:
+        for line in Path(f).read_text().splitlines():
+            line = line.split("#", 1)[0].strip()
+            for path in glob.glob(line) if line else []:
+                n += s.allow(os.path.realpath(path))
+    print(f"enforce {a.enforce}: {n} programs may open secret files")
+
 
 
 def main(argv=None):
@@ -46,6 +71,7 @@ def main(argv=None):
     c.add_argument("--sensor", choices=["tracefs", "ebpf"], default="ebpf")
     c.add_argument("--as-watched", action="store_true", help="each process from its exec, with directory classes and byte "
                                                              "sizes, as watch --per-process sees it (record.record_watched)")
+    _enforce_options(c)
     c.add_argument("argv", nargs="+", metavar="command")
 
     c = sub.add_parser("bench", help="measure the cost of the sensor (root)")
@@ -80,6 +106,7 @@ def main(argv=None):
     c.add_argument("--min-events", type=int, default=50, help="skip windows with fewer events")
     c.add_argument("--per-process", action="store_true", help="judge each process on its own, for a busy host")
     _place_options(c)
+    _enforce_options(c)
 
     c = sub.add_parser("calibrate", help="set a model's alarm threshold from normal work on this host")
     c.add_argument("-m", "--model", required=True)
@@ -141,8 +168,9 @@ def main(argv=None):
         m = load(a.model)
         print(describe(m))
         per = a.cmd == "watch" and a.per_process
-        with EbpfSensor(programs=per, **hooks(m)) as s:
+        with EbpfSensor(programs=per, enforce=getattr(a, "enforce", None), **hooks(m)) as s:
             if a.cmd == "watch":
+                _allow(s, a)
                 from .live import watch, watch_processes
                 more = dict(place=a.place, secret=a.secret) if per else {}
                 (watch_processes if per else watch)(s, m, a.pid, a.interval, a.threshold, a.log, a.windows, a.min_events, **more)
@@ -226,8 +254,10 @@ def main(argv=None):
             import platform
             from .record import record_watched
             from .sensors import EbpfSensor
-            with EbpfSensor(programs=True, mmap=True, truncate=True, sizes=True) as s:
+            with EbpfSensor(programs=True, mmap=True, truncate=True, sizes=True, enforce=a.enforce) as s:
+                _allow(s, a)
                 e = record_watched(s, a.argv)
+            e["enforce"] = a.enforce
             e["kernel"] = platform.release()
             if a.out:
                 Path(a.out).parent.mkdir(parents=True, exist_ok=True)

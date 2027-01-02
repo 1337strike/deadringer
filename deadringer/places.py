@@ -18,6 +18,15 @@ ROOTS = {"user": ["/home", "/root", "/srv", "/var/www"],
 SECRETS = ["/etc/shadow", "/etc/shadow-", "/etc/gshadow", "/etc/gshadow-", "/etc/sudoers", "/etc/ssh/ssh_host_*_key",
            "/etc/ssl/private", "/etc/krb5.keytab", "/root/.ssh", "/home/*/.ssh", "/root/.aws", "/home/*/.aws",
            "/root/.gnupg", "/home/*/.gnupg", "/home/*/.kube", "/root/.kube"]
+# Round 6 of E11: where other credentials live. Tokens and passwords of tools, password stores and keyrings, and the
+# files in which browsers keep saved logins and cookies.
+for _home in ("/root", "/home/*"):
+    SECRETS += [f"{_home}/{x}" for x in (
+        ".netrc", ".git-credentials", ".pgpass", ".my.cnf", ".vault-token", ".docker/config.json", ".config/gh/hosts.yml",
+        ".config/gcloud", ".azure", ".password-store", ".local/share/keyrings", ".mozilla/firefox/*/logins.json",
+        ".mozilla/firefox/*/key4.db", ".mozilla/firefox/*/cookies.sqlite", ".config/google-chrome/*/Login Data",
+        ".config/google-chrome/*/Cookies", ".config/chromium/*/Login Data", ".config/chromium/*/Cookies",
+        ".config/BraveSoftware/Brave-Browser/*/Login Data", ".config/BraveSoftware/Brave-Browser/*/Cookies")]
 
 
 class Places:
