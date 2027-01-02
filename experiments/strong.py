@@ -178,7 +178,7 @@ def boot(groups, f, n=2000, seed=42):
 
 
 def judge(models, scripts, ordinary, out):
-    from deadringer.processes import user_flow
+    from deadringer.processes import model_flow
     from deadringer.model import load as load_model
     from deadringer.model import score
     eps, prog = episodes(scripts, "test"), episodes(ordinary)
@@ -207,10 +207,10 @@ def judge(models, scripts, ordinary, out):
                        "alarms_calibrated": float((ss >= tm).mean()) if len(ss) and tm is not None else None},
              # round 6: the flow rule, with no program calibrated (the strictest case); on scripts it is reported apart
              "flow_rule": None if not m.get("flows") else {
-                 "ordinary_flagged": float(np.mean([user_flow(e) > 0 for e in prog])),
-                 "ordinary_flagged_by_activity": {a: f"{sum(user_flow(e) > 0 for e, b in zip(prog, act) if b == a)}/{int((act == a).sum())}"
+                 "ordinary_flagged": float(np.mean([model_flow(m, e) > 0 for e in prog])),
+                 "ordinary_flagged_by_activity": {a: f"{sum(model_flow(m, e) > 0 for e, b in zip(prog, act) if b == a)}/{int((act == a).sum())}"
                                                   for a in sorted(set(act))},
-                 "scripts_flagged": {f"{'attack' if yy else 'benign'}:{x}:{g}": f"{sum(user_flow(e) > 0 for e, a, b, c in zip(eps, y, lv, fam) if a == yy and b == x and c == g)}/"
+                 "scripts_flagged": {f"{'attack' if yy else 'benign'}:{x}:{g}": f"{sum(model_flow(m, e) > 0 for e, a, b, c in zip(eps, y, lv, fam) if a == yy and b == x and c == g)}/"
                                                                                f"{int(((y == yy) & (lv == x) & (fam == g)).sum())}"
                                      for yy in (0, 1) for x in sorted(set(lv)) for g in sorted(set(fam)) if ((y == yy) & (lv == x) & (fam == g)).any()}},
              "ordinary": {"processes": len(so), "alarms_0.5": float((so >= 0.5).mean()),
@@ -271,7 +271,8 @@ def main():
     c.add_argument("train", nargs="+")
     c.add_argument("--detector", default="LR+RF+XGB", help="a spec of deadringer/combined.py, such as RF or max(RF,RF@object)")
     c.add_argument("-o", "--out", default="models/rf-profile.joblib")
-    c.add_argument("--flows", action="store_true", help="round 6: also alarm on user files sent out (processes.user_flow)")
+    c.add_argument("--flows", nargs="?", const=True, default=False, choices=[True, "after-connect"],
+                   help="round 6: also alarm on user files sent out (processes.user_flow); after-connect: round 7's form")
     c = sub.add_parser("judge")
     c.add_argument("-m", "--models", nargs="+", required=True, help="the first is compared with each other one")
     c.add_argument("--scripts", nargs="+", required=True)

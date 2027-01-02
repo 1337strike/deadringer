@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from deadringer.collect import ATTACKS, PATHS, load  # noqa: E402
+from deadringer.collect import ATTACKS_R1 as ATTACKS, PATHS, load  # noqa: E402
 from deadringer.detectors import DETECTORS  # noqa: E402
 from deadringer.evaluate import bootstrap_ci, metrics  # noqa: E402
 from deadringer.ops import VIEWS  # noqa: E402

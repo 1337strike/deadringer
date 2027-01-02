@@ -38,6 +38,46 @@ __u64 lost = 0;
 __u32 learn = 0;  // the loader sets this, then stats a file: on_inode_getattr notes its address
 __u32 loader = 0; // tgid of the loader
 const volatile int programs = 0; // set by `sensor programs` before loading
+const volatile int enforce = 0;  // `sensor enforce...`, see on_file_open
+const volatile int kill_refused = 0; // round 7, `sensor kill`: a process refused a secret file is killed on the spot
+
+// Round 7: which programs may open secret files under enforce 2 and 3, by the path they were executed by. An
+// allow list by executable file cannot tell apart the programs of a multi-call binary (uutils coreutils and busybox
+// make cat and head one file); the path of the exec can. trust: thread group -> 1 allowed, 2 not; a process that
+// ran before the sensor has no entry, and the allow list by file decides for it.
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 1024);
+    __type(key, u64); // FNV-1a of the path, as the loader computes it (sensor.c: fnv)
+    __type(value, u8);
+} allow_path SEC(".maps");
+
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 65536);
+    __type(key, u32);
+    __type(value, u8);
+} trust SEC(".maps");
+
+#define PATHMAX 256
+struct pathbuf {
+    char s[PATHMAX];
+};
+struct {
+    __uint(type, BPF_MAP_TYPE_PERCPU_ARRAY);
+    __uint(max_entries, 1);
+    __type(key, u32);
+    __type(value, struct pathbuf);
+} scratch SEC(".maps");
+
+static __always_inline u64 fnv(const char *s) {
+    u64 h = 14695981039346656037ULL;
+    for (int i = 0; i < PATHMAX; i++) {
+        if (!s[i]) break;
+        h = (h ^ (u8)s[i]) * 1099511628211ULL;
+    }
+    return h;
+}
 
 // Which program a process runs, for a watcher that judges each process on its own.
 static __always_inline void tell(u32 tgid, int id, u64 a, u64 b) {
@@ -115,6 +155,10 @@ SEC("tp_btf/sched_process_fork")
 int BPF_PROG(on_fork, struct task_struct *parent, struct task_struct *child) {
     u32 from = parent->tgid, to = child->tgid;
     u8 one = 1;
+    if (enforce >= 2 && from != to) { // a copy of its parent runs its parent's program until it executes another
+        u8 *t = bpf_map_lookup_elem(&trust, &from);
+        if (t) bpf_map_update_elem(&trust, &to, t, BPF_ANY);
+    }
     if (from == to || !bpf_map_lookup_elem(&targets, &from)) return 0;
     if (bpf_map_update_elem(&targets, &to, &one, BPF_ANY))
         __sync_fetch_and_add(&lost, 1); // too many live processes: say so, never go blind in silence
@@ -136,11 +180,27 @@ int BPF_PROG(on_exec, struct task_struct *p, int old, struct linux_binprm *bprm)
     return 0;
 }
 
+// Loaded with enforce 2 and 3: whether the program a process now runs is allowed, by the path it was executed by.
+SEC("tp_btf/sched_process_exec")
+int BPF_PROG(on_exec_trust, struct task_struct *p, int old, struct linux_binprm *bprm) {
+    u32 tgid = p->tgid, zero = 0;
+    struct pathbuf *b = bpf_map_lookup_elem(&scratch, &zero);
+    if (!b) return 0;
+    if (bpf_probe_read_kernel_str(b->s, sizeof(b->s), BPF_CORE_READ(bprm, filename)) < 0) b->s[0] = 0;
+    u64 h = fnv(b->s);
+    u8 v = bpf_map_lookup_elem(&allow_path, &h) ? 1 : 2;
+    bpf_map_update_elem(&trust, &tgid, &v, BPF_ANY);
+    return 0;
+}
+
 // Forget a process once its last thread has gone, or a long watch fills the map and misses new children.
 SEC("tp_btf/sched_process_exit")
 int BPF_PROG(on_exit, struct task_struct *p) {
     u32 tgid = p->tgid;
-    if (!BPF_CORE_READ(p, signal, live.counter)) bpf_map_delete_elem(&targets, &tgid);
+    if (!BPF_CORE_READ(p, signal, live.counter)) {
+        bpf_map_delete_elem(&targets, &tgid);
+        bpf_map_delete_elem(&trust, &tgid);
+    }
     return 0;
 }
 
@@ -162,7 +222,6 @@ static __always_inline u64 parent_ino(struct dentry *d) {
 //   2  refuse it to every process whose executable is not allowed (`a PATH`), the loader excepted
 //   3  as 2, but only report what would be refused (to build the list of allowed programs)
 // Each refusal (or would-be refusal) is reported as SRC_SECRET with id 1, for any process.
-const volatile int enforce = 0;
 __u32 learn_allow = 0; // the loader sets this, then stats an executable: on_inode_getattr allows it
 
 struct {
@@ -173,6 +232,9 @@ struct {
 } allow SEC(".maps");
 
 static __always_inline int allowed_program(void) {
+    u32 tgid = bpf_get_current_pid_tgid() >> 32;
+    u8 *v = bpf_map_lookup_elem(&trust, &tgid);
+    if (v) return *v == 1; // executed since the sensor started: by the path of its exec
     struct task_struct *t = bpf_get_current_task_btf();
     u64 exe = (u64)BPF_CORE_READ(t, mm, exe_file, f_inode);
     return exe && bpf_map_lookup_elem(&allow, &exe);
@@ -213,7 +275,10 @@ int BPF_PROG(on_file_open, struct file *file, int ret) {
     }
     if (refuse) {
         refused(file, d, place);
-        if (enforce != 3) return -1; // -EPERM
+        if (enforce != 3) {
+            if (kill_refused) bpf_send_signal(9); // SIGKILL to the process that asked
+            return -1; // -EPERM
+        }
     }
     return ret;
 }

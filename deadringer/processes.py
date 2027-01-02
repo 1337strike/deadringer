@@ -109,7 +109,7 @@ class Processes:
                     continue
                 p.events.append(x[1])
                 p.addr.append(x[2])
-                if x[3] & 0x40000000 and not x[3] & 0x80000000:
+                if len(x) > 3 and x[3] & 0x40000000 and not x[3] & 0x80000000:
                     p.family[x[2]] = x[3] & 0xffff
                 if self.places:
                     p.dirs.append(self.places(x[3]))
@@ -154,17 +154,22 @@ def verdicts(model, procs, default=None):
     return [(p, float(x), max(t, known.get(p.key, {}).get("threshold", t))) for p, x in zip(procs, s)]
 
 
-def user_flow(ep):
+def user_flow(ep, after_connect=False):
     """Bytes (or, without byte sizes, reads) of files of the user class that a process sent out over a socket of the
     internet after reading them: the round-6 rule on data leaving the host. A send carries at most what was read
-    before it and not yet sent. Sockets that the sensor saw as local (AF_UNIX and the like) do not count; in
+    before it and not yet sent. after_connect (round 7): only reads after the process first connects or sends. Sockets that the sensor saw as local (AF_UNIX and the like) do not count; in
     recordings made before round 6 every socket counts."""
     ev, ob, dirs = ep["events"], ep["objects"], ep.get("dirs")
     if not dirs:
         return 0
     sizes, local = ep.get("sizes"), set(ep.get("local", ()))
     unsent = out = 0
+    net = not after_connect  # round 7: reads before the first connect or send are a program's own start, not data
     for i, e in enumerate(ev):
+        if e in ("l:socket_connect", "l:socket_sendmsg") and ob[i] not in local:
+            net = True
+        if not net:
+            continue
         if e in ("l:file_read", "l:file_mmap") and dirs[i] == "user":
             unsent += (sizes[i] if sizes and e == "l:file_read" else 0) or 1
         elif e == "l:socket_sendmsg" and ob[i] not in local and unsent:
@@ -174,12 +179,17 @@ def user_flow(ep):
     return out
 
 
+def model_flow(model, ep):
+    """user_flow as the model's rule counts it: 0 without the rule, after the first connect with "after-connect"."""
+    return user_flow(ep, after_connect=model["flows"] == "after-connect") if model.get("flows") else 0
+
+
 def unknown_flow(model, p):
     """What user_flow found for this process, if the model has the rule and calibration did not see its program send
     user files out in normal work; else 0."""
     if not model.get("flows") or model.get("programs", {}).get(p.key, {}).get("flows"):
         return 0
-    return user_flow(p.episode())
+    return user_flow(p.episode(), after_connect=model["flows"] == "after-connect")
 
 
 def opened_secrets(model, p):

@@ -32,6 +32,7 @@ def classify(rec, classes):
         rec["dirs"] = [classes.get(i, "other") if i else "" for i in par]
     return rec
 ATTACKS = ["rewrite", "exfil", "sweep", "wipe", "beacon", "agent"]  # agent: round 6
+ATTACKS_R1 = ATTACKS[:5]  # the five families of rounds 1 to 5: experiments on recordings made before round 6 use these
 
 
 def episode(sensor, path, seed, label, binary="build/workload", behaviour=None, adapt=None):

@@ -32,3 +32,10 @@ def test_cmdflow_needs_a_message_first():
     got = view_profile({"events": base + ["l:file_open", "l:file_read", "l:socket_sendmsg", "l:socket_recvmsg"],
                         "objects": [9, 9, 1, 1, 9, 9], "dirs": ["", "", "user", "user", "", ""]})
     assert "cmdflow:user" not in got and got.get("flow:user") == 1
+
+
+def test_after_connect_leaves_a_programs_start_aside():
+    e = ep(["l:file_read", "l:socket_connect", "l:socket_sendmsg", "l:file_read", "l:socket_sendmsg"], [1, 2, 2, 3, 2],
+           ["user", "other", "other", "user", "other"], [900, 0, 500, 200, 300])
+    assert user_flow(e) == 800  # 500 of the start's 900, then 300: it carries what is left of the 900 first
+    assert user_flow(e, after_connect=True) == 200

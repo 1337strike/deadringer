@@ -54,13 +54,16 @@ def report(e, out=None):
         print(f"recording written to {out}")
 
 
-def record_watched(sensor, argv, env=None, keep=20000):
+def record_watched(sensor, argv, env=None, keep=20000, model=None, respond=None):
     """Run argv as the per-process watcher sees it (deadringer/live.py): every process of it from its exec on, with the
     directory classes that places.py marks and, with EbpfSensor(sizes=True), byte sizes. Needs EbpfSensor(programs=True).
 
     Returns {"argv", "exit", "sensor", "processes": [...]}, one entry per process: its program, whether it is a fork
     that never executed anything of its own, the secret files it opened, and its episode. A watcher would raise an
     alarm for the run if any of these processes reached its threshold.
+
+    Round 7: with a model and respond="kill", each process is judged every 0.2 s as the watcher would (score at 50
+    events, secret files, the flow rule) and killed at its first alarm; "killed" lists them with the reason.
     """
     import subprocess
     import time
@@ -76,13 +79,39 @@ def record_watched(sensor, argv, env=None, keep=20000):
     sensor.attach([p.pid])
     os.write(w, b"go\n")
     os.close(w)
+    killed = []
     while p.poll() is None:  # read as it runs, so that a long program does not fill the sensor's buffer
         time.sleep(0.2)
         t.add(sensor.stream())
         places.refresh()
+        if model is not None and respond == "kill":
+            killed += respond_kill(model, [q for q in t.live.values() if q.pid not in {k["pid"] for k in killed}])
     time.sleep(0.5)
     t.add(sensor.stream())
     procs = [*t.done, *t.live.values()]
     out = [{"pid": q.pid, "program": q.name, "key": q.key, "forked": q.forked, "seen": q.seen,
             "secrets": sorted(q.secrets), "blocked": sorted(q.blocked), "episode": {**q.episode(), "path": None}} for q in procs if q.seen]
-    return {"argv": argv, "exit": p.returncode, "sensor": sensor.name, "processes": out}
+    res = {"argv": argv, "exit": p.returncode, "sensor": sensor.name, "processes": out}
+    if respond:
+        res["killed"] = killed
+    return res
+
+
+def respond_kill(model, procs, min_events=50):
+    """Kill each process that raises an alarm: its score (with min_events), a secret file its program does not open
+    in normal work, or the flow rule. Returns [{"pid", "program", "reason", "time"}]. Never this process or init."""
+    import signal
+    import time
+    from .processes import opened_secrets, unknown_flow, verdicts
+    out = []
+    bad = {q.pid: f"score {s:.3f}" for q, s, t in verdicts(model, [q for q in procs if q.seen >= min_events]) if s >= t}
+    for q in procs:
+        why = bad.get(q.pid) or ("secret " + " ".join(f) if (f := opened_secrets(model, q)) else None) or (
+            f"flow {n}" if (n := unknown_flow(model, q)) else None)
+        if why and q.pid not in (0, 1, os.getpid()):
+            try:
+                os.kill(q.pid, signal.SIGKILL)
+                out.append({"pid": q.pid, "program": q.name, "reason": why, "time": time.time()})
+            except ProcessLookupError:
+                pass
+    return out

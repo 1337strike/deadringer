@@ -37,7 +37,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from deadringer.collect import ATTACKS, PATHS  # noqa: E402
+from deadringer.collect import ATTACKS_R1 as ATTACKS, PATHS  # noqa: E402
 
 BACKGROUNDS = ["none", "fio-psync", "fio-uring"]
 DEBUG = bool(os.environ.get("WATCH_DEBUG"))
