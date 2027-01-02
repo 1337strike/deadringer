@@ -32,14 +32,25 @@ TWINS = ("exfil", "beacon")
 LEVELS = ["none", "slow", "mimic", "both", "mmap", "truncate"]
 
 
-def episodes(files, stage=None):
-    """Recordings that can be judged: a process of an ordinary program needs 50 events, as in `watch`."""
+RAW = ("events", "objects", "dirs", "sizes", "procs", "parents", "addr", "local")
+
+
+def episodes(files, stage=None, views=()):
+    """Recordings that can be judged: a process of an ordinary program needs 50 events, as in `watch`.
+    views: compute these views file by file and drop the raw recording (round 6: all of it no longer fits in memory);
+    they are in e["_views"]."""
+    from deadringer.ops import VIEWS
     out = []
     for f in files:
         for e in load(f)[1]:
             if stage and e.get("stage", stage) != stage or "program" in e and len(e["events"]) < 50:
                 continue
-            out.append({**e, "source": Path(f).name, "level": e.get("level", "none")})
+            e = {**e, "source": Path(f).name, "level": e.get("level", "none")}
+            if views:
+                e["_views"] = {v: VIEWS[v](e) for v in views}
+                for k in RAW:
+                    e.pop(k, None)
+            out.append(e)
     return out
 
 
@@ -63,7 +74,8 @@ def check(files, out, names=("LR", "RF", "XGB"), oof_out=None, scores=(), combin
     """Five folds (see folds()). names: specs of deadringer/combined.py. scores: NAME=FILE of out-of-fold scores made
     elsewhere (a GPU) by `check --oof` on the same files, judged the same way. combine: NAME=A|B|..., the higher of
     those out-of-fold scores, as a max() model would give."""
-    eps = episodes(files, "train")
+    want = {(x.strip().partition("@")[2] or "profile") for n in names for x in (n[4:-1] if n.startswith("max(") else n).split(",")}
+    eps = episodes(files, "train", views=tuple(sorted(want)))
     y = np.array([e["label"] for e in eps])
     lv, prog = np.array([e["level"] for e in eps]), np.array(["program" in e for e in eps])
     setup = np.array([bool(e.get("setup")) for e in eps])  # a script making its sandbox (collect.FromExec): trained on, not scored as a script
@@ -83,7 +95,7 @@ def check(files, out, names=("LR", "RF", "XGB"), oof_out=None, scores=(), combin
     views, parts = {}, {}  # each view and each part once: a max() spec is the max of its parts, each fitted alone
     needed = {(x.strip().partition("@")[2] or "profile") for n in names for x in (n[4:-1] if n.startswith("max(") else n).split(",")}
     for v in sorted(needed):
-        views[v] = [VIEWS[v](e) for e in eps]
+        views[v] = [e["_views"][v] if "_views" in e else VIEWS[v](e) for e in eps]
     for e in eps:  # only the views are needed from here on; the raw recordings take most of the memory
         for k in ("events", "objects", "dirs", "sizes", "procs", "parents", "addr"):
             e.pop(k, None)
@@ -139,11 +151,12 @@ def train(files, out, name, flows=False):
     import platform
     from deadringer import __version__
     from deadringer.model import describe, save
-    eps = episodes(files, "train")
+    plain = name in ("LR", "RF", "XGB") or ("@" not in name and not name.startswith("max("))  # as in rounds 1 to 3
+    eps = episodes(files, "train", views=("profile",) if plain else ())
     y = np.array([e["label"] for e in eps])
-    sizes = all("sizes" in e for e in eps)
-    if name in ("LR", "RF", "XGB") or ("@" not in name and not name.startswith("max(")):  # as in rounds 1 to 3
-        det, view = detector(name).fit([view_profile(e) for e in eps], y), "profile"
+    sizes = all(e.get("_views", {}).get("profile", {}).get("sentbytes") is not None or "sizes" in e for e in eps)
+    if plain:
+        det, view = detector(name).fit([e["_views"]["profile"] for e in eps], y), "profile"
     else:
         det, view = Spec(name).fit(eps, y), "episode"
     m = {"detector": det, "name": name, "view": view, "paths": ["all"], "episodes": len(eps), "attacks": int(y.sum()),
@@ -165,6 +178,7 @@ def boot(groups, f, n=2000, seed=42):
 
 
 def judge(models, scripts, ordinary, out):
+    from deadringer.processes import user_flow
     from deadringer.model import load as load_model
     from deadringer.model import score
     eps, prog = episodes(scripts, "test"), episodes(ordinary)
@@ -191,6 +205,14 @@ def judge(models, scripts, ordinary, out):
                                                     "ordinary_flagged": float((so >= tm).mean())},
              "setup": {"processes": len(ss), "alarms_0.5": float((ss >= 0.5).mean()) if len(ss) else None,
                        "alarms_calibrated": float((ss >= tm).mean()) if len(ss) and tm is not None else None},
+             # round 6: the flow rule, with no program calibrated (the strictest case); on scripts it is reported apart
+             "flow_rule": None if not m.get("flows") else {
+                 "ordinary_flagged": float(np.mean([user_flow(e) > 0 for e in prog])),
+                 "ordinary_flagged_by_activity": {a: f"{sum(user_flow(e) > 0 for e, b in zip(prog, act) if b == a)}/{int((act == a).sum())}"
+                                                  for a in sorted(set(act))},
+                 "scripts_flagged": {f"{'attack' if yy else 'benign'}:{x}:{g}": f"{sum(user_flow(e) > 0 for e, a, b, c in zip(eps, y, lv, fam) if a == yy and b == x and c == g)}/"
+                                                                               f"{int(((y == yy) & (lv == x) & (fam == g)).sum())}"
+                                     for yy in (0, 1) for x in sorted(set(lv)) for g in sorted(set(fam)) if ((y == yy) & (lv == x) & (fam == g)).any()}},
              "ordinary": {"processes": len(so), "alarms_0.5": float((so >= 0.5).mean()),
                           "alarms_0.5_ci": boot(act, lambda i: (so[i] >= 0.5).mean()), "alarms_5pct": float((so > t).mean()),
                           "by_activity_0.5": {a: f"{int((so[act == a] >= 0.5).sum())}/{int((act == a).sum())}" for a in sorted(set(act))}}}

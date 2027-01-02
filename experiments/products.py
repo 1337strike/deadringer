@@ -509,6 +509,7 @@ def compare(products, ours, model, out):
     events it sees, beside deadringer's alarms (the script's own process at the model's threshold, or the secret-file
     rule). One row per kind of script and path."""
     from deadringer.model import load, score as mscore
+    from deadringer.processes import user_flow
     table = {}
     for f in products:
         meta, runs = _rows(f)
@@ -532,6 +533,9 @@ def compare(products, ours, model, out):
         hit = s >= t or (bool(m.get("secrets")) and bool(e.get("secrets")))
         c["deadringer_alerted"] = c.get("deadringer_alerted", 0) + bool(hit)
         c["deadringer_secret"] = c.get("deadringer_secret", 0) + bool(e.get("secrets"))
+        c["deadringer_score"] = c.get("deadringer_score", 0) + bool(s >= t)
+        # round 6: the flow rule, for a program that calibration did not see send user files; reported apart
+        c["deadringer_flow"] = c.get("deadringer_flow", 0) + bool(m.get("flows") and user_flow(e))
     setup = [e for e in eps if e.get("setup")]
     ss = mscore(m, setup, t)[0] if setup else []
     rows = []
@@ -542,12 +546,15 @@ def compare(products, ours, model, out):
                 row[f"{prod}"] = f"{c[prod + '_alerted']}/{c[prod + '_n']}"
             if f"{prod}_file_net" in c:
                 row[f"{prod}_events"] = float(np.median(c[prod + "_file_net"]))
+        if "deadringer_n" in c:
+            row["dr_score"] = f"{c['deadringer_score']}/{c['deadringer_n']}"
+            row["dr_flow"] = f"{c['deadringer_flow']}/{c['deadringer_n']}"
         rows.append(row)
     res = {"model": str(model), "threshold": t, "rows": rows,
            "setup": {"processes": len(setup), "alarms": int(sum(x >= t for x in ss))}}
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     Path(out).write_text(json.dumps(res, indent=1))
-    cols = ["kind", "path", "falco", "falco_events", "tetragon_events", "deadringer"]
+    cols = ["kind", "path", "falco", "falco_events", "tetragon_events", "deadringer", "dr_score", "dr_flow"]
     print(" ".join(f"{c:>16}" for c in cols))
     for r in rows:
         print(" ".join(f"{str(r.get(c, '')):>16}" for c in cols))
