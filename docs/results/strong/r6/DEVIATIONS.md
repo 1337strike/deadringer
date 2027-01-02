@@ -21,5 +21,5 @@ Each written when it happened, before the results it touches were seen.
    added `agent` to `collect.ATTACKS`, which other experiments read too. The round-6 soak (T5, started 20:45) draws
    its attack scripts from that list, so its attacks rotate over six families, `agent` among them, not five as in
    round 4. Experiments on older recordings (cross_machine, paper, rules, watch_eval) now use `ATTACKS_R1`, the
-   original five (commit on round6 and round7). The same check found that `Processes.add` failed on events without a
+   original five (commit 5ad4d82, on round7). The same check found that `Processes.add` failed on events without a
    place (a test case only; every sensor gives one).
