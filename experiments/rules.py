@@ -30,7 +30,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from deadringer.collect import ATTACKS, PATHS, load  # noqa: E402
+from deadringer.collect import ATTACKS_R1 as ATTACKS, PATHS, load  # noqa: E402
 from deadringer.detectors import RingRule, Rules  # noqa: E402
 from deadringer.evaluate import metrics  # noqa: E402
 from deadringer.ops import VIEWS  # noqa: E402

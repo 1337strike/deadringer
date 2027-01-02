@@ -109,7 +109,7 @@ class Processes:
                     continue
                 p.events.append(x[1])
                 p.addr.append(x[2])
-                if x[3] & 0x40000000 and not x[3] & 0x80000000:
+                if len(x) > 3 and x[3] & 0x40000000 and not x[3] & 0x80000000:
                     p.family[x[2]] = x[3] & 0xffff
                 if self.places:
                     p.dirs.append(self.places(x[3]))

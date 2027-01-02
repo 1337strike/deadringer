@@ -35,7 +35,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from deadringer.collect import ATTACKS, PATHS  # noqa: E402
+from deadringer.collect import ATTACKS_R1 as ATTACKS, PATHS  # noqa: E402
 from experiments.public_data import by_role, judged  # noqa: E402
 
 DETECTORS = ["LR", "RF", "SVM", "XGB", "CNN", "GRU", "LSTM", "Transformer", "BERT", "DeepLog", "STIDE", "IForest"]
