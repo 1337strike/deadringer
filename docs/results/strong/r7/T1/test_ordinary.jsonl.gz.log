@@ -1,0 +1,9 @@
+seed 7301: 267 processes
+seed 7302: 630 processes
+seed 7303: 885 processes
+seed 7304: 1132 processes
+seed 7305: 1329 processes
+seed 7306: 1506 processes
+seed 7307: 1837 processes
+seed 7308: 2062 processes
+-> results/r7_laptop/test_ordinary.jsonl.gz.part; failures: {'nc (exit 127)': 8, 'nc_file (exit 127)': 8, 'awk (exit 1)': 8}

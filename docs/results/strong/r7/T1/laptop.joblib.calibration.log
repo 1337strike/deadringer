@@ -1,0 +1,6 @@
+kill at score >= 0.839: at most 1.0% of these benign scripts would be killed at 33%, 66% or the end of their events
+240 benign scores, highest 0.751: alarm at score >= 0.664 (at most 5.0% of them would alarm)
+{"name": "LR+RF+XGB", "view": "profile", "paths": ["all"], "episodes": 151346, "attacks": 47720, "created": "2027-01-02T18:28:09", "version": "0.20.0", "threshold": 0.6641555432220845}
+-> models/r7/laptop.joblib
+e017436959b49dc3611e9ec363cfb69bd603d09ab2511d659e60d889977a8261  models/r7/laptop.joblib.calibration.jsonl.gz
+7d49c1b1aade079ea5daa0ee69a65a8a20e44e7e3f8599bb249ca5bf943c65c0  models/r7/laptop.joblib

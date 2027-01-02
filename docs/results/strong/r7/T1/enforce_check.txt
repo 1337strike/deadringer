@@ -1,0 +1,40 @@
+ok   watched: syscall probe of secret file refused
+ok   watched: syscall probe of plain file not refused
+ok   watched: uring probe of secret file refused
+ok   watched: uring probe of plain file not refused
+ok   watched: uringq probe of secret file refused
+ok   watched: uringq probe of plain file not refused
+ok   watched: sqpoll probe of secret file refused
+ok   watched: sqpoll probe of plain file not refused
+ok   watched: cat, not watched, reads the secret
+ok   all: head allowed
+ok   all: syscall probe of secret file refused
+ok   all: syscall probe of plain file not refused
+ok   all: uring probe of secret file refused
+ok   all: uring probe of plain file not refused
+ok   all: uringq probe of secret file refused
+ok   all: uringq probe of plain file not refused
+ok   all: sqpoll probe of secret file refused
+ok   all: sqpoll probe of plain file not refused
+ok   all: cat, not allowed, cannot read the secret
+ok   all: head, allowed, reads the secret
+ok   all: cat reads the plain file
+ok   audit: head allowed
+ok   audit: syscall probe of secret file refused
+ok   audit: syscall probe of plain file not refused
+ok   audit: uring probe of secret file refused
+ok   audit: uring probe of plain file not refused
+ok   audit: uringq probe of secret file refused
+ok   audit: uringq probe of plain file not refused
+ok   audit: sqpoll probe of secret file refused
+ok   audit: sqpoll probe of plain file not refused
+ok   audit: cat reads the secret (only reported)
+ok   all: the allowed name of a two-name file
+ok   all: the allowed name reads the secret
+ok   all: the other name of the same file cannot
+ok   kill: syscall probe of the secret file is killed (exit -9)
+ok   kill: uring probe of the secret file is killed (exit -9)
+ok   kill: uringq probe of the secret file is killed (exit -9)
+ok   kill: sqpoll probe of the secret file is killed (exit -9)
+ok   kill: a probe of the plain file is not
+{"kernel": "7.3.11-arch1-2", "checks": 39, "failed": 0}
