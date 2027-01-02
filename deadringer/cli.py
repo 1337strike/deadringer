@@ -123,6 +123,9 @@ def main(argv=None):
     src.add_argument("--pid", type=int, help="watch this process (doing only normal work) live (root)")
     src.add_argument("--data", nargs="+", help="score the benign recordings in these files instead")
     c.add_argument("--fpr", type=float, default=0.01, help="share of benign windows allowed to alarm")
+    c.add_argument("--kill-fpr", type=float, default=0.0,
+                   help="round 7, from recordings: also a threshold to kill at (--respond kill), at which at most this share "
+                        "of benign scripts would be killed at 33%%, 66%% or the end of their events")
     c.add_argument("--windows", type=int, default=60, help="live: windows to record")
     c.add_argument("--interval", type=float, default=5.0, help="live: seconds per window, as for watch")
     c.add_argument("--min-events", type=int, default=50)
@@ -227,6 +230,15 @@ def main(argv=None):
             benign = score(m, eps, 1.0)[0].tolist() if eps else []
             source = "recordings: " + ", ".join(Path(f).name for f in a.data)
         m = calibrate(m, benign, a.fpr, source)
+        if not a.pid and eps and a.kill_fpr:  # round 7: a stricter threshold to kill at, on what a watcher sees early
+            from .model import threshold_for
+            n = [len(e["events"]) for e in eps]
+            early = [score(m, [{x: (v[:max(1, int(k * f))] if isinstance(v, list) and len(v) == k else v)
+                                for x, v in e.items()} for e, k in zip(eps, n)], 1.0)[0] for f in (0.33, 0.66)]
+            top = [max(a_, b_, c_) for a_, b_, c_ in zip(*early, benign)]
+            m["kill_threshold"] = max(m["threshold"], threshold_for(top, a.kill_fpr))
+            print(f"kill at score >= {m['kill_threshold']:.3f}: at most {a.kill_fpr:.1%} of these benign scripts would be "
+                  f"killed at 33%, 66% or the end of their events")
         c = m["calibration"]
         print(f"{c['windows']} benign scores, highest {c['max_benign']:.3f}: alarm at score >= {m['threshold']:.3f}"
               f" (at most {a.fpr:.1%} of them would alarm)")

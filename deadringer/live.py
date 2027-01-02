@@ -154,7 +154,9 @@ def watch_processes(sensor, model, pid, interval=5.0, threshold=None, log=None, 
             flows = [(p, n) for p in procs if (n := unknown_flow(model, p))]
             killed = []
             if respond == "kill":  # round 7: halt what raised the alarm, not only report it
-                for q in {p.pid: p for p, *_ in [*bad, *opened, *flows]}.values():
+                kt = model.get("kill_threshold")  # round 7: a score kills only above the stricter threshold
+                kill_bad = [(p, sc, t) for p, sc, t in bad if sc >= max(t, kt or t)]
+                for q in {p.pid: p for p, *_ in [*kill_bad, *opened, *flows]}.values():
                     if q.pid not in (0, 1, os.getpid()):
                         try:
                             os.kill(q.pid, 9)

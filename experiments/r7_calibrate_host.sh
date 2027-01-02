@@ -5,7 +5,8 @@
 #   bash experiments/r7_calibrate_host.sh MODEL OUT FIRST_SEED
 #
 # Records 60 seeds of benign scripts on all four paths (240, as round 6's calibration) on this host, then sets the
-# threshold at 5% of them (deadringer calibrate --fpr 0.05). OUT is the calibrated model; OUT.calibration.jsonl.gz the
+# threshold at 5% of them (deadringer calibrate --fpr 0.05), and one to kill at, 1% of them at 33%, 66% or the
+# end of their events (--kill-fpr 0.01). OUT is the calibrated model; OUT.calibration.jsonl.gz the
 # recordings, OUT.calibration.log what calibrate said. Nothing else on the host changes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,5 +22,5 @@ if [ ! -s "$rec" ]; then
   sudo chown "$(id -u):$(id -g)" "$rec.part" "$OUT.record.log"
   mv "$rec.part" "$rec"
 fi
-"$PY" -W ignore -m deadringer calibrate -m "$MODEL" --data "$rec" --fpr 0.05 -o "$OUT" | tee "$OUT.calibration.log"
+"$PY" -W ignore -m deadringer calibrate -m "$MODEL" --data "$rec" --fpr 0.05 --kill-fpr 0.01 -o "$OUT" | tee "$OUT.calibration.log"
 sha256sum "$rec" "$OUT" | tee -a "$OUT.calibration.log"

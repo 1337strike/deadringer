@@ -104,7 +104,9 @@ def respond_kill(model, procs, min_events=50):
     import time
     from .processes import opened_secrets, unknown_flow, verdicts
     out = []
-    bad = {q.pid: f"score {s:.3f}" for q, s, t in verdicts(model, [q for q in procs if q.seen >= min_events]) if s >= t}
+    kt = model.get("kill_threshold")  # round 7: stricter than the alarm's, when calibrated with --kill-fpr
+    bad = {q.pid: f"score {s:.3f}" for q, s, t in verdicts(model, [q for q in procs if q.seen >= min_events])
+           if s >= max(t, kt or t)}
     for q in procs:
         why = bad.get(q.pid) or ("secret " + " ".join(f) if (f := opened_secrets(model, q)) else None) or (
             f"flow {n}" if (n := unknown_flow(model, q)) else None)
