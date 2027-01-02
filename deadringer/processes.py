@@ -47,7 +47,7 @@ def program_of(pid):
 
 
 class Process:
-    __slots__ = ("pid", "key", "name", "events", "addr", "dirs", "sizes", "seen", "new", "forked", "secrets")
+    __slots__ = ("pid", "key", "name", "events", "addr", "dirs", "sizes", "seen", "new", "forked", "secrets", "blocked")
 
     def __init__(self, pid, key, name, keep, forked=False):
         self.pid, self.key, self.name = pid, key, name
@@ -55,6 +55,7 @@ class Process:
         self.events, self.addr, self.dirs = deque(maxlen=keep), deque(maxlen=keep), deque(maxlen=keep)
         self.sizes = deque(maxlen=keep)  # bytes of each event, with EbpfSensor(sizes=True)
         self.secrets = set()  # secret files it opened (places.py)
+        self.blocked = set()  # secret files the kernel refused to open for it (EbpfSensor(enforce=...))
         self.seen = self.new = 0  # events in all, and since the last verdict
 
     def episode(self):
@@ -96,8 +97,11 @@ class Processes:
             if isinstance(x[1], str):
                 p = self._process(x[0])
                 p.new += 1
-                if x[1] == "secret":
-                    p.secrets.add(self.places.path(x[3]) if self.places else str(x[2]))
+                if x[1] in ("secret", "blocked"):
+                    f = self.places.path(x[3]) if self.places else str(x[2])
+                    p.secrets.add(f)  # a refused open is an attempt, and the rule alarms on it all the same
+                    if x[1] == "blocked":
+                        p.blocked.add(f)
                     continue
                 p.events.append(x[1])
                 p.addr.append(x[2])

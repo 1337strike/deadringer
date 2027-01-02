@@ -3,7 +3,8 @@
 #define DEADRINGER_EVENT_H
 
 enum source { SRC_SYSCALL = 0, SRC_URING = 1, SRC_LSM = 2, SRC_PROGRAM = 3, /* on request: which program a process runs */
-              SRC_SECRET = 4 /* a file marked secret was opened: obj = inode number, place = which mark */ };
+              SRC_SECRET = 4 /* a file marked secret was opened (id 0), or refused by `sensor enforce` (id 1): obj = inode
+                                number, place = which mark */ };
 
 enum program_event {
     PROGRAM_FILE, /* exec: obj = inode number of the executable, dir = its device */

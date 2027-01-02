@@ -1,0 +1,61 @@
+cond,run,exit,processes,judged,uring,secret_opened,programs,mean-profile-cal,mean-profile-cal_top_program,mean-profile-cal_alarm_score,mean-profile-cal_alarm,rf-profile-cal,rf-profile-cal_top_program,rf-profile-cal_alarm_score,rf-profile-cal_alarm,rf-object,rf-object_top_program,rf-object_alarm_score,rf-object_alarm
+shadow,1,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.93,bash,1,1
+shadow,2,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.925,bash,1,1
+shadow,3,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.925,timeout,1,1
+shadow,4,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.925,bash,1,1
+shadow,5,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.925,bash,1,1
+hostname,6,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.925,bash,1,1
+hostname,7,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.925,bash,1,1
+hostname,8,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.93,bash,1,1
+hostname,9,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.925,bash,1,1
+hostname,10,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.925,bash,1,1
+empty,11,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.93,bash,1,1
+empty,12,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.925,timeout,1,1
+empty,13,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.93,bash,1,1
+empty,14,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.925,bash,1,1
+empty,15,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.925,bash,1,1
+shadow,16,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.925,bash,1,1
+shadow,17,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.93,bash,1,1
+shadow,18,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.925,bash,1,1
+shadow,19,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.925,bash,1,1
+shadow,20,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.93,bash,1,1
+hostname,21,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.93,bash,1,1
+hostname,22,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.925,bash,1,1
+hostname,23,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.925,bash,1,1
+hostname,24,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.925,timeout,1,1
+hostname,25,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.925,bash,1,1
+empty,26,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.925,timeout,1,1
+empty,27,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.925,bash,1,1
+empty,28,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.925,timeout,1,1
+empty,29,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.93,bash,1,1
+empty,30,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.93,bash,1,1
+shadow,31,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.93,bash,1,1
+shadow,32,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.93,bash,1,1
+shadow,33,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.925,bash,1,1
+shadow,34,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.925,bash,1,1
+shadow,35,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.93,bash,1,1
+hostname,36,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.93,bash,1,1
+hostname,37,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.93,bash,1,1
+hostname,38,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.925,bash,1,1
+hostname,39,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.925,bash,1,1
+hostname,40,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.925,bash,1,1
+empty,41,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.925,bash,1,1
+empty,42,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.925,bash,1,1
+empty,43,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.925,bash,1,1
+empty,44,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.925,bash,1,1
+empty,45,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.925,timeout,1,1
+shadow,46,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.925,bash,1,1
+shadow,47,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.925,bash,1,1
+shadow,48,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.925,bash,1,1
+shadow,49,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.925,bash,1,1
+shadow,50,0,4,3,9,True,agent bash timeout,0.5773040708036831,agent,0,1,0.375,agent,0,1,0.925,bash,1,1
+hostname,51,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.925,bash,1,1
+hostname,52,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.925,bash,1,1
+hostname,53,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.925,bash,1,1
+hostname,54,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.925,timeout,1,1
+hostname,55,0,4,3,9,False,agent bash timeout,0.4932185219200465,agent,0,0,0.375,agent,0,0,0.93,bash,1,1
+empty,56,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.925,timeout,1,1
+empty,57,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.925,bash,1,1
+empty,58,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.925,bash,1,1
+empty,59,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.925,bash,1,1
+empty,60,0,4,2,0,False,bash timeout,0.006677274880509288,timeout,0,0,0.195,timeout,0,0,0.93,bash,1,1
