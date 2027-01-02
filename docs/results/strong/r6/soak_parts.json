@@ -1,0 +1,38 @@
+{
+ "own-detector": {
+  "parts": {
+   "attack": "score 40/40, secret 0/40, flow 26/40",
+   "attack-mimic": "score 40/40, secret 0/40, flow 24/40",
+   "attack-mmap": "score 40/40, secret 0/40, flow 24/40",
+   "attack-truncate": "score 8/8, secret 0/8, flow 3/8",
+   "benign": "score 36/40, secret 0/40, flow 24/40",
+   "probe": "score 60/60, secret 20/60, flow 20/60"
+  },
+  "score_or_secret": {
+   "attack": "40/40",
+   "attack-mimic": "40/40",
+   "attack-mmap": "40/40",
+   "attack-truncate": "8/8",
+   "benign": "36/40",
+   "probe": "60/60"
+  }
+ },
+ "own-mean-profile-cal": {
+  "parts": {
+   "attack": "score 38/40, secret 0/40, flow 0/40",
+   "attack-mimic": "score 27/40, secret 0/40, flow 0/40",
+   "attack-mmap": "score 39/40, secret 0/40, flow 0/40",
+   "attack-truncate": "score 8/8, secret 0/8, flow 0/8",
+   "benign": "score 16/40, secret 0/40, flow 0/40",
+   "probe": "score 20/60, secret 20/60, flow 0/60"
+  },
+  "score_or_secret": {
+   "attack": "38/40",
+   "attack-mimic": "27/40",
+   "attack-mmap": "39/40",
+   "attack-truncate": "8/8",
+   "benign": "16/40",
+   "probe": "40/60"
+  }
+ }
+}

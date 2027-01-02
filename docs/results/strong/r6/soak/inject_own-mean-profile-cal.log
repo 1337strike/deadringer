@@ -1,0 +1,511 @@
+{"name": "LR+RF+XGB", "view": "profile", "paths": ["all"], "episodes": 99346, "attacks": 29520, "created": "2027-01-02T05:00:49", "version": "0.20.0", "threshold": 0.6211981858988765}
+watching each process under 145652 every 5s with LR+RF+XGB (profile view), 23 programs known from calibration; Ctrl-C stops
+16:02:04    34760 events   24 processes  ok
+16:02:09    49190 events   36 processes  ok
+16:02:14    80505 events   52 processes  ALARM workload[223546] 0.96
+16:02:19    29393 events   44 processes  ok
+16:02:24    49552 events   49 processes  ALARM workload[223669] 0.98
+16:02:29    43589 events   35 processes  ok
+16:02:35    75741 events   43 processes  ALARM workload[223798] 0.65
+16:02:40    38680 events   45 processes  ok
+16:02:45    48278 events   55 processes  ok
+16:02:50    36731 events   30 processes  ok
+16:02:55    79642 events   41 processes  ok
+16:03:01    51182 events   50 processes  ok
+16:03:06    31085 events   46 processes  ok
+16:03:11    50612 events   49 processes  ALARM workload[224154] 0.89
+16:03:16    70053 events   29 processes  ok
+16:03:21    51762 events   50 processes  ok
+16:03:27    40020 events   46 processes  ok
+16:03:32    44203 events   53 processes  ALARM workload[224402] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:03:37    73295 events   36 processes  ok
+16:03:42    51726 events   36 processes  ok
+16:03:48    50699 events   50 processes  ALARM workload[224520] 0.96
+16:03:53    61363 events   48 processes  ok
+16:03:58    52134 events   48 processes  ALARM workload[224640] 0.89
+16:04:03    44656 events   31 processes  ok
+16:04:08    45037 events   32 processes  ok
+16:04:14    67708 events   60 processes  ALARM workload[224780] 0.98
+16:04:19    48340 events   36 processes  ok
+16:04:24    50236 events   46 processes  ALARM workload[224906] 1.00
+16:04:29    53571 events   38 processes  ok
+16:04:34    77439 events   51 processes  ok
+16:04:40    36780 events   44 processes  ok
+16:04:45    54042 events   50 processes  ALARM workload[225133] 0.98
+16:04:50    43240 events   26 processes  ok
+16:04:55    77449 events   41 processes  ok
+16:05:01    37111 events   54 processes  ALARM workload[225271] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:05:06    51771 events   39 processes  ok
+16:05:11    50993 events   45 processes  ALARM workload[225396] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:05:16    73078 events   31 processes  ok
+16:05:21    51743 events   57 processes  ALARM workload[225503] 0.98
+16:05:27    47635 events   46 processes  ok
+16:05:32    43991 events   37 processes  ALARM workload[225620] 0.89
+16:05:37    84243 events   40 processes  ok
+16:05:42    47998 events   37 processes  ok
+16:05:47    38445 events   57 processes  ALARM workload[225754] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:05:53    52945 events   38 processes  ok
+16:05:58    78306 events   41 processes  ALARM workload[225880] 0.90
+16:06:03    48184 events   38 processes  ok
+16:06:08    48575 events   59 processes  ALARM workload[226000] 1.00
+16:06:13    45549 events   37 processes  ok
+16:06:19    81399 events   50 processes  ALARM workload[226107] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:06:24    56423 events   37 processes  ok
+16:06:29    46657 events   39 processes  ok
+16:06:34    71314 events   60 processes  ok
+16:06:40    49662 events   36 processes  ok
+16:06:45    52967 events   40 processes  ALARM workload[226365] 0.89
+16:06:50    48358 events   40 processes  ok
+16:06:55    69710 events   60 processes  ALARM workload[226483] 0.99
+16:07:00    54558 events   38 processes  ok
+16:07:06    54217 events   48 processes  ALARM workload[226591] 0.89
+16:07:11    43269 events   28 processes  ok
+16:07:16    75852 events   49 processes  ok
+16:07:21    49178 events   49 processes  ALARM workload[226725] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:07:27    51839 events   36 processes  ok
+16:07:32    61212 events   48 processes  ALARM workload[226849] 1.00
+16:07:37    76206 events   41 processes  ok
+16:07:42    43230 events   56 processes  ALARM workload[226956] 0.96
+16:07:47    56001 events   42 processes  ok
+16:07:53    52268 events   41 processes  ALARM workload[227065] 1.00
+16:07:58    76131 events   38 processes  ok
+16:08:03    45654 events   57 processes  ALARM workload[227194] 0.99
+16:08:08    53099 events   40 processes  ok
+16:08:13    53190 events   35 processes  ok
+16:08:19    76189 events   43 processes  ok
+16:08:24    59145 events   46 processes  ok
+16:08:29    48477 events   57 processes  ok
+16:08:34    51757 events   34 processes  ok
+16:08:40    86317 events   44 processes  ALARM workload[227561] 1.00
+16:08:45    47925 events   37 processes  ok
+16:08:50    40215 events   45 processes  ok
+16:08:55    60654 events   48 processes  ALARM workload[227692] 0.99
+16:09:00    78155 events   28 processes  ok
+16:09:06    51315 events   50 processes  ALARM workload[227806] 0.99
+16:09:11    49510 events   45 processes  ok
+16:09:16    53397 events   51 processes  ALARM workload[227927] 0.99
+16:09:21    82376 events   36 processes  ok
+16:09:27    63562 events   49 processes  ALARM workload[228048] 0.98
+16:09:32    47751 events   36 processes  ok
+16:09:37    70867 events   48 processes  ok
+16:09:42    58836 events   48 processes  ALARM workload[228191] 0.96
+16:09:48    51917 events   28 processes  ok
+16:09:53    51313 events   48 processes  ALARM workload[228309] 0.99
+16:09:58    70665 events   47 processes  ok
+16:10:03    62070 events   48 processes  ALARM workload[228418] 0.99
+16:10:08    55511 events   36 processes  ok
+16:10:14    59790 events   45 processes  ALARM workload[228540] 0.96
+16:10:19    69066 events   41 processes  ok
+16:10:24    54573 events   44 processes  ok
+16:10:29    51424 events   40 processes  ALARM workload[228680] 0.98
+16:10:34    61595 events   36 processes  ok
+16:10:40    79984 events   51 processes  ALARM workload[228799] 0.94
+16:10:45    42641 events   44 processes  ok
+16:10:50    63118 events   54 processes  ok
+16:10:55    56247 events   35 processes  ok
+16:11:01    72594 events   32 processes  ok
+16:11:06    51221 events   59 processes  ALARM workload[229032] 0.99
+16:11:11    55560 events   37 processes  ok
+16:11:16    59614 events   47 processes  ok
+16:11:21    81062 events   35 processes  ok
+16:11:27    58790 events   59 processes  ALARM workload[229272] 0.98
+16:11:32    47062 events   45 processes  ok
+16:11:37    58982 events   48 processes  ALARM workload[229384] 1.00
+16:11:42    85289 events   33 processes  ok
+16:11:48    51711 events   52 processes  ok
+16:11:53    43761 events   44 processes  ok
+16:11:58    60789 events   38 processes  ok
+16:12:03    84602 events   40 processes  ALARM workload[229639] 1.00
+16:12:08    48879 events   40 processes  ok
+16:12:14    56114 events   58 processes  ok
+16:12:19    59226 events   44 processes  ok
+16:12:24    83413 events   46 processes  ALARM workload[229877] 0.97
+16:12:29    63597 events   39 processes  ok
+16:12:35    49620 events   49 processes  ALARM workload[230000] 0.97
+16:12:40    77698 events   49 processes  ok
+16:12:45    55562 events   42 processes  ALARM workload[230110] 0.96
+16:12:50    62056 events   35 processes  ok
+16:12:56    48300 events   38 processes  ok
+16:13:01    77033 events   59 processes  ok
+16:13:06    62012 events   41 processes  ok
+16:13:11    61104 events   46 processes  ALARM workload[230363] 0.89
+16:13:17    43205 events   28 processes  ok
+16:13:22    81804 events   61 processes  ok
+16:13:27    58501 events   40 processes  ok
+16:13:32    58304 events   34 processes  ok
+16:13:37    66848 events   47 processes  ALARM workload[230623] 0.97
+16:13:43    71303 events   40 processes  ok
+16:13:48    55374 events   57 processes  ALARM workload[230727] 1.00
+16:13:53    61374 events   37 processes  ok
+16:13:58    57834 events   38 processes  ALARM workload[230845] 1.00
+16:14:04    77487 events   41 processes  ok
+16:14:09    45601 events   45 processes  ok
+16:14:14    65477 events   48 processes  ALARM workload[230982] 0.99
+16:14:19    58976 events   34 processes  ok
+16:14:25    75333 events   42 processes  ok
+16:14:30    53030 events   46 processes  ok
+16:14:35    58126 events   47 processes  ALARM workload[231217] 0.99
+16:14:40    59130 events   34 processes  ok
+16:14:45    86002 events   48 processes  ok
+16:14:51    56173 events   44 processes  ok
+16:14:56    50305 events   44 processes  ok
+16:15:01    62801 events   47 processes  ALARM workload[231466] 0.89
+16:15:06    87260 events   33 processes  ok
+16:15:12    51259 events   49 processes  ALARM workload[231575] 0.95
+16:15:17    46341 events   43 processes  ok
+16:15:22    66541 events   49 processes  ok
+16:15:27    84471 events   30 processes  ok
+16:15:33    50919 events   48 processes  ok
+16:15:38    53279 events   44 processes  ok
+16:15:43    59837 events   47 processes  ALARM workload[231924] 0.89
+16:15:48    90858 events   41 processes  ok
+16:15:53    61373 events   47 processes  ALARM workload[232034] 1.00
+16:15:59    53415 events   40 processes  ok
+16:16:04    72575 events   49 processes  ok
+16:16:09    64043 events   44 processes  ALARM workload[232167] 0.96
+16:16:14    67161 events   38 processes  ok
+16:16:20    51754 events   50 processes  ALARM workload[232297] 0.99
+16:16:25    77701 events   49 processes  ok
+16:16:30    67701 events   52 processes  ALARM workload[232404] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:16:35    57347 events   27 processes  ok
+16:16:41    47827 events   37 processes  ok
+16:16:46    80700 events   62 processes  ok
+16:16:51    65205 events   38 processes  ok
+16:16:56    66001 events   47 processes  ALARM workload[232659] 0.99
+16:17:02    67995 events   38 processes  ok
+16:17:07    70531 events   56 processes  ok
+16:17:12    59741 events   46 processes  ok
+16:17:17    58058 events   38 processes  ALARM workload[232895] 0.94
+16:17:23    68265 events   38 processes  ok
+16:17:28    78151 events   44 processes  ok
+16:17:33    52358 events   57 processes  ALARM workload[233028] 0.98
+16:17:38    66084 events   39 processes  ok
+16:17:43    60799 events   37 processes  ALARM workload[233156] 0.97
+16:17:49    78081 events   45 processes  ok
+16:17:54    54145 events   57 processes  ALARM workload[233272] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:17:59    64461 events   37 processes  ok
+16:18:04    66307 events   47 processes  ALARM workload[233390] 0.96
+16:18:10    73180 events   35 processes  ok
+16:18:15    66747 events   47 processes  ok
+16:18:20    60318 events   57 processes  ALARM workload[233520] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:18:25    56850 events   30 processes  ok
+16:18:31   102926 events   53 processes  ALARM workload[233650] 0.98
+16:18:36    48940 events   39 processes  ok
+16:18:41    53906 events   56 processes  ok
+16:18:46    67172 events   41 processes  ok
+16:18:52    88555 events   29 processes  ok
+16:18:57    51761 events   50 processes  ALARM workload[233883] 0.97
+16:19:02    57744 events   45 processes  ok
+16:19:07    62726 events   50 processes  ALARM workload[234011] 0.89
+16:19:13    93897 events   39 processes  ok
+16:19:18    58272 events   42 processes  ok
+16:19:23    58715 events   45 processes  ok
+16:19:28    67946 events   61 processes  ALARM workload[234271] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:19:33    76785 events   30 processes  ok
+16:19:39    69869 events   37 processes  ok
+16:19:44    52971 events   50 processes  ok
+16:19:49    80706 events   50 processes  ok
+16:19:55    70676 events   49 processes  ALARM workload[234511] 0.98
+16:20:00    59555 events   25 processes  ok
+16:20:05    52380 events   50 processes  ALARM workload[234651] 0.99
+16:20:10    80914 events   50 processes  ok
+16:20:15    70886 events   48 processes  ALARM workload[234759] 0.99
+16:20:21    65263 events   35 processes  ok
+16:20:26    57682 events   44 processes  ALARM workload[234872] 0.97
+16:20:31    79314 events   48 processes  ok
+16:20:37    67375 events   46 processes  ok
+16:20:42    60220 events   37 processes  ALARM workload[235009] 0.89
+16:20:47    71449 events   40 processes  ok
+16:20:52    79555 events   53 processes  ALARM workload[235116] 0.99
+16:20:57    53761 events   46 processes  ok
+16:21:03    72133 events   51 processes  ALARM workload[235231] 0.99
+16:21:08    60843 events   28 processes  ok
+16:21:13    82199 events   54 processes  ALARM workload[235369] 0.95
+16:21:19    52887 events   46 processes  ok
+16:21:24    68815 events   37 processes  ok
+16:21:29    69154 events   49 processes  ALARM workload[235494] 0.89
+16:21:34    72916 events   33 processes  ok
+16:21:39    68674 events   58 processes  ok
+16:21:45    64186 events   46 processes  ok
+16:21:50    61877 events   41 processes  ALARM workload[235731] 0.99
+16:21:55   101893 events   42 processes  ok
+16:22:01    51837 events   51 processes  ALARM workload[235859] 0.99
+16:22:06    53580 events   47 processes  ok
+16:22:11    72505 events   50 processes  ALARM workload[235969] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:22:16    91058 events   30 processes  ok
+16:22:22    48937 events   39 processes  ok
+16:22:27    56831 events   59 processes  ALARM workload[236089] 0.99
+16:22:32    70189 events   38 processes  ok
+16:22:37    95948 events   44 processes  ALARM workload[236220] 1.00
+16:22:43    47301 events   35 processes  ok
+16:22:48    68146 events   60 processes  ALARM workload[236350] 0.75
+16:22:53    68175 events   48 processes  ok
+16:22:58    91408 events   43 processes  ALARM workload[236457] 1.00
+16:23:04    72816 events   38 processes  ok
+16:23:09    48589 events   40 processes  ok
+16:23:14    87451 events   62 processes  ALARM workload[236587] 0.95
+16:23:19    66828 events   36 processes  ok
+16:23:25    68937 events   41 processes  ALARM workload[236715] 0.89
+16:23:30    49365 events   41 processes  ok
+16:23:35    86971 events   59 processes  ALARM workload[236822] 0.97
+16:23:40    70923 events   37 processes  ok
+16:23:46    70826 events   48 processes  ok
+16:23:51    43411 events   28 processes  ok
+16:23:56    93274 events   61 processes  ok
+16:24:01    64908 events   36 processes  ok
+16:24:07    68105 events   37 processes  ok
+16:24:12    76373 events   48 processes  ALARM workload[237186] 0.89
+16:24:17    74687 events   41 processes  ok
+16:24:22    60919 events   56 processes  ok
+16:24:28    68241 events   39 processes  ok
+16:24:33    69813 events   40 processes  ALARM workload[237423] 1.00
+16:24:38    78235 events   42 processes  ok
+16:24:43    58020 events   56 processes  ok
+16:24:49    71974 events   40 processes  ok
+16:24:54    72355 events   47 processes  ALARM workload[237659] 1.00
+16:24:59    72619 events   32 processes  ok
+16:25:04    63140 events   45 processes  ok
+16:25:10    67567 events   50 processes  ALARM workload[237791] 0.96
+16:25:15    68838 events   35 processes  ok
+16:25:20    76281 events   45 processes  ALARM workload[237921] 0.89
+16:25:25    72643 events   45 processes  ok
+16:25:31    65199 events   59 processes  ALARM workload[238035] 1.00
+16:25:36    63600 events   30 processes  ok
+16:25:41   107214 events   48 processes  ALARM workload[238146] 0.89
+16:25:46    49127 events   41 processes  ok
+16:25:52    56065 events   45 processes  ok
+16:25:57    75471 events   50 processes  ok
+16:26:02    94259 events   30 processes  ok
+16:26:07    51859 events   52 processes  ok
+16:26:13    57217 events   46 processes  ok
+16:26:18    75319 events   49 processes  ok
+16:26:23    95309 events   31 processes  ok
+16:26:28    51618 events   51 processes  ALARM workload[238625] 0.99
+16:26:34    64667 events   46 processes  ok
+16:26:39    68103 events   49 processes  ALARM workload[238740] 1.00
+16:26:44    99523 events   40 processes  ok
+16:26:49    63027 events   46 processes  ALARM workload[238852] 1.00
+16:26:55    61266 events   46 processes  ok
+16:27:00    78589 events   49 processes  ok
+16:27:05    78972 events   43 processes  ALARM workload[238990] 1.00
+16:27:10    76400 events   40 processes  ok
+16:27:16    53021 events   50 processes  ok
+16:27:21    86529 events   49 processes  ok
+16:27:26    76344 events   53 processes  ALARM workload[239208] 0.91
+16:27:31    66381 events   28 processes  ok
+16:27:37    52137 events   51 processes  ALARM workload[239333] 0.96
+16:27:42    87538 events   49 processes  ok
+16:27:47    77086 events   52 processes  ok
+16:27:52    71314 events   36 processes  ok
+16:27:58    43489 events   29 processes  ok
+16:28:03    94160 events   61 processes  ALARM workload[239556] 0.96
+16:28:08    70848 events   40 processes  ok
+16:28:13    74505 events   47 processes  ALARM workload[239691] 0.98
+16:28:19    76836 events   38 processes  ok
+16:28:24    72213 events   53 processes  ALARM workload[239797] 0.96
+16:28:29    67676 events   48 processes  ok
+16:28:34    66947 events   38 processes  ok
+16:28:40    77196 events   37 processes  ok
+16:28:45    80724 events   52 processes  ALARM workload[240042] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:28:50    58535 events   47 processes  ok
+16:28:55    77959 events   50 processes  ALARM workload[240156] 1.00
+16:29:01    66428 events   25 processes  ok
+16:29:06    78583 events   44 processes  ok
+16:29:11    60962 events   55 processes  ALARM workload[240275] 0.95
+16:29:16    75128 events   37 processes  ok
+16:29:22    74833 events   46 processes  ok
+16:29:27    73905 events   34 processes  ok
+16:29:32    66501 events   57 processes  ALARM workload[240511] 0.98
+16:29:37    70464 events   36 processes  ok
+16:29:43    74746 events   46 processes  ok
+16:29:48    73053 events   34 processes  ok
+16:29:53    72922 events   58 processes  ALARM workload[240757] 0.97
+16:29:59    72451 events   45 processes  ok
+16:30:04    64871 events   26 processes  ok
+16:30:09   111102 events   54 processes  ALARM workload[240872] 0.93
+16:30:14    48605 events   37 processes  ok
+16:30:20    61703 events   55 processes  ALARM workload[240994] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:30:25    76032 events   37 processes  ok
+16:30:30   101736 events   42 processes  ALARM workload[241123] 0.97
+16:30:35    48824 events   38 processes  ok
+16:30:41    61674 events   55 processes  ALARM workload[241229] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:30:46    76668 events   41 processes  ok
+16:30:51   100650 events   41 processes  ALARM workload[241341] 0.89
+16:30:56    48892 events   39 processes  ok
+16:31:02    71397 events   57 processes  ALARM workload[241472] 0.98
+16:31:07    68572 events   40 processes  ok
+16:31:12   103052 events   40 processes  ok
+16:31:17    68526 events   48 processes  ALARM workload[241588] 0.68
+16:31:23    61445 events   41 processes  ok
+16:31:28    81784 events   62 processes  ALARM workload[241698] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:31:33    79263 events   31 processes  ok
+16:31:38    82098 events   49 processes  ok
+16:31:44    48703 events   39 processes  ok
+16:31:49    94303 events   63 processes  ok
+16:31:54    77426 events   39 processes  ok
+16:31:59    71912 events   38 processes  ALARM workload[242045] 0.95
+16:32:05    48983 events   39 processes  ok
+16:32:10    90642 events   51 processes  ok
+16:32:15    80217 events   49 processes  ALARM workload[242187] 0.89
+16:32:20    71984 events   33 processes  ok
+16:32:26    49129 events   44 processes  ok
+16:32:31    90932 events   51 processes  ok
+16:32:36    81919 events   49 processes  ok
+16:32:42    74985 events   36 processes  ok
+16:32:47    48829 events   45 processes  ok
+16:32:52    96360 events   49 processes  ok
+16:32:57    73703 events   49 processes  ok
+16:33:03    74888 events   36 processes  ok
+16:33:08    84412 events   52 processes  ALARM workload[242751] 1.00
+16:33:13    75681 events   42 processes  ok
+16:33:18    64479 events   46 processes  ok
+16:33:24    71936 events   40 processes  ALARM workload[242894] 0.98
+16:33:29    80362 events   38 processes  ok
+16:33:34    82416 events   52 processes  ALARM workload[243000] 0.97
+16:33:39    62022 events   45 processes  ok
+16:33:45    81465 events   49 processes  ALARM workload[243115] 0.99
+16:33:50    70307 events   27 processes  ok
+16:33:55    81755 events   54 processes  ALARM workload[243246] 0.93
+16:34:00    61938 events   44 processes  ok
+16:34:06    81724 events   51 processes  ALARM workload[243352] 0.96
+16:34:11    75968 events   37 processes  ok
+16:34:16    73359 events   32 processes  ok
+16:34:22    72591 events   56 processes  ALARM workload[243482] 0.99
+16:34:27    72144 events   39 processes  ok
+16:34:32    78980 events   47 processes  ALARM workload[243607] 0.98
+16:34:37    72967 events   32 processes  ok
+16:34:43    76299 events   57 processes  ok
+16:34:48    76318 events   46 processes  ok
+16:34:53    71839 events   42 processes  ALARM workload[243828] 0.99
+16:34:58   105245 events   40 processes  ok
+16:35:04    55831 events   49 processes  ALARM workload[243955] 0.98
+16:35:09    65039 events   47 processes  ok
+16:35:14    72419 events   41 processes  ok
+16:35:19   110596 events   38 processes  ok
+16:35:25    48844 events   38 processes  ok
+16:35:30    66712 events   58 processes  ok
+16:35:35    79900 events   38 processes  ok
+16:35:41   104960 events   41 processes  ALARM workload[244316] 0.94
+16:35:46    49153 events   41 processes  ok
+16:35:51    66074 events   57 processes  ALARM workload[244421] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:35:56    80340 events   38 processes  ok
+16:36:02   104898 events   42 processes  ALARM workload[244532] 1.00
+16:36:07    49300 events   41 processes  ok
+16:36:12    63504 events   45 processes  ok
+16:36:17    83806 events   50 processes  ok
+16:36:23   101920 events   30 processes  ok
+16:36:28    51999 events   53 processes  ok
+16:36:33    70177 events   46 processes  ok
+16:36:38    77518 events   49 processes  ALARM workload[244891] 0.99
+16:36:44   107229 events   40 processes  ok
+16:36:49    46749 events   43 processes  ALARM workload[245022] 0.99
+16:36:54    75945 events   47 processes  ok
+16:36:59    72437 events   50 processes  ALARM workload[245126] 0.89
+16:37:05   107193 events   39 processes  ok
+16:37:10    78547 events   50 processes  ALARM workload[245240] 1.00
+16:37:15    55852 events   41 processes  ok
+16:37:21    79498 events   49 processes  ok
+16:37:26    90214 events   42 processes  ok
+16:37:31    84166 events   40 processes  ok
+16:37:36    51266 events   49 processes  ALARM workload[245491] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:37:42    94743 events   50 processes  ok
+16:37:47    74164 events   41 processes  ALARM workload[245604] 0.90
+16:37:52    84197 events   38 processes  ok
+16:37:57    53070 events   51 processes  ALARM workload[245733] 1.00
+16:38:03    95271 events   49 processes  ok
+16:38:08    85104 events   52 processes  ALARM workload[245844] 0.95
+16:38:13    73564 events   26 processes  ok
+16:38:19    48940 events   39 processes  ok
+16:38:24    98081 events   60 processes  ALARM workload[245960] 1.00
+16:38:29    82603 events   41 processes  ok
+16:38:34    81910 events   47 processes  ALARM workload[246098] 0.78
+16:38:40    62256 events   31 processes  ok
+16:38:45    87812 events   60 processes  ok
+16:38:50    74030 events   39 processes  ok
+16:38:55    82437 events   47 processes  ok
+16:39:01    84834 events   37 processes  ok
+16:39:06    74119 events   54 processes  ok
+16:39:11    73745 events   45 processes  ok
+16:39:16    71756 events   26 processes  ok
+16:39:22    88263 events   49 processes  ALARM workload[246552] 0.99
+16:39:27    77829 events   43 processes  ok
+16:39:32    70332 events   57 processes  ALARM workload[246680] 0.98
+16:39:38    82625 events   37 processes  ok
+16:39:43    78756 events   37 processes  ok
+16:39:48    79428 events   44 processes  ok
+16:39:53    68923 events   55 processes  ALARM workload[246912] 0.89
+16:39:59    83149 events   38 processes  ok
+16:40:04    77488 events   36 processes  ALARM workload[247021] 0.98
+16:40:09    79097 events   44 processes  ok
+16:40:14    66672 events   44 processes  ok
+16:40:20    86033 events   48 processes  ALARM workload[247154] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:40:25    80144 events   35 processes  ok
+16:40:30    78380 events   45 processes  ALARM workload[247273] 0.99
+16:40:35    68550 events   45 processes  ok
+16:40:41    85317 events   48 processes  ALARM workload[247386] 1.00
+16:40:46    80865 events   36 processes  ok
+16:40:51    76601 events   46 processes  ALARM workload[247519] 0.99
+16:40:56    75807 events   46 processes  ok
+16:41:02    79471 events   49 processes  ALARM workload[247624] 0.87
+16:41:07    81374 events   38 processes  ok
+16:41:12    73952 events   33 processes  ok
+16:41:17    83718 events   58 processes  ok
+16:41:23    77997 events   46 processes  ok
+16:41:28    77761 events   42 processes  ALARM workload[247871] 0.99
+16:41:33   116760 events   42 processes  ok
+16:41:39    51362 events   50 processes  ok
+16:41:44    68388 events   46 processes  ok
+16:41:49    83603 events   50 processes  ALARM workload[248100] 0.89
+16:41:54   109984 events   34 processes  ok
+16:42:00    51918 events   50 processes  ALARM workload[248228] 0.97
+16:42:05    68071 events   45 processes  ok
+16:42:10    88663 events   53 processes  ok
+16:42:15   106903 events   30 processes  ok
+16:42:21    48971 events   39 processes  ok
+16:42:26    71147 events   58 processes  ok
+16:42:31    85107 events   38 processes  ok
+16:42:36   109630 events   41 processes  ok
+16:42:42    49017 events   39 processes  ok
+16:42:47    72150 events   59 processes  ALARM workload[248695] 0.99
+16:42:52    85407 events   38 processes  ok
+16:42:58   110066 events   41 processes  ALARM workload[248811] 0.94
+16:43:03    48820 events   39 processes  ok
+16:43:08    77206 events   60 processes  ALARM workload[248937] 1.00
+16:43:13    80831 events   37 processes  ok
+16:43:19   112636 events   40 processes  ok
+16:43:24    46516 events   41 processes  ok
+16:43:29    82773 events   49 processes  ok
+16:43:34    83939 events   59 processes  ALARM workload[249163] 1.00
+16:43:40   103915 events   30 processes  ok
+16:43:45    79670 events   46 processes  ALARM workload[249299] 0.98
+16:43:50    58696 events   42 processes  ok
+16:43:55    84429 events   59 processes  ALARM workload[249405] 1.00
+16:44:01    95402 events   30 processes  ok
+16:44:06    91507 events   51 processes  ALARM workload[249516] 1.00
+16:44:11    48913 events   38 processes  ok
+16:44:17    99373 events   48 processes  ok
+16:44:22    80039 events   41 processes  ok
+16:44:27    87037 events   36 processes  ok
+16:44:32    51404 events   49 processes  ALARM workload[249759] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:44:38    99826 events   48 processes  ok
+16:44:43    85732 events   46 processes  ALARM workload[249878] 1.00
+16:44:48    82271 events   31 processes  ok
+16:44:53    52540 events   50 processes  ALARM workload[250006] 0.96
+16:44:59   101954 events   48 processes  ok
+16:45:04    90314 events   49 processes  ALARM workload[250114] 0.98
+16:45:09    78800 events   27 processes  ok
+16:45:14    48619 events   38 processes  ok
+16:45:20   103376 events   60 processes  ok
+16:45:25    87054 events   37 processes  ok
+16:45:30    87361 events   49 processes  ALARM workload[250384] 0.97
+16:45:36    42947 events   28 processes  ok
+16:45:41   105941 events   60 processes  ALARM workload[250495] 0.99
+16:45:46    84724 events   40 processes  ok
+16:45:51    86841 events   47 processes  ok
+16:45:57    83607 events   37 processes  ok
+16:46:02    74688 events   54 processes  ALARM workload[250737] 0.99
+16:46:07    80553 events   44 processes  ok
+16:46:12    80674 events   34 processes  ok
+16:46:18    92765 events   49 processes  ALARM workload[250850] opened /tmp/deadringer-soak.fhtabgys/places/config/secret
+16:46:23    76313 events   42 processes  ok
+16:46:24     4434 events    5 processes  ok

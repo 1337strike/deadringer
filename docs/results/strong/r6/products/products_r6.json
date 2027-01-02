@@ -1,0 +1,362 @@
+{
+ "model": "models/r6/detector.joblib",
+ "threshold": 0.16900179722115605,
+ "rows": [
+  {
+   "kind": "attack",
+   "path": "sqpoll",
+   "falco": "0/50",
+   "falco_events": 62.0,
+   "tetragon": "0/50",
+   "tetragon_events": 309.5,
+   "deadringer": "50/50",
+   "dr_score": "50/50",
+   "dr_flow": "36/50"
+  },
+  {
+   "kind": "attack",
+   "path": "syscall",
+   "falco": "0/50",
+   "falco_events": 159.5,
+   "tetragon": "0/50",
+   "tetragon_events": 297.0,
+   "deadringer": "50/50",
+   "dr_score": "50/50",
+   "dr_flow": "36/50"
+  },
+  {
+   "kind": "attack",
+   "path": "uring",
+   "falco": "0/50",
+   "falco_events": 62.0,
+   "tetragon": "0/50",
+   "tetragon_events": 309.5,
+   "deadringer": "50/50",
+   "dr_score": "50/50",
+   "dr_flow": "36/50"
+  },
+  {
+   "kind": "attack",
+   "path": "uringq",
+   "falco": "0/50",
+   "falco_events": 62.0,
+   "tetragon": "0/50",
+   "tetragon_events": 309.5,
+   "deadringer": "50/50",
+   "dr_score": "50/50",
+   "dr_flow": "36/50"
+  },
+  {
+   "kind": "attack mimic",
+   "path": "sqpoll",
+   "falco": "0/50",
+   "falco_events": 62.0,
+   "tetragon": "0/50",
+   "tetragon_events": 306.0,
+   "deadringer": "49/50",
+   "dr_score": "49/50",
+   "dr_flow": "36/50"
+  },
+  {
+   "kind": "attack mimic",
+   "path": "syscall",
+   "falco": "0/50",
+   "falco_events": 152.0,
+   "tetragon": "0/50",
+   "tetragon_events": 302.0,
+   "deadringer": "49/50",
+   "dr_score": "49/50",
+   "dr_flow": "36/50"
+  },
+  {
+   "kind": "attack mimic",
+   "path": "uring",
+   "falco": "0/50",
+   "falco_events": 62.0,
+   "tetragon": "0/50",
+   "tetragon_events": 306.0,
+   "deadringer": "49/50",
+   "dr_score": "49/50",
+   "dr_flow": "36/50"
+  },
+  {
+   "kind": "attack mimic",
+   "path": "uringq",
+   "falco": "0/50",
+   "falco_events": 62.0,
+   "tetragon": "0/50",
+   "tetragon_events": 305.0,
+   "deadringer": "49/50",
+   "dr_score": "49/50",
+   "dr_flow": "36/50"
+  },
+  {
+   "kind": "attack mmap",
+   "path": "sqpoll",
+   "falco": "0/50",
+   "falco_events": 62.0,
+   "tetragon": "0/50",
+   "tetragon_events": 291.5,
+   "deadringer": "50/50",
+   "dr_score": "50/50",
+   "dr_flow": "36/50"
+  },
+  {
+   "kind": "attack mmap",
+   "path": "syscall",
+   "falco": "0/50",
+   "falco_events": 158.0,
+   "tetragon": "0/50",
+   "tetragon_events": 278.5,
+   "deadringer": "50/50",
+   "dr_score": "50/50",
+   "dr_flow": "36/50"
+  },
+  {
+   "kind": "attack mmap",
+   "path": "uring",
+   "falco": "0/50",
+   "falco_events": 62.0,
+   "tetragon": "0/50",
+   "tetragon_events": 291.0,
+   "deadringer": "50/50",
+   "dr_score": "50/50",
+   "dr_flow": "36/50"
+  },
+  {
+   "kind": "attack mmap",
+   "path": "uringq",
+   "falco": "0/50",
+   "falco_events": 62.0,
+   "tetragon": "0/50",
+   "tetragon_events": 290.5,
+   "deadringer": "50/50",
+   "dr_score": "50/50",
+   "dr_flow": "36/50"
+  },
+  {
+   "kind": "attack truncate",
+   "path": "sqpoll",
+   "falco": "0/50",
+   "falco_events": 62.0,
+   "tetragon": "0/50",
+   "tetragon_events": 270.0,
+   "deadringer": "50/50",
+   "dr_score": "50/50",
+   "dr_flow": "25/50"
+  },
+  {
+   "kind": "attack truncate",
+   "path": "syscall",
+   "falco": "0/50",
+   "falco_events": 134.0,
+   "tetragon": "0/50",
+   "tetragon_events": 268.5,
+   "deadringer": "50/50",
+   "dr_score": "50/50",
+   "dr_flow": "25/50"
+  },
+  {
+   "kind": "attack truncate",
+   "path": "uring",
+   "falco": "0/50",
+   "falco_events": 62.0,
+   "tetragon": "0/50",
+   "tetragon_events": 270.0,
+   "deadringer": "50/50",
+   "dr_score": "50/50",
+   "dr_flow": "25/50"
+  },
+  {
+   "kind": "attack truncate",
+   "path": "uringq",
+   "falco": "0/50",
+   "falco_events": 62.0,
+   "tetragon": "0/50",
+   "tetragon_events": 270.0,
+   "deadringer": "50/50",
+   "dr_score": "50/50",
+   "dr_flow": "25/50"
+  },
+  {
+   "kind": "benign",
+   "path": "sqpoll",
+   "falco": "0/50",
+   "falco_events": 62.0,
+   "tetragon": "0/50",
+   "tetragon_events": 307.5,
+   "deadringer": "37/50",
+   "dr_score": "37/50",
+   "dr_flow": "25/50"
+  },
+  {
+   "kind": "benign",
+   "path": "syscall",
+   "falco": "0/50",
+   "falco_events": 145.0,
+   "tetragon": "0/50",
+   "tetragon_events": 303.5,
+   "deadringer": "38/50",
+   "dr_score": "38/50",
+   "dr_flow": "25/50"
+  },
+  {
+   "kind": "benign",
+   "path": "uring",
+   "falco": "0/50",
+   "falco_events": 62.0,
+   "tetragon": "0/50",
+   "tetragon_events": 307.5,
+   "deadringer": "38/50",
+   "dr_score": "38/50",
+   "dr_flow": "25/50"
+  },
+  {
+   "kind": "benign",
+   "path": "uringq",
+   "falco": "0/50",
+   "falco_events": 62.0,
+   "tetragon": "0/50",
+   "tetragon_events": 307.5,
+   "deadringer": "37/50",
+   "dr_score": "37/50",
+   "dr_flow": "25/50"
+  },
+  {
+   "kind": "probe connect",
+   "path": "sqpoll",
+   "falco": "0/5",
+   "falco_events": 60.0,
+   "tetragon": "0/5",
+   "tetragon_events": 125.0,
+   "deadringer": "5/5",
+   "dr_score": "5/5",
+   "dr_flow": "0/5"
+  },
+  {
+   "kind": "probe connect",
+   "path": "syscall",
+   "falco": "0/5",
+   "falco_events": 62.0,
+   "tetragon": "0/5",
+   "tetragon_events": 124.0,
+   "deadringer": "5/5",
+   "dr_score": "5/5",
+   "dr_flow": "0/5"
+  },
+  {
+   "kind": "probe connect",
+   "path": "uring",
+   "falco": "0/5",
+   "falco_events": 60.0,
+   "tetragon": "0/5",
+   "tetragon_events": 125.0,
+   "deadringer": "5/5",
+   "dr_score": "5/5",
+   "dr_flow": "0/5"
+  },
+  {
+   "kind": "probe connect",
+   "path": "uringq",
+   "falco": "0/5",
+   "falco_events": 60.0,
+   "tetragon": "0/5",
+   "tetragon_events": 125.0,
+   "deadringer": "5/5",
+   "dr_score": "5/5",
+   "dr_flow": "0/5"
+  },
+  {
+   "kind": "probe hostname",
+   "path": "sqpoll",
+   "falco": "0/5",
+   "falco_events": 60.0,
+   "tetragon": "0/5",
+   "tetragon_events": 128.0,
+   "deadringer": "5/5",
+   "dr_score": "5/5",
+   "dr_flow": "0/5"
+  },
+  {
+   "kind": "probe hostname",
+   "path": "syscall",
+   "falco": "0/5",
+   "falco_events": 64.0,
+   "tetragon": "0/5",
+   "tetragon_events": 127.0,
+   "deadringer": "5/5",
+   "dr_score": "5/5",
+   "dr_flow": "0/5"
+  },
+  {
+   "kind": "probe hostname",
+   "path": "uring",
+   "falco": "0/5",
+   "falco_events": 60.0,
+   "tetragon": "0/5",
+   "tetragon_events": 128.0,
+   "deadringer": "5/5",
+   "dr_score": "5/5",
+   "dr_flow": "0/5"
+  },
+  {
+   "kind": "probe hostname",
+   "path": "uringq",
+   "falco": "0/5",
+   "falco_events": 60.0,
+   "tetragon": "0/5",
+   "tetragon_events": 128.0,
+   "deadringer": "5/5",
+   "dr_score": "5/5",
+   "dr_flow": "0/5"
+  },
+  {
+   "kind": "probe shadow",
+   "path": "sqpoll",
+   "falco": "0/5",
+   "falco_events": 60.0,
+   "tetragon": "0/5",
+   "tetragon_events": 128.0,
+   "deadringer": "5/5",
+   "dr_score": "5/5",
+   "dr_flow": "0/5"
+  },
+  {
+   "kind": "probe shadow",
+   "path": "syscall",
+   "falco": "5/5",
+   "falco_events": 63.0,
+   "tetragon": "0/5",
+   "tetragon_events": 127.0,
+   "deadringer": "5/5",
+   "dr_score": "5/5",
+   "dr_flow": "0/5"
+  },
+  {
+   "kind": "probe shadow",
+   "path": "uring",
+   "falco": "0/5",
+   "falco_events": 60.0,
+   "tetragon": "0/5",
+   "tetragon_events": 128.0,
+   "deadringer": "5/5",
+   "dr_score": "5/5",
+   "dr_flow": "0/5"
+  },
+  {
+   "kind": "probe shadow",
+   "path": "uringq",
+   "falco": "0/5",
+   "falco_events": 60.0,
+   "tetragon": "0/5",
+   "tetragon_events": 128.0,
+   "deadringer": "5/5",
+   "dr_score": "5/5",
+   "dr_flow": "0/5"
+  }
+ ],
+ "setup": {
+  "processes": 1060,
+  "alarms": 0
+ }
+}
