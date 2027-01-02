@@ -44,6 +44,8 @@ def main(argv=None):
     c = sub.add_parser("run", help="record any program: deadringer run -- fio job.fio (root)")
     c.add_argument("-o", "--out", help="save the recording as JSON")
     c.add_argument("--sensor", choices=["tracefs", "ebpf"], default="ebpf")
+    c.add_argument("--as-watched", action="store_true", help="each process from its exec, with directory classes and byte "
+                                                             "sizes, as watch --per-process sees it (record.record_watched)")
     c.add_argument("argv", nargs="+", metavar="command")
 
     c = sub.add_parser("bench", help="measure the cost of the sensor (root)")
@@ -219,6 +221,19 @@ def main(argv=None):
         from .record import record, report
         from .sensors import SENSORS
         need_root()
+        if a.as_watched:
+            import json
+            import platform
+            from .record import record_watched
+            from .sensors import EbpfSensor
+            with EbpfSensor(programs=True, mmap=True, truncate=True, sizes=True) as s:
+                e = record_watched(s, a.argv)
+            e["kernel"] = platform.release()
+            if a.out:
+                Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+                Path(a.out).write_text(json.dumps(e))
+            print(f"{len(e['processes'])} processes, exit {e['exit']}" + (f" -> {a.out}" if a.out else ""))
+            raise SystemExit(0 if e["exit"] == 0 else 1)
         with SENSORS[a.sensor]() as s:
             e = record(s, a.argv)
         report(e, a.out)

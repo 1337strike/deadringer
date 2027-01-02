@@ -52,3 +52,37 @@ def report(e, out=None):
         with open(out, "w") as f:
             json.dump(e, f)
         print(f"recording written to {out}")
+
+
+def record_watched(sensor, argv, env=None, keep=20000):
+    """Run argv as the per-process watcher sees it (deadringer/live.py): every process of it from its exec on, with the
+    directory classes that places.py marks and, with EbpfSensor(sizes=True), byte sizes. Needs EbpfSensor(programs=True).
+
+    Returns {"argv", "exit", "sensor", "processes": [...]}, one entry per process: its program, whether it is a fork
+    that never executed anything of its own, the secret files it opened, and its episode. A watcher would raise an
+    alarm for the run if any of these processes reached its threshold.
+    """
+    import subprocess
+    import time
+    from .places import ROOTS, SECRETS, Places
+    from .processes import Processes
+    places = Places(sensor, ROOTS, SECRETS)
+    r, w = os.pipe()
+    p = subprocess.Popen(["/bin/bash", "-c", 'read -r _ <&3; exec 3<&-; exec "$@"', "bash", *argv], pass_fds=(r,),
+                         env={**os.environ, **(env or {})})
+    os.close(r)
+    t = Processes(keep=keep, min_events=1, places=places)
+    t.register([p.pid])
+    sensor.attach([p.pid])
+    os.write(w, b"go\n")
+    os.close(w)
+    while p.poll() is None:  # read as it runs, so that a long program does not fill the sensor's buffer
+        time.sleep(0.2)
+        t.add(sensor.stream())
+        places.refresh()
+    time.sleep(0.5)
+    t.add(sensor.stream())
+    procs = [*t.done, *t.live.values()]
+    out = [{"pid": q.pid, "program": q.name, "key": q.key, "forked": q.forked, "seen": q.seen,
+            "secrets": sorted(q.secrets), "episode": {**q.episode(), "path": None}} for q in procs if q.seen]
+    return {"argv": argv, "exit": p.returncode, "sensor": sensor.name, "processes": out}

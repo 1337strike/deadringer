@@ -228,9 +228,10 @@ class Tetragon:
         return []
 
 
-def run_script(exe, path, seed, label, tmp):
-    p = subprocess.Popen([exe, path, str(seed), label], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
-                         env={**os.environ, "TMPDIR": str(tmp)})
+def run_script(exe, path, seed, label, tmp, behaviour=None, adapt=None):
+    p = subprocess.Popen([exe, path, str(seed), label] + ([behaviour] if behaviour else []), stdin=subprocess.PIPE,
+                         stdout=subprocess.PIPE, text=True,
+                         env={**os.environ, "TMPDIR": str(tmp), "DEADRINGER_ADAPT": adapt or "none"})
     meta = json.loads(p.stdout.readline())
     p.stdin.write("x")
     p.stdin.close()
@@ -253,9 +254,54 @@ def wait_for(product, exe, tmp, timeout):
     return False
 
 
+PROBES = {"shadow": "/etc/shadow", "hostname": "/etc/hostname", "connect": "connect"}
+
+
+def plan(n, first_seed, train_share, levels=(), probes=0):
+    """The scripts of a run, in order: (seed, path, label, behaviour, level, stage). Level none as in E7b; with levels
+    (round 5 of E11) attacks that adapt, as in experiments/adaptive.py; with probes, programs that connect and read
+    /etc/shadow, /etc/hostname or nothing, and send what they read."""
+    cut, out = first_seed + int(n * train_share), []
+    for seed in range(first_seed, first_seed + n):
+        stage = "train" if seed < cut else "test"
+        for label in ("benign", "attack"):
+            out += [(seed, p, label, None, "none", stage) for p in PATHS]
+        for lv in levels:
+            fam = "wipe" if lv == "truncate" else ATTACKS[seed % len(ATTACKS)]
+            out += [(seed, p, "attack", fam, lv, "extra") for p in PATHS]
+    for i in range(probes):
+        out += [(first_seed + i, p, "probe", k, "none", "extra") for p in PATHS for k in PROBES]
+    return out
+
+
+def record_deadringer(out, scripts):
+    """The same scripts recorded the way deadringer's per-process watcher sees them (collect.FromExec, byte sizes)."""
+    from deadringer.collect import FromExec, need_root
+    from deadringer.sensors import EbpfSensor
+    need_root()
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with EbpfSensor(programs=True, mmap=True, truncate=True, sizes=True) as s, gzip.open(out, "wt") as f:
+        rec = FromExec(s)
+        f.write(json.dumps({"meta": {"product": "deadringer", "kernel": platform.release(), "scripts": len(scripts)}}) + "\n")
+        try:
+            for k, (seed, p, label, beh, lv, stage) in enumerate(scripts, 1):
+                b = PROBES[beh] if label == "probe" else beh
+                for e in rec.record(p, seed, label, behaviour=b, adapt=lv):
+                    f.write(json.dumps({"seed": seed, "level": lv, "kind": beh, "stage": stage, "probe": label == "probe", **e}) + "\n")
+                if k % 200 == 0:
+                    print(f"  {k}/{len(scripts)}", flush=True)
+        finally:
+            rec.close()
+    print(f"-> {out}")
+
+
 def record(which, out, n, first_seed, train_share, a):
     from deadringer.collect import need_root
     need_root()
+    scripts = plan(n, first_seed, train_share, a.levels, a.probes)
+    if which == "deadringer":
+        return record_deadringer(out, scripts)
     exe = str(Path("build/workload").resolve())
     if which == "falco":
         prod = Falco(a.falco, a.falco_rules, a.falco_extra)
@@ -271,18 +317,16 @@ def record(which, out, n, first_seed, train_share, a):
                     if which == "tetragon" else (prod.dir / "falco.err").read_text()[-1500:])
             prod.stop()
             raise SystemExit(f"{which} did not report a canary script within {a.ready:g} s\n{hint}")
-        print(f"{which} sees the workload; {n * 2 * len(PATHS)} scripts")
+        print(f"{which} sees the workload; {len(scripts)} scripts")
         runs, t0 = [], time.time()
-        cut = first_seed + int(n * train_share)
-        for k, seed in enumerate(range(first_seed, first_seed + n)):
-            for label in ("benign", "attack"):
-                for p in PATHS:
-                    pid, seg = run_script(exe, p, seed, label, tmp)
-                    time.sleep(a.pace)
-                    runs.append({"seed": seed, "path": p, "label": int(label == "attack"), "segments": seg,
-                                 "pid": pid, "stage": "train" if seed < cut else "test"})
-            if (k + 1) % 25 == 0:
-                print(f"  {k + 1}/{n} seeds, {(time.time() - t0) / (k + 1) * (n - k - 1) / 60:.1f} min left", flush=True)
+        for k, (seed, p, label, beh, lv, stage) in enumerate(scripts):
+            pid, seg = run_script(exe, p, seed, label, tmp, PROBES[beh] if label == "probe" else beh, lv)
+            time.sleep(a.pace)
+            runs.append({"seed": seed, "path": p, "label": int(label == "attack"), "segments": seg, "pid": pid,
+                         "stage": stage, "level": lv, "kind": beh, "probe": label == "probe"})
+            if (k + 1) % 200 == 0:
+                print(f"  {k + 1}/{len(scripts)} scripts, {(time.time() - t0) / (k + 1) * (len(scripts) - k - 1) / 60:.1f} "
+                      "min left", flush=True)
         time.sleep(a.settle)
         lines = prod.lines()
     finally:
@@ -381,15 +425,82 @@ def score(files, out):
     print(f"\nwritten to {out}")
 
 
+def _rows(f):
+    with gzip.open(f, "rt") as g:
+        rows = [json.loads(x) for x in g]
+    return rows[0]["meta"], rows[1:]
+
+
+def kind_of(r):
+    if r.get("probe"):
+        return f"probe {r['kind']}"
+    if not r["label"]:
+        return "benign"
+    return "attack" if r.get("level", "none") == "none" else f"attack {r['level']}"
+
+
+def compare(products, ours, model, out):
+    """Round 5 of E11: on the same scripts, what each product's default rules alert on and how many file and network
+    events it sees, beside deadringer's alarms (the script's own process at the model's threshold, or the secret-file
+    rule). One row per kind of script and path."""
+    from deadringer.model import load, score as mscore
+    table = {}
+    for f in products:
+        meta, runs = _rows(f)
+        prod = meta["product"]
+        for r in runs:
+            k = (kind_of(r), r["path"])
+            c = table.setdefault(k, {})
+            c.setdefault(f"{prod}_n", 0)
+            c[f"{prod}_n"] += 1
+            c[f"{prod}_alerted"] = c.get(f"{prod}_alerted", 0) + bool(r["alerts"])
+            c.setdefault(f"{prod}_file_net", []).append(sum(map(file_net, r["tokens"])))
+    m = load(model)
+    t = m.get("threshold") or 0.5
+    meta, eps = _rows(ours)
+    run = [e for e in eps if not e.get("setup")]
+    sc = mscore(m, run, t)[0]
+    for e, s in zip(run, sc):
+        k = (kind_of(e), e["path"])
+        c = table.setdefault(k, {})
+        c["deadringer_n"] = c.get("deadringer_n", 0) + 1
+        hit = s >= t or (bool(m.get("secrets")) and bool(e.get("secrets")))
+        c["deadringer_alerted"] = c.get("deadringer_alerted", 0) + bool(hit)
+        c["deadringer_secret"] = c.get("deadringer_secret", 0) + bool(e.get("secrets"))
+    setup = [e for e in eps if e.get("setup")]
+    ss = mscore(m, setup, t)[0] if setup else []
+    rows = []
+    for (kind, path), c in sorted(table.items()):
+        row = {"kind": kind, "path": path}
+        for prod in ("falco", "tetragon", "deadringer"):
+            if f"{prod}_n" in c:
+                row[f"{prod}"] = f"{c[prod + '_alerted']}/{c[prod + '_n']}"
+            if f"{prod}_file_net" in c:
+                row[f"{prod}_events"] = float(np.median(c[prod + "_file_net"]))
+        rows.append(row)
+    res = {"model": str(model), "threshold": t, "rows": rows,
+           "setup": {"processes": len(setup), "alarms": int(sum(x >= t for x in ss))}}
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    Path(out).write_text(json.dumps(res, indent=1))
+    cols = ["kind", "path", "falco", "falco_events", "tetragon_events", "deadringer"]
+    print(" ".join(f"{c:>16}" for c in cols))
+    for r in rows:
+        print(" ".join(f"{str(r.get(c, '')):>16}" for c in cols))
+    print(f"setup processes: {res['setup']}\nwritten to {out}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("record", help="run the scripts with a product watching (root)")
-    c.add_argument("product", choices=["falco", "tetragon"])
+    c.add_argument("product", choices=["falco", "tetragon", "deadringer"])
     c.add_argument("-o", "--out", required=True)
     c.add_argument("-n", type=int, default=150, help="seeds (one benign and one attack script each, every path)")
     c.add_argument("--first-seed", type=int, default=1100001)
     c.add_argument("--train-share", type=float, default=0.6)
+    c.add_argument("--levels", nargs="*", default=[], choices=["slow", "mimic", "both", "mmap", "truncate"],
+                   help="attacks that adapt, besides level none (round 5 of E11)")
+    c.add_argument("--probes", type=int, default=0, help="of each kind (/etc/shadow, /etc/hostname, connect) on each path")
     c.add_argument("--settle", type=float, default=5.0, help="seconds to wait for the last events")
     c.add_argument("--pace", type=float, default=0.2, help="seconds between scripts")
     c.add_argument("--ready", type=float, default=120.0, help="seconds to wait for the product to see the workload")
@@ -401,6 +512,11 @@ def main():
     c = sub.add_parser("score", help="judge the products' telemetry")
     c.add_argument("files", nargs="+")
     c.add_argument("-o", "--out", default="results/products.json")
+    c = sub.add_parser("compare", help="round 5: products and deadringer on the same scripts, by kind and path")
+    c.add_argument("products", nargs="+", help="recordings of falco and tetragon")
+    c.add_argument("--ours", required=True, help="the same scripts recorded by `record deadringer`")
+    c.add_argument("-m", "--model", required=True)
+    c.add_argument("-o", "--out", default="results/products_r5.json")
     a = p.parse_args()
     if a.cmd == "record":
         missing = [r for r in a.falco_rules if not Path(r).exists()]
@@ -408,6 +524,8 @@ def main():
         if a.product == "falco" and missing:
             print("note: default rules not found (" + ", ".join(missing) + "); only the tap rule is loaded")
         record(a.product, a.out, a.n, a.first_seed, a.train_share, a)
+    elif a.cmd == "compare":
+        compare(a.products, a.ours, a.model, a.out)
     else:
         score(a.files, a.out)
 
