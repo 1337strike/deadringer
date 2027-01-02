@@ -24,7 +24,7 @@ SERVERS=${SERVERS:-experiments/r6_servers}
 ENFORCE=${ENFORCE:?set ENFORCE=none or ENFORCE=watched}
 DOC=${DOC:-/home/lab/notes.txt}
 MODEL=${MODEL:-models/r6/detector.joblib}
-CONDS="shadow hostname document empty"
+CONDS=${CONDS:-"shadow hostname document empty"}  # Curing without a server-document: CONDS="shadow hostname empty" (a deviation)
 OUT=results/r6_${TOOL}_$ENFORCE
 case $ENFORCE in none) ENF=() ;; watched) ENF=(--enforce watched) ;; *) echo "ENFORCE must be none or watched"; exit 1 ;; esac
 export DOC
