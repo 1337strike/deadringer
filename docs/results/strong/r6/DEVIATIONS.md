@@ -17,3 +17,9 @@ Each written when it happened, before the results it touches were seen.
    links), so allowing `head` allowed `cat`. Prediction 8 failed on this kernel. It is a limit of an allow list by
    executable, not of the refusal: every other check passed there, the four paths in each mode included. On hosts
    whose base tools are one binary (uutils, busybox) `--enforce all` cannot tell them apart.
+4. **The family list grew** (found 2 January 2027, 21:10, during round 7's work, before the soak's results): round 6
+   added `agent` to `collect.ATTACKS`, which other experiments read too. The round-6 soak (T5, started 20:45) draws
+   its attack scripts from that list, so its attacks rotate over six families, `agent` among them, not five as in
+   round 4. Experiments on older recordings (cross_machine, paper, rules, watch_eval) now use `ATTACKS_R1`, the
+   original five (commit on round6 and round7). The same check found that `Processes.add` failed on events without a
+   place (a test case only; every sensor gives one).
