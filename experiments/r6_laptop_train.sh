@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Round 6 of E11: training recordings on the laptop (the round-6 workload: agent family and benign report).
 # From the repo, on branch round6:   bash experiments/r6_laptop_train.sh
-# It asks for sudo, skips sets that exist, and packs them as ~/r6_laptop.tar.gz at the end.
+# It asks for sudo, skips sets that exist, and packs them as ~/r6_laptop.tar.gz at the end. Progress:
+#   tail -f data/r6_laptop_agent.jsonl.gz.log   (in a second terminal; one line per 200 recordings)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=${PY:-$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)}
@@ -12,7 +13,11 @@ rec() {  # FILE ARGS...
   local f=$1; shift
   [ -s "$f" ] && { echo "have $f"; return; }
   echo "== $f"
-  sudo "$PY" -W ignore "${R[@]}" "$@" -o "$f.part.gz" 2>&1 | grep -E "recordings|min left|->" | tail -3
+  # everything goes to a log; a failure shows its end, instead of being filtered away
+  if ! sudo "$PY" -W ignore "${R[@]}" "$@" -o "$f.part.gz" > "$f.log" 2>&1; then
+    echo "FAILED, the end of $f.log:"; tail -25 "$f.log"; exit 1
+  fi
+  grep -E "recordings|->" "$f.log" | tail -2
   sudo chown "$(id -u):$(id -g)" "$f.part.gz"
   mv "$f.part.gz" "$f"
 }

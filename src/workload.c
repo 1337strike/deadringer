@@ -946,8 +946,9 @@ static void b_report(void) {
     int k = ri(1, 2);
     net_open();
     begin();
+    struct item *t = item(); // one item: each answer is awaited before the next report (two items would run at once
+                             // on the queued paths, and the sink answers two requests that arrive together once)
     for (int i = 0; i < k; i++) {
-        struct item *t = item();
         add(t, OPEN_R, 0, 0, 0, "conf/%d", ri(0, 7));
         add(t, READ, 0, 1024, 0, 0);
         add(t, CLOSE, 0, 0, 0, 0);
