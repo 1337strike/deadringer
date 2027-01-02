@@ -50,7 +50,7 @@ TWINS = {"exfil": "sync", "beacon": "fetch"}  # at mimic: the benign behaviour w
 
 
 def record(out, n, n_train, first_seed, train_seed, paths, levels=LEVELS, mmap=False, truncate=False, from_exec=False,
-           stage_name="test", sizes=False, family=None, benign=None):
+           stage_name="test", sizes=False, family=None, benign=None, benign_only=False):
     from deadringer.collect import FromExec, episode, need_root
     from deadringer.sensors import EbpfSensor, LostEvents
     need_root()
@@ -58,6 +58,9 @@ def record(out, n, n_train, first_seed, train_seed, paths, levels=LEVELS, mmap=F
     for stage, s0, k in ((stage_name, first_seed, n), ("train", train_seed, n_train)):
         for seed in range(s0, s0 + k):
             fam = family or ATTACKS[seed % len(ATTACKS)]
+            if benign_only:  # round 7: calibration on a host needs its benign scripts alone
+                plan += [(stage, seed, p, "benign", benign, "none") for p in paths]
+                continue
             for p in paths:
                 if s0 == first_seed:
                     plan.append((stage, seed, p, "benign", benign, "none"))
@@ -273,6 +276,7 @@ def main():
     c.add_argument("--family", choices=ATTACKS + [x + "-only" for x in ATTACKS],
                    help="every attack of this family (default: by seed); FAMILY-only: the process does nothing else")
     c.add_argument("--benign", help="every benign script has one segment of this behaviour, such as report")
+    c.add_argument("--benign-only", action="store_true", help="record the benign scripts only (calibration on a host)")
     c = sub.add_parser("score", help="judge saved models on the recordings")
     c.add_argument("data")
     c.add_argument("-m", "--models", nargs="+", required=True)
@@ -284,7 +288,7 @@ def main():
     a = p.parse_args()
     if a.cmd == "record":
         record(a.out, a.n, a.n_train, a.first_seed, a.train_seed, a.paths, a.levels, a.mmap, a.truncate, a.from_exec,
-               a.stage, a.sizes, a.family, a.benign)
+               a.stage, a.sizes, a.family, a.benign, a.benign_only)
     else:
         score(a.data, a.models, a.out, a.fpr, a.retrain, a.train_data, a.against)
 
