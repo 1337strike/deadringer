@@ -69,7 +69,7 @@ def report(out, hours):
         own = name.startswith("own-")
         k = sum(r["alarm"] for r in w)
         pc = rows(out / f"inject_{name}.jsonl")
-        hits, y, top, sink, kinds, found = {}, [], [], 0, [], 0
+        hits, y, top, sink, kinds, found, flow_hits = {}, [], [], 0, [], 0, {}
         for i in inj:  # the script's own window(s): any that overlaps its run
             near = [r for r in pc if r["time"] >= i["start"] and r["time"] - i["interval"] - 0.5 <= i["end"]]
             if own:  # only what the script's own process did counts, not an alarm on another one
@@ -77,6 +77,12 @@ def report(out, hours):
                 mine = [(s, t) for s, t, f in seen if not f]
                 sink += any(s >= t for s, t, f in seen if f)
                 a = [int(s >= t) for s, t in mine] + [1 for r in near for _, prog, _, _ in r.get("secrets", []) if prog == SCRIPT]
+                # round 6: the rule on user files sent out by a program calibration did not see do so, counted apart too
+                fl = [1 for r in near for _, prog, _, _ in r.get("flows", []) if prog == SCRIPT]
+                flow_hits.setdefault(f"{i['label']}{'' if i.get('level', 'none') == 'none' else '-' + i['level']}", [0, 0])
+                flow_hits[f"{i['label']}{'' if i.get('level', 'none') == 'none' else '-' + i['level']}"][0] += bool(fl)
+                flow_hits[f"{i['label']}{'' if i.get('level', 'none') == 'none' else '-' + i['level']}"][1] += 1
+                a += fl
                 top.append(max([s for s, _ in mine], default=0.0))
                 found += bool(mine or any(prog == SCRIPT for r in near for _, prog, _, _ in r.get("secrets", [])))
             else:
@@ -113,7 +119,9 @@ def report(out, hours):
                      "alarmed_by_kind": {q: f"{a}/{n}" for q, (a, n) in sorted(by_kind.items())}, "auc_by_level": level_auc,
                      "false_alarms_by_program": blame, "alarms_on_sink": sink, "scripts_seen": f"{found}/{len(inj)}",
                      "procs_first": p[:5], "procs_last": p[-5:], "sensor_went_blind": blind(p),
-                     "alarmed_with_script": {q: f"{a}/{n}" for q, (a, n) in sorted(hits.items())}}
+                     "alarmed_with_script": {q: f"{a}/{n}" for q, (a, n) in sorted(hits.items())},
+                     "flagged_by_flow_rule": {q: f"{a}/{n}" for q, (a, n) in sorted(flow_hits.items())},
+                     "flow_alarms_in_normal_work": sum(bool(r.get("flows")) for r in w)}
         print(f"{name}: {k} false alarms in {hours:g} h = {k / hours:.1f}/h {[round(x, 1) for x in res[name]['ci95']]}, "
               f"{'SENSOR WENT BLIND, DISCARD' if res[name]['sensor_went_blind'] else 'sensor saw the work throughout'}")
         if found < len(inj):
