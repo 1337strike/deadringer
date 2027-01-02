@@ -66,5 +66,5 @@ The Falco log of this recording was still in the guest's `/tmp/deadringer-falco.
 `products/SHA256SUMS`, 278,101 events as when recorded). A first re-join, by time alone with one second of slack, put
 four of the five alerts on the script before (the `connect` probe on uringq) and one on an attack: the scripts ran about
 half a second apart. It was read, found wrong against the alerts' own command lines, and replaced by the join above
-before predictions 4 and 6 were judged; both joins' tables are kept (`products/products_r5_rejoined.json` is the second).
+before predictions 4 and 6 were judged; its table was overwritten by the second (`products/products_r5_rejoined.json`); what it assigned is written here: `connect` probe on uringq for seeds 8100001 to 8100004 and the wipe attack on syscall for seed 8100050.
 The re-joined recording is `r5_falco_rejoined.jsonl.gz`.
