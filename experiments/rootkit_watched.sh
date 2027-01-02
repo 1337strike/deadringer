@@ -24,17 +24,33 @@ case $TOOL in
     PORT=8888
     for c in shadow hostname empty; do [ -x "$CURING/build/server-$c" ] || { echo "missing $CURING/build/server-$c"; exit 1; }; done
     [ -x "$CURING/build/client" ] || { echo "missing $CURING/build/client"; exit 1; }
-    server() { (cd "$CURING" && exec "./build/server-$1"); }
+    PER_RUN=0   # one server per block of five runs, as before
     client=(timeout 6 bash -c "cd $CURING && exec ./build/client") ;;
   ringreaper)
     PORT=4443
     [ -x "$AGENT" ] || { echo "missing the agent: set AGENT=/path/to/agent"; exit 1; }
     for c in shadow hostname empty; do [ -f "$SERVERS/server_$c.py" ] || { echo "missing $SERVERS/server_$c.py"; exit 1; }; done
-    server() { exec python3 -u "$SERVERS/server_$1.py"; }
+    PER_RUN=1   # each server answers one agent and exits
     client=(timeout 6 "$AGENT") ;;
   *) echo "TOOL must be curing or ringreaper"; exit 1 ;;
 esac
-if ss -ltn | grep -q ":$PORT "; then echo "port $PORT is already in use: stop the old server first"; exit 1; fi
+if ss -ltn | grep -q ":$PORT "; then echo "port $PORT is already in use: stop the old server first (sudo ss -ltnp | grep $PORT)"; exit 1; fi
+srv=
+start_server() {  # $1 condition, $2 log; started directly (no function subshell) so that $! is the server itself
+  if [ "$TOOL" = curing ]; then
+    (cd "$CURING" && exec "./build/server-$1") >> "$2" 2>&1 &
+  else
+    python3 -u "$SERVERS/server_$1.py" >> "$2" 2>&1 &
+  fi
+  srv=$!
+}
+stop_server() {  # always succeeds, so that set -e does not end the run when no server is left
+  if [ -n "$srv" ]; then kill "$srv" 2>/dev/null || true; wait "$srv" 2>/dev/null || true; fi
+  srv=
+  return 0
+}
+trap stop_server EXIT
+wait_free() { for _ in $(seq 50); do ss -ltn | grep -q ":$PORT " || return 0; sleep 0.2; done; echo "port $PORT still in use"; exit 1; }
 mkdir -p "$OUT/recordings" "$OUT/server_logs"
 sha256sum build/sensor models/r4/mean-profile-cal.joblib 2>/dev/null > "$OUT/binaries.sha256" || true
 uname -r > "$OUT/kernel"
@@ -44,18 +60,24 @@ n=0
 for b in $(seq "$BLOCKS"); do
   for c in shadow hostname empty; do
     log="$OUT/server_logs/$c-block$b.log"
-    server "$c" > "$log" 2>&1 &
-    srv=$!
-    sleep 2
-    kill -0 "$srv" 2>/dev/null || { echo "the $c server did not start, see $log"; cat "$log"; exit 1; }
+    : > "$log"
+    if [ "$PER_RUN" = 0 ]; then
+      wait_free; start_server "$c" "$log"; sleep 2
+      kill -0 "$srv" 2>/dev/null || { echo "the $c server did not start, see $log"; cat "$log"; exit 1; }
+    fi
     for i in $(seq "$RUNS_PER_BLOCK"); do
       n=$((n + 1))
       f="$OUT/recordings/$c-$(printf %02d "$n").json"
+      if [ "$PER_RUN" = 1 ]; then
+        wait_free; start_server "$c" "$log"; sleep 1
+        kill -0 "$srv" 2>/dev/null || { echo "the $c server did not start, see $log"; cat "$log"; exit 1; }
+      fi
       .venv/bin/python -m deadringer run --as-watched -o "$f" -- "${client[@]}" || true
       echo "$c,$n,$f,$log" >> "$OUT/runs.csv"
+      [ "$PER_RUN" = 1 ] && stop_server
       sleep 1
     done
-    kill "$srv" 2>/dev/null; wait "$srv" 2>/dev/null || true
+    stop_server
   done
 done
 sha256sum "$OUT"/recordings/*.json "$OUT"/server_logs/*.log > "$OUT/SHA256SUMS"
