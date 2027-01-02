@@ -509,7 +509,7 @@ def compare(products, ours, model, out):
     events it sees, beside deadringer's alarms (the script's own process at the model's threshold, or the secret-file
     rule). One row per kind of script and path."""
     from deadringer.model import load, score as mscore
-    from deadringer.processes import user_flow
+    from deadringer.processes import model_flow
     table = {}
     for f in products:
         meta, runs = _rows(f)
@@ -535,7 +535,7 @@ def compare(products, ours, model, out):
         c["deadringer_secret"] = c.get("deadringer_secret", 0) + bool(e.get("secrets"))
         c["deadringer_score"] = c.get("deadringer_score", 0) + bool(s >= t)
         # round 6: the flow rule, for a program that calibration did not see send user files; reported apart
-        c["deadringer_flow"] = c.get("deadringer_flow", 0) + bool(m.get("flows") and user_flow(e))
+        c["deadringer_flow"] = c.get("deadringer_flow", 0) + bool(model_flow(m, e))
     setup = [e for e in eps if e.get("setup")]
     ss = mscore(m, setup, t)[0] if setup else []
     rows = []

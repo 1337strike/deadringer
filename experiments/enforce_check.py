@@ -4,6 +4,8 @@ A file marked secret and one beside it. For each mode:
   watched  the workload's probe, watched, opens each file on the four paths; cat, not watched, opens the secret
   all      the same, with nobody watched; cat is not allowed, head is
   audit    as all, but nothing is refused
+Round 7 adds: two names of one file (a multi-call binary, as uutils and busybox are), of which only one is allowed
+under `all`; and `kill`, under which a process refused a secret file is killed.
 Prints one line per check and a JSON summary; exits 1 if any check fails.
 """
 
@@ -83,6 +85,32 @@ def main():
                 check("all: cat reads the plain file", opens(shutil.which("cat"), str(plain)))
             else:
                 check("audit: cat reads the secret (only reported)", cat_ok)
+    # round 7: one file under two names, as a multi-call binary; only one name allowed
+    two = d / "bin"
+    two.mkdir()
+    shutil.copy(shutil.which("cat"), two / "allowed-cat")
+    os.link(two / "allowed-cat", two / "other-cat")
+    with EbpfSensor(enforce="all") as s:
+        s.mark(1, str(secret), True)
+        check("all: the allowed name of a two-name file", s.allow(str(two / "allowed-cat")))
+        check("all: the allowed name reads the secret", opens(str(two / "allowed-cat"), str(secret)))
+        check("all: the other name of the same file cannot", not opens(str(two / "other-cat"), str(secret)))
+    # round 7: kill
+    with EbpfSensor(enforce="watched", kill=True) as s:
+        s.mark(1, str(secret), True)
+        for path in PATHS:
+            p = subprocess.Popen([WORKLOAD, path, "1", "probe", str(secret)], stdin=subprocess.PIPE,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                 env={**os.environ, "TMPDIR": tempfile.gettempdir()})
+            meta = json.loads(p.stdout.readline())
+            s.start(p.pid)
+            p.stdin.write("x")
+            p.stdin.close()
+            rc = p.wait(30)
+            shutil.rmtree(meta["dir"], ignore_errors=True)
+            check(f"kill: {path} probe of the secret file is killed (exit {rc})", rc == -9)
+        pid = probe(s, "syscall", str(plain), watch=True)
+        check("kill: a probe of the plain file is not", not [x for x in s.stream() if x[0] == pid and x[1] == "blocked"])
     shutil.rmtree(d, ignore_errors=True)
     print(json.dumps({"kernel": os.uname().release, "checks": len(checks), "failed": fails}))
     sys.exit(1 if fails else 0)

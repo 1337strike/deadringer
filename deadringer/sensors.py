@@ -108,24 +108,26 @@ class EbpfSensor:
 
     name = "ebpf"
 
-    def __init__(self, binary="build/sensor", mmap=False, truncate=False, programs=False, sizes=False, enforce=None):
+    def __init__(self, binary="build/sensor", mmap=False, truncate=False, programs=False, sizes=False, enforce=None,
+                 kill=False):
         """mmap: also record file mappings; truncate: also record truncation. Off by default,
         because recordings with and without these hooks have different tokens and must not be mixed.
         programs: also report which program each process runs; stream() then hands out both.
         sizes: also record how many bytes each file read or write asks for and each send gives.
         enforce: refuse opens of secret files in the kernel: "watched" (to recorded processes), "all" (to every
         program not allowed with allow()), or "audit" (as "all", but only report); stream() reports each refusal
-        as "blocked", for any process. Recordings are the same with or without it, but for what it refuses."""
+        as "blocked", for any process. Recordings are the same with or without it, but for what it refuses.
+        kill: with enforce "watched" or "all", also kill each process that it refuses a secret file (round 7)."""
         if enforce not in (None, "watched", "all", "audit"):
             raise ValueError(f"enforce: {enforce!r}")
         self.binary, self.mmap, self.truncate, self.programs, self.sizes = binary, mmap, truncate, programs, sizes
-        self.enforce = enforce
+        self.enforce, self.kill = enforce, kill
 
     def __enter__(self):
         self.p = subprocess.Popen([self.binary] + (["mmap"] if self.mmap else []) + (["truncate"] if self.truncate else [])
                                   + (["programs"] if self.programs else []) + (["sizes"] if self.sizes else [])
                                   + ([{"watched": "enforce", "all": "enforce-all", "audit": "audit-all"}[self.enforce]]
-                                     if self.enforce else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                                     if self.enforce else []) + (["kill"] if self.kill else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         if self.p.stdout.readline().strip() != "ready":
             raise RuntimeError("eBPF sensor did not start (see the message above)")
         return self

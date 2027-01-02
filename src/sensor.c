@@ -11,7 +11,8 @@
 //   aPATH  with "sensor enforce-all" or "audit-all": the executable PATH may open secret files (reply: "ok"/"no")
 // "sensor mmap" also loads the hook on file mappings, "sensor truncate" those on truncation;
 // "sensor enforce" refuses opens of secret files to watched processes, "enforce-all" to every program not allowed
-// with "a", "audit-all" only reports what "enforce-all" would refuse;
+// with "a" (by the path it is executed by, and by file), "audit-all" only reports what "enforce-all" would refuse;
+// "sensor kill" with an enforce mode also kills a process that it refuses a secret file (round 7);
 // "sensor programs" also reports forks and which program each process executes (SRC_PROGRAM);
 // they can be combined (see src/bpf/sensor.bpf.c).
 #define _GNU_SOURCE // O_PATH
@@ -58,6 +59,14 @@ static void clear_targets(int map) {
         bpf_map_delete_elem(map, &pid);
 }
 
+// FNV-1a of a path, as the kernel side computes it (sensor.bpf.c: fnv)
+static unsigned long long fnv(const char *p) {
+    unsigned long long h = 14695981039346656037ULL;
+    for (int i = 0; p[i] && i < 256; i++)
+        h = (h ^ (unsigned char)p[i]) * 1099511628211ULL;
+    return h;
+}
+
 static int held[4096], nheld;
 
 // Hold the file open, so that its inode keeps its address, and let the getattr hook note that address:
@@ -87,7 +96,7 @@ static void unmark(int map) {
 }
 
 int main(int argc, char **argv) {
-    int maps = 0, cuts = 0, names = 0, bytes = 0, guard = 0;
+    int maps = 0, cuts = 0, names = 0, bytes = 0, guard = 0, kill = 0;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "mmap"))
             maps = 1;
@@ -103,8 +112,10 @@ int main(int argc, char **argv) {
             guard = 2;
         else if (!strcmp(argv[i], "audit-all"))
             guard = 3;
+        else if (!strcmp(argv[i], "kill"))
+            kill = 1;
         else {
-            fprintf(stderr, "usage: %s [mmap] [truncate] [programs] [sizes] [enforce|enforce-all|audit-all]\n", argv[0]);
+            fprintf(stderr, "usage: %s [mmap] [truncate] [programs] [sizes] [enforce|enforce-all|audit-all] [kill]\n", argv[0]);
             return 2;
         }
     }
@@ -119,6 +130,8 @@ int main(int argc, char **argv) {
         bpf_program__set_autoload(s->progs.on_rw_verify_area, bytes);
         s->rodata->sizes = bytes;
         s->rodata->enforce = guard;
+        s->rodata->kill_refused = kill;
+        bpf_program__set_autoload(s->progs.on_exec_trust, guard >= 2);
     }
     if (!s || sensor_bpf__load(s)) {
         fprintf(stderr, "sensor: load failed: %s (root? BTF? kernel >= 6.0?)\n", strerror(errno));
@@ -163,10 +176,18 @@ int main(int argc, char **argv) {
             }
             printf(mark(s, m, path) ? "ok\n" : "no\n");
         } else if (line[0] == 'a') {
-            char *path = line + 1;
+            char *path = line + 1, real[4096];
             path[strcspn(path, "\n")] = 0;
             while (*path == ' ')
                 path++;
+            // by path (round 7): as written, and where its links lead; and by file, for processes already running
+            unsigned char one = 1;
+            unsigned long long h = fnv(path);
+            bpf_map_update_elem(bpf_map__fd(s->maps.allow_path), &h, &one, BPF_ANY);
+            if (realpath(path, real)) {
+                h = fnv(real);
+                bpf_map_update_elem(bpf_map__fd(s->maps.allow_path), &h, &one, BPF_ANY);
+            }
             printf(mark(s, 0, path) ? "ok\n" : "no\n");
         } else if (line[0] == 'u') {
             unmark(marks);

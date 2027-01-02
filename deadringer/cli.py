@@ -22,6 +22,13 @@ def _enforce_options(c):
                         "(default: deadringer/allow.txt)")
 
 
+def _respond_options(c, with_model=False):
+    c.add_argument("--respond", choices=["none", "kill"], default="none",
+                   help="kill: kill each process at its first alarm (score, secret file, flow rule), not only report it")
+    if with_model:
+        c.add_argument("-m", "--model", help="with --respond kill: the model that judges (run --as-watched)")
+
+
 def _allow(s, a):
     import glob
     if a.enforce not in ("all", "audit"):
@@ -72,6 +79,7 @@ def main(argv=None):
     c.add_argument("--as-watched", action="store_true", help="each process from its exec, with directory classes and byte "
                                                              "sizes, as watch --per-process sees it (record.record_watched)")
     _enforce_options(c)
+    _respond_options(c, with_model=True)
     c.add_argument("argv", nargs="+", metavar="command")
 
     c = sub.add_parser("bench", help="measure the cost of the sensor (root)")
@@ -107,6 +115,7 @@ def main(argv=None):
     c.add_argument("--per-process", action="store_true", help="judge each process on its own, for a busy host")
     _place_options(c)
     _enforce_options(c)
+    _respond_options(c)
 
     c = sub.add_parser("calibrate", help="set a model's alarm threshold from normal work on this host")
     c.add_argument("-m", "--model", required=True)
@@ -168,11 +177,12 @@ def main(argv=None):
         m = load(a.model)
         print(describe(m))
         per = a.cmd == "watch" and a.per_process
-        with EbpfSensor(programs=per, enforce=getattr(a, "enforce", None), **hooks(m)) as s:
+        with EbpfSensor(programs=per, enforce=getattr(a, "enforce", None),
+                        kill=getattr(a, "respond", "none") == "kill" and bool(getattr(a, "enforce", None)), **hooks(m)) as s:
             if a.cmd == "watch":
                 _allow(s, a)
                 from .live import watch, watch_processes
-                more = dict(place=a.place, secret=a.secret) if per else {}
+                more = dict(place=a.place, secret=a.secret, respond=a.respond) if per else {}
                 (watch_processes if per else watch)(s, m, a.pid, a.interval, a.threshold, a.log, a.windows, a.min_events, **more)
                 return
             from .record import record, report
@@ -254,9 +264,14 @@ def main(argv=None):
             import platform
             from .record import record_watched
             from .sensors import EbpfSensor
-            with EbpfSensor(programs=True, mmap=True, truncate=True, sizes=True, enforce=a.enforce) as s:
+            from .model import load
+            rm = load(a.model) if a.model else None
+            if a.respond == "kill" and rm is None:
+                raise SystemExit("--respond kill needs -m MODEL")
+            with EbpfSensor(programs=True, mmap=True, truncate=True, sizes=True, enforce=a.enforce,
+                            kill=a.respond == "kill" and bool(a.enforce)) as s:
                 _allow(s, a)
-                e = record_watched(s, a.argv)
+                e = record_watched(s, a.argv, model=rm, respond=a.respond if a.respond != "none" else None)
             e["enforce"] = a.enforce
             e["kernel"] = platform.release()
             if a.out:
