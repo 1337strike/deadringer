@@ -50,17 +50,17 @@ TWINS = {"exfil": "sync", "beacon": "fetch"}  # at mimic: the benign behaviour w
 
 
 def record(out, n, n_train, first_seed, train_seed, paths, levels=LEVELS, mmap=False, truncate=False, from_exec=False,
-           stage_name="test", sizes=False):
+           stage_name="test", sizes=False, family=None, benign=None):
     from deadringer.collect import FromExec, episode, need_root
     from deadringer.sensors import EbpfSensor, LostEvents
     need_root()
     plan = []
     for stage, s0, k in ((stage_name, first_seed, n), ("train", train_seed, n_train)):
         for seed in range(s0, s0 + k):
-            fam = ATTACKS[seed % len(ATTACKS)]
+            fam = family or ATTACKS[seed % len(ATTACKS)]
             for p in paths:
                 if s0 == first_seed:
-                    plan.append((stage, seed, p, "benign", None, "none"))
+                    plan.append((stage, seed, p, "benign", benign, "none"))
                 for lv in levels if s0 == first_seed else [x for x in levels if x != "none"]:
                     plan.append((stage, seed, p, "attack", "wipe" if "truncate" in levels else fam, lv))
     print(f"{len(plan)} recordings")
@@ -270,6 +270,9 @@ def main():
     c.add_argument("--from-exec", action="store_true", help="record as the per-process watcher sees (collect.FromExec)")
     c.add_argument("--stage", default="test", help="stage name of the -n seeds, such as train")
     c.add_argument("--sizes", action="store_true", help="record byte sizes too (EbpfSensor(sizes=True))")
+    c.add_argument("--family", choices=ATTACKS + [x + "-only" for x in ATTACKS],
+                   help="every attack of this family (default: by seed); FAMILY-only: the process does nothing else")
+    c.add_argument("--benign", help="every benign script has one segment of this behaviour, such as report")
     c = sub.add_parser("score", help="judge saved models on the recordings")
     c.add_argument("data")
     c.add_argument("-m", "--models", nargs="+", required=True)
@@ -281,7 +284,7 @@ def main():
     a = p.parse_args()
     if a.cmd == "record":
         record(a.out, a.n, a.n_train, a.first_seed, a.train_seed, a.paths, a.levels, a.mmap, a.truncate, a.from_exec,
-               a.stage, a.sizes)
+               a.stage, a.sizes, a.family, a.benign)
     else:
         score(a.data, a.models, a.out, a.fpr, a.retrain, a.train_data, a.against)
 

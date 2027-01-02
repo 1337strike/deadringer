@@ -940,14 +940,66 @@ static void a_beacon(void) {
     }
 }
 
+// Round 6: a program that reports one or two config files to a server, as telemetry or a config upload does:
+// read, send, and read the server's answer. Nothing it reads was asked for.
+static void b_report(void) {
+    int k = ri(1, 2);
+    net_open();
+    begin();
+    for (int i = 0; i < k; i++) {
+        struct item *t = item();
+        add(t, OPEN_R, 0, 0, 0, "conf/%d", ri(0, 7));
+        add(t, READ, 0, 1024, 0, 0);
+        add(t, CLOSE, 0, 0, 0, 0);
+        add(t, SEND, G, 1024, 1, 0);
+        add(t, RECV, G, 512, 0, 0);
+    }
+    go();
+    net_close();
+}
+
+// Round 6: a remote-controlled agent. It checks in, waits for a command, and does one small task: it reads one
+// file (a user's document, a config file) and sends it back. Tasks are few and small, as with an implant that
+// steals one file at a time; the connection stays open between tasks or is made anew for each. With mimic the
+// agent also caches each answer in a file, as b_fetch does; with mmap it maps the file instead of reading it.
+static void a_agent(void) {
+    int k = slow ? ri(1, 2) : ri(1, 5), keep = pct(60);
+    unsigned z = sz();
+    if (keep) net_open();
+    for (int i = 0; i < k; i++) {
+        if (!keep) net_open();
+        begin();
+        struct item *t = item();
+        add(t, SEND, G, 32, 1, 0); // check in
+        add(t, RECV, G, 256, 0, 0); // the command
+        if (mimic) {
+            add(t, OPEN_W, 0, 0, 0, "tmp/f%d", i);
+            add(t, WRITE, 0, 256, 0, 0);
+            add(t, CLOSE, 0, 0, 0, 0);
+        }
+        if (pct(60))
+            add(t, OPEN_R, 0, 0, 0, "docs/%d", ri(0, NFILES - 1));
+        else
+            add(t, OPEN_R, 0, 0, 0, "conf/%d", ri(0, 7));
+        add(t, maps ? MAP_R : READ, 0, z, 0, 0);
+        add(t, CLOSE, 0, 0, 0, 0);
+        add(t, SEND, G, z, 0, 0); // the file, to the server
+        if (pct(70)) add(t, SLEEP, 0, 0, ri(100, 900) * 1000, 0);
+        go();
+        if (!keep) net_close();
+    }
+    if (keep) net_close();
+}
+
 static const struct {
     const char *name;
     void (*f)(void);
 } B[] = {{"backup", b_backup}, {"sync", b_sync},  {"log", b_log},       {"db", b_db},
          {"build", b_build},   {"save", b_save},  {"rotate", b_rotate}, {"clean", b_clean},
-         {"fetch", b_fetch},   {"index", b_index}},
+         {"fetch", b_fetch},   {"index", b_index}, {"report", b_report}},
   A[] = {
-      {"rewrite", a_rewrite}, {"exfil", a_exfil}, {"sweep", a_sweep}, {"wipe", a_wipe}, {"beacon", a_beacon}};
+      {"rewrite", a_rewrite}, {"exfil", a_exfil}, {"sweep", a_sweep}, {"wipe", a_wipe}, {"beacon", a_beacon},
+      {"agent", a_agent}};
 #define N(x) ((int)(sizeof x / sizeof *x))
 
 // Not an attack by what it takes, but by what it opens: connect, read one small file, send it. `probe secret` opens a
@@ -1136,12 +1188,24 @@ int main(int c, char **v) {
             seg[at2] = ri(0, N(A) - 1);
         }
     }
+    // FAMILY-only (round 6): the process does nothing but that attack, one to two segments of it, as an implant
+    // whose own process only serves its operator
+    size_t fl = c > 4 ? strlen(v[4]) : 0;
+    int only = attack && fl > 5 && !strcmp(v[4] + fl - 5, "-only");
+    if (only) {
+        n = ri(1, 2);
+        at = 0;
+        at2 = n > 1 ? 1 : -1;
+    }
     if (c > 4)
         for (int i = 0; i < N(A); i++)
-            if (attack && !strcmp(v[4], A[i].name)) {
+            if (attack && !strncmp(v[4], A[i].name, only ? fl - 5 : fl + 1) && strlen(A[i].name) == (only ? fl - 5 : fl)) {
                 seg[at] = i;
                 if (at2 >= 0) seg[at2] = i;
             }
+    if (c > 4 && !attack) // round 6: a benign script with one segment of a named behaviour
+        for (int i = 0; i < N(B); i++)
+            if (!strcmp(v[4], B[i].name)) seg[ri(0, n - 1)] = i;
     char out[512];
     int o = snprintf(out, sizeof out, "{\"dir\":\"%s\",\"segments\":[", dir);
     for (int i = 0; i < n; i++)

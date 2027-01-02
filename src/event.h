@@ -29,6 +29,7 @@ enum lsm_hook {
 };
 
 #define MARK_SECRET 0x80000000u
+#define PLACE_NET 0x40000000u /* place of a connect or send: PLACE_NET | address family (round 6) */
 
 struct event {
     unsigned long long ts;

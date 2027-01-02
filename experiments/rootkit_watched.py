@@ -19,6 +19,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from deadringer.model import load, score  # noqa: E402
+from deadringer.processes import user_flow  # noqa: E402
 
 MIN_EVENTS = 50
 
@@ -38,9 +39,11 @@ def main():
         key = hashlib.sha256(json.dumps([(p["program"], p["episode"]["events"]) for p in procs]).encode()).hexdigest()
         distinct.setdefault(cond, set()).add(key)
         secret = sorted({s for p in rec["processes"] for s in p["secrets"]})
+        blocked = sorted({s for p in rec["processes"] for s in p.get("blocked", [])})
+        flow = max((user_flow(p["episode"]) for p in rec["processes"]), default=0)  # round 6: user files sent out
         r = {"cond": cond, "run": int(run), "exit": rec["exit"], "processes": len(rec["processes"]), "judged": len(procs),
              "uring": sum(x.startswith("u:") for p in procs for x in p["episode"]["events"]), "secret_opened": bool(secret),
-             "programs": " ".join(sorted({p["program"] for p in procs}))}
+             "secret_refused": bool(blocked), "user_flow": flow, "programs": " ".join(sorted({p["program"] for p in procs}))}
         for n, m in models.items():
             t = m.get("threshold") or 0.5
             s = [float(x) for x in score(m, [p["episode"] for p in procs], t)[0]] if procs else []
@@ -48,7 +51,8 @@ def main():
             r[n] = top
             r[n + "_top_program"] = procs[s.index(top)]["program"] if s else ""
             r[n + "_alarm_score"] = int(top >= t)
-            r[n + "_alarm"] = int(top >= t or (bool(m.get("secrets")) and bool(secret)))
+            r[n + "_alarm_flow"] = int(bool(m.get("flows")) and flow > 0)
+            r[n + "_alarm"] = int(top >= t or (bool(m.get("secrets")) and bool(secret)) or r[n + "_alarm_flow"])
         rows.append(r)
     df = pd.DataFrame(rows).sort_values("run")
     out = Path(a.out)
@@ -60,6 +64,7 @@ def main():
             summ.append({"model": n, "cond": c, "runs": len(g), "distinct_inputs": len(distinct[c]),
                          "median_score": round(float(g[n].median()), 3), "alarms_by_score": int(g[n + "_alarm_score"].sum()),
                          "alarms": int(g[n + "_alarm"].sum()), "secret_opened": int(g.secret_opened.sum()),
+                         "secret_refused": int(g.secret_refused.sum()), "alarms_by_flow": int(g[n + "_alarm_flow"].sum()),
                          "top_program": g[n + "_top_program"].mode().iat[0] if len(g) else ""})
     s = pd.DataFrame(summ)
     s.to_csv(out / "summary.csv", index=False)

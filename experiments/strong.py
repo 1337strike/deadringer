@@ -134,7 +134,7 @@ def check(files, out, names=("LR", "RF", "XGB"), oof_out=None, scores=(), combin
     return oof, y, prog
 
 
-def train(files, out, name):
+def train(files, out, name, flows=False):
     import datetime
     import platform
     from deadringer import __version__
@@ -148,7 +148,7 @@ def train(files, out, name):
         det, view = Spec(name).fit(eps, y), "episode"
     m = {"detector": det, "name": name, "view": view, "paths": ["all"], "episodes": len(eps), "attacks": int(y.sum()),
          "created": datetime.datetime.now().isoformat(timespec="seconds"), "version": __version__,
-         "python": platform.python_version(), "secrets": True, "sizes": sizes,
+         "python": platform.python_version(), "secrets": True, "flows": flows, "sizes": sizes,
          "hooks": {"mmap": True, "truncate": True, "sizes": sizes}}
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     save(m, out)
@@ -249,6 +249,7 @@ def main():
     c.add_argument("train", nargs="+")
     c.add_argument("--detector", default="LR+RF+XGB", help="a spec of deadringer/combined.py, such as RF or max(RF,RF@object)")
     c.add_argument("-o", "--out", default="models/rf-profile.joblib")
+    c.add_argument("--flows", action="store_true", help="round 6: also alarm on user files sent out (processes.user_flow)")
     c = sub.add_parser("judge")
     c.add_argument("-m", "--models", nargs="+", required=True, help="the first is compared with each other one")
     c.add_argument("--scripts", nargs="+", required=True)
@@ -258,7 +259,7 @@ def main():
     if a.cmd == "check":
         check(a.train, a.out, a.names, a.oof, a.scores, a.combine)
     elif a.cmd == "train":
-        train(a.train, a.out, a.detector)
+        train(a.train, a.out, a.detector, a.flows)
     else:
         judge(a.models, a.scripts, a.ordinary, a.out)
 
