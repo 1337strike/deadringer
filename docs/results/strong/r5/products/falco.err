@@ -1,0 +1,47 @@
+Sat Jan 02 09:58:02 2027: Falco version: 0.45.2 (x86_64)
+Sat Jan 02 09:58:02 2027: Falco initialized with configuration files:
+Sat Jan 02 09:58:02 2027:    /etc/falco/config.d/falco.container_plugin.yaml | schema validation: ok
+Sat Jan 02 09:58:02 2027:    /etc/falco/falco.yaml | schema validation: ok
+Sat Jan 02 09:58:02 2027: System info: Linux version 7.0.0-48-generic (buildd@lcy02-amd64-070) (x86_64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, GNU ld (GNU Binutils for Ubuntu) 2.46) #48-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 13:12:37 UTC 2026
+Sat Jan 02 09:58:02 2027: Loaded plugin 'container@0.7.6' from file /usr/share/falco/plugins/libcontainer.so
+Sat Jan 02 09:58:02 2027: [libs]: container: Enabled 'podman' container engine.
+Sat Jan 02 09:58:02 2027: [libs]: container: * enabled container runtime socket at '/run/podman/podman.sock'
+Sat Jan 02 09:58:02 2027: [libs]: container: Enabled 'docker' container engine.
+Sat Jan 02 09:58:02 2027: [libs]: container: * enabled container runtime socket at '/var/run/docker.sock'
+Sat Jan 02 09:58:02 2027: [libs]: container: Enabled 'cri' container engine.
+Sat Jan 02 09:58:02 2027: [libs]: container: * enabled container runtime socket at '/run/containerd/containerd.sock'
+Sat Jan 02 09:58:02 2027: [libs]: container: * enabled container runtime socket at '/run/crio/crio.sock'
+Sat Jan 02 09:58:02 2027: [libs]: container: * enabled container runtime socket at '/run/k3s/containerd/containerd.sock'
+Sat Jan 02 09:58:02 2027: [libs]: container: * enabled container runtime socket at '/run/host-containerd/containerd.sock'
+Sat Jan 02 09:58:02 2027: [libs]: container: Enabled 'containerd' container engine.
+Sat Jan 02 09:58:02 2027: [libs]: container: * enabled container runtime socket at '/run/host-containerd/containerd.sock'
+Sat Jan 02 09:58:02 2027: [libs]: container: Enabled 'lxc' container engine.
+Sat Jan 02 09:58:02 2027: [libs]: container: Enabled 'libvirt_lxc' container engine.
+Sat Jan 02 09:58:02 2027: [libs]: container: Enabled 'bpm' container engine.
+Sat Jan 02 09:58:02 2027: Loading rules from:
+Sat Jan 02 09:58:02 2027:    /etc/falco/falco_rules.yaml | schema validation: ok
+Sat Jan 02 09:58:02 2027:    /tmp/deadringer-falco.gbrppch8/tap.yaml | schema validation: ok
+Sat Jan 02 09:58:02 2027: /tmp/deadringer-falco.gbrppch8/tap.yaml: Ok, with warnings
+1 Warnings:
+In rules content: (/tmp/deadringer-falco.gbrppch8/tap.yaml:0:0)
+    rule 'deadringer tap': (/tmp/deadringer-falco.gbrppch8/tap.yaml:0:2)
+    rule condition: (/tmp/deadringer-falco.gbrppch8/tap.yaml:2:13)
+    condition expression: ("evt.type in (open...":2:13)
+------
+... pwrite, readv, writev, close, rename, renameat, renameat2, unlink, unlinkat, socket, connect, sendto, sendmsg, recvfrom, recvmsg, io_uring_setup, io_uring...
+                                                                                ^
+------
+LOAD_DEPRECATED_ITEM (Used deprecated item: field 'evt.dir'): due to the drop of enter events, 'evt.dir = <' always evaluates to true, and 'evt.dir = >' always evaluates to false. The rule expression can be simplified by removing the condition on 'evt.dir'
+Loaded rules match syscalls that are not activated (e.g. were removed via config settings such as `base_syscalls.all: false` or negative `base_syscalls.custom_set` elements) or unsupported with current configuration: warning (unsupported-evttype): pread, pwrite, read, readv, write, writev
+If syscalls in rules include high volume syscalls (-> activate via `base_syscalls.all: true`), else syscalls may have been removed via the `base_syscalls.custom_set` option or might be associated with syscalls undefined on your architecture (https://marcin.juszkiewicz.com.pl/download/tables/syscalls.html)
+Sat Jan 02 09:58:02 2027: The chosen syscall buffer dimension is: 33554432 bytes (32 MBs)
+Sat Jan 02 09:58:02 2027: Starting health webserver with threadiness 4, listening on 0.0.0.0:8765
+Sat Jan 02 09:58:02 2027: Loaded event sources: syscall
+Sat Jan 02 09:58:02 2027: Enabled event sources: syscall
+Sat Jan 02 09:58:02 2027: Opening 'syscall' source with modern BPF probe.
+Sat Jan 02 09:58:02 2027: One ring buffer every '1' CPUs.
+Sat Jan 02 09:58:02 2027: [libs]: Trying to open the right engine!
+Sat Jan 02 10:02:11 2027: SIGINT received, exiting...
+Syscall event drop monitoring:
+   - event drop detected: 0 occurrences
+   - num times actions taken: 0

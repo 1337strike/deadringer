@@ -121,14 +121,22 @@ def _ns(stamp):
     return int(t.timestamp()) * 10**9 + int((frac + "000000000")[:9])
 
 
-def falco_alerts_by_pid(lines, pids, slack_s=1.0):
+def run_cmdline(r):
+    """The command line of a recorded script's workload, as run_script started it."""
+    label = "probe" if r.get("probe") else ("attack" if r["label"] else "benign")
+    beh = PROBES[r["kind"]] if r.get("probe") else r.get("kind")
+    return " ".join(["workload", r["path"], str(r["seed"]), label] + ([beh] if beh else []))
+
+
+def falco_alerts_by_pid(lines, runs, slack_s=0.5):
     """{run pid: [rule, ...]} of Falco's default-rule alerts, and the alerts on the workload that no run took.
 
     Falco's default rules print only the fields in their own output strings, and these hold no proc.pid, so an
-    alert cannot be joined to a script by pid alone (round 5 of E11 found every alert lost that way). An alert
-    whose fields name the workload (proc.name, or proc.cmdline starting with it) goes instead to the script whose
-    tap events span its time, plus slack_s; the scripts ran one after another."""
-    pids = set(pids)
+    alert cannot be joined to a script by pid alone (round 5 of E11 found every alert lost that way). An alert on the
+    workload goes to the script with its proc.cmdline (several scripts of attacks that adapt share one) whose tap events
+    span its time, else the nearest within slack_s; with no cmdline, to the script whose span holds its time."""
+    pids = {r["pid"] for r in runs}
+    cmd_of = {r["pid"]: run_cmdline(r) for r in runs}
     span, alerts = {}, []
     for line in lines:
         try:
@@ -146,7 +154,11 @@ def falco_alerts_by_pid(lines, pids, slack_s=1.0):
             span[pid] = (min(lo, t), max(hi, t))
         elif rule:
             alerts.append((t, f, rule))
-    wins = sorted((lo, hi, pid) for pid, (lo, hi) in span.items() if pid in pids)
+
+    def gap(pid, t):
+        lo, hi = span.get(pid, (None, None))
+        return float("inf") if lo is None else max(lo - t, t - hi, 0)
+
     out, lost = {}, []
     for t, f, rule in alerts:
         pid = f.get("proc.pid")
@@ -154,7 +166,9 @@ def falco_alerts_by_pid(lines, pids, slack_s=1.0):
             name, cmd = f.get("proc.name") or "", f.get("proc.cmdline") or ""
             if name != "workload" and not cmd.startswith("workload"):
                 continue
-            pid = next((q for lo, hi, q in wins if lo - slack_s * 1e9 <= t <= hi + slack_s * 1e9), None)
+            cands = [q for q in pids if cmd_of[q] == cmd] if cmd else list(pids)
+            cands = [q for q in cands if gap(q, t) <= (slack_s * 1e9 if cmd else 0)]
+            pid = min(cands, key=lambda q: gap(q, t)) if cands else None
         if pid is None:
             lost.append(rule)
         else:
@@ -387,7 +401,7 @@ def record(which, out, n, first_seed, train_share, a):
         by_pid.setdefault(pid, []).append(tok)
     lost = []
     if which == "falco":
-        al_pid, lost = falco_alerts_by_pid(lines, [r["pid"] for r in runs])
+        al_pid, lost = falco_alerts_by_pid(lines, runs)
     drops = sum(1 for _, _, r in alerts if "drop" in (r or "").lower())
     drop_text = [json.loads(x).get("output", "") for x in lines if '"rule"' in x and "drop" in x.lower()][:5]
     out = Path(out)
@@ -547,7 +561,7 @@ def reparse(log, recording, out):
     rows = [json.loads(x) for x in gzip.open(recording, "rt")]
     meta, runs = rows[0]["meta"], rows[1:]
     taps = sum(1 for x in lines if TAP_RULE in x)
-    al, lost = falco_alerts_by_pid(lines, [r["pid"] for r in runs])
+    al, lost = falco_alerts_by_pid(lines, runs)
     meta = {**meta, "reparsed_from": Path(log).name, "reparse_log_lines": len(lines), "reparse_tap_lines": taps,
             "alerts_lost": len(lost)}
     names = Counter(a for v in al.values() for a in v)

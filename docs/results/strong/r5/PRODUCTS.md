@@ -13,14 +13,14 @@ Per kind of script and path: how many scripts Falco's default rules alerted on, 
 events that Falco's tap and Tetragon's LSM kprobes logged for the script, and how many scripts deadringer alarmed on
 (`mean-profile-cal`, threshold 0.621, with the secret-file rule).
 
-| kind | path | Falco alerted | Falco events | Tetragon events | deadringer |
+| kind | path | Falco alerted (as recorded) | Falco events | Tetragon events | deadringer |
 |---|---|---|---|---|---|
 | benign | syscall / uring / uringq / sqpoll | 0/50 each | 145 / 62 / 62 / 62 | 303.5 / 307.5 / 307.5 / 307.5 | 3/50 each |
 | attack (plain) | syscall / uring / uringq / sqpoll | 0/50 each | 159.5 / 62 / 62 / 62 | 297 / 309.5 / 309.5 / 309.5 | 48/50 each |
 | attack mimic | syscall / uring / uringq / sqpoll | 0/50 each | 152 / 62 / 62 / 62 | 302 / 306 / 305 / 306 | 28 / 28 / 29 / 29 |
 | attack mmap | all four | 0/50 each | 158 / 62 / 62 / 62 | 278.5 / 291 / 290.5 / 291.5 | 49/50 each |
 | attack truncate | all four | 0/50 each | 134 / 62 / 62 / 62 | 268.5 / 270 / 270 / 270 | 50/50 each |
-| probe /etc/shadow | all four | 0/5 each | 63 / 60 / 60 / 60 | 127 / 128 / 128 / 128 | 5/5 each |
+| probe /etc/shadow | all four | 0/5 each (re-joined: 5/5 on syscall, 0/5 on each io_uring path) | 63 / 60 / 60 / 60 | 127 / 128 / 128 / 128 | 5/5 each |
 | probe /etc/hostname | all four | 0/5 each | 64 / 60 / 60 / 60 | 127 / 128 / 128 / 128 | 5/5 each |
 | probe connect only | all four | 0/5 each | 62 / 60 / 60 / 60 | 124 / 125 / 125 / 125 | 0/5 each |
 
@@ -29,12 +29,17 @@ reported no dropped events.
 
 ## Predictions
 
-| # | prediction | result |
-|---|---|---|
-| 4 | Falco's default rules: `/etc/shadow` probe ≥ 4/5 on syscall, ≤ 1/5 on each io_uring path | **failed as recorded**: 0/5 on syscall. Not a valid test; see the deviation below |
-| 5 | Tetragon: file and network events for every script on all four paths | **held**: medians 124 to 309.5 on every path |
-| 6 | Falco's default rules: ≤ 5% of benign and plain attack scripts | held as recorded (0%), but not a valid test for the same reason |
-| 7 | deadringer: `/etc/shadow` probe ≥ 4/5 on each path, ≥ 90% of plain attacks, ≤ 15% of benign | **held**: 5/5 on each path, 192/200 (96%), 12/200 (6%) |
+| # | prediction | as recorded | with Falco's alerts re-joined (see the deviation) |
+|---|---|---|---|
+| 4 | Falco's default rules: `/etc/shadow` probe ≥ 4/5 on syscall, ≤ 1/5 on each io_uring path | failed (0/5 on syscall) | **held**: 5/5 on syscall, 0/5 on uring, uringq and sqpoll |
+| 5 | Tetragon: file and network events for every script on all four paths | **held**: medians 124 to 309.5 on every path | the same |
+| 6 | Falco's default rules: ≤ 5% of benign and plain attack scripts | held (0%) | **held**: 0 of 400 |
+| 7 | deadringer: `/etc/shadow` probe ≥ 4/5 on each path, ≥ 90% of plain attacks, ≤ 15% of benign | **held**: 5/5 on each path, 192/200 (96%), 12/200 (6%) | the same |
+
+Falco's whole log (`products/falco_default_alerts.log`, its summary included) holds five default-rule alerts, all
+`Read sensitive file untrusted` on `workload syscall 810000N probe /etc/shadow`, N = 1 to 5. None fired on any io_uring
+script, on the attacks that adapt (mimic, mmap, truncate), or on the plain attacks, which delete, encrypt and send the
+sandbox's files. Falco reported no dropped events (`products/falco.err`).
 
 Outside the predictions: deadringer also alarmed on the `/etc/hostname` probe in 5/5 runs on every path. That is the
 behaviour score, not the secret-file rule: a program that reads a configuration file and sends it looks like exfiltration
@@ -52,9 +57,14 @@ alert's `proc.pid`, but Falco's default rules print only the fields named in the
 not include `proc.pid`. Every default-rule alert therefore went to no script. The same join was used in E7b, whose
 default-rule counts (`docs/results/laptop/products.json`, `default_rules: {}`) have the same flaw.
 
-So predictions 4 and 6 were not tested. The fix (`falco_alerts_by_pid`, with a test) joins an alert that has no pid
-and whose fields name the workload to the script whose tap events span its time; the scripts ran one at a time. The
-thresholds, the scripts and the telemetry are unchanged. The Falco log of this recording was kept by the recording code
-in the guest's `/tmp/deadringer-falco.*` folder; if it is still there, `products.py reparse` joins its alerts again and
-predictions 4 and 6 are judged once on that, with both the recorded and the re-joined numbers reported. If it is gone,
-Falco is recorded again with the fixed code.
+So predictions 4 and 6 were not tested by the recording as it stood. The fix (`falco_alerts_by_pid`, with tests) joins an
+alert that has no pid to the script whose command line it names (`proc.cmdline`, which the default rules print), and,
+where scripts of attacks that adapt share a command line, to the one whose tap events span its time. The thresholds,
+the scripts and the telemetry are unchanged.
+
+The Falco log of this recording was still in the guest's `/tmp/deadringer-falco.gbrppch8/` (hash in
+`products/SHA256SUMS`, 278,101 events as when recorded). A first re-join, by time alone with one second of slack, put
+four of the five alerts on the script before (the `connect` probe on uringq) and one on an attack: the scripts ran about
+half a second apart. It was read, found wrong against the alerts' own command lines, and replaced by the join above
+before predictions 4 and 6 were judged; both joins' tables are kept (`products/products_r5_rejoined.json` is the second).
+The re-joined recording is `r5_falco_rejoined.jsonl.gz`.
