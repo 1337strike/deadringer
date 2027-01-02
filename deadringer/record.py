@@ -104,6 +104,8 @@ def respond_kill(model, procs, min_events=50):
     import time
     from .processes import opened_secrets, unknown_flow, verdicts
     out = []
+    if os.environ.get("DEADRINGER_DEBUG_KILL"):
+        print("respond_kill:", [(q.name, q.seen) for q in procs], file=__import__("sys").stderr, flush=True)
     kt = model.get("kill_threshold")  # round 7: stricter than the alarm's, when calibrated with --kill-fpr
     bad = {q.pid: f"score {s:.3f}" for q, s, t in verdicts(model, [q for q in procs if q.seen >= min_events])
            if s >= max(t, kt or t)}

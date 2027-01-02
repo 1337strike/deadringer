@@ -26,3 +26,7 @@
    `kill_threshold` (`deadringer calibrate --kill-fpr 0.01`): the score at which at most 1% of the host's benign
    calibration scripts would be killed at 33%, 66% or the end of their events. The kernel's kill of a process refused a
    secret file, and the kill on the secret and flow rules, do not use it.
+6. **Checked before the protocol, in the VM, not a test** (01:50): with a model whose threshold was set to 0.01, the
+   watcher killed the first process above it, so the kill path works. It judges every 0.2 s a process with at least
+   50 events, so a process that ends within a fraction of a second can end before it is judged; implants that wait
+   for commands live longer. Nothing was changed after this check.
