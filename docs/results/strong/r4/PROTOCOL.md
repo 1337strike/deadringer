@@ -73,7 +73,10 @@ Judged once with `strong.py judge`, setup processes apart, `mean-profile-cal` ag
          --levels mimic mmap truncate --probes 5 --first-seed 3000201
 
 The SHA-256 of `mean-profile-cal` is added to this file after the calibration, before the run, with nothing else
-changed. Predictions for `own-mean-profile-cal`:
+changed.
+
+`models/r4/mean-profile-cal.joblib` 57c272a8f74a6818bba2f4dae32df75886e13517418d87eced5916fd439ff1f4 (threshold 0.621,
+set on the 240 benign scripts of the calibration recordings; added after the calibration, before the busy-host run). Predictions for `own-mean-profile-cal`:
 
 7. At most 5 false alarms per hour; secret probes in at least 18 of 20; plain and connect probes in at most 4 of 20 each.
 8. Plain attacks in at least 30 of 40; benign scripts in at most 6 of 40.
